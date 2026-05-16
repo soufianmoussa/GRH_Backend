@@ -1,8 +1,8 @@
-package com.example.sirh.repository.Diplome;
+package com.example.sirh.modules.diplomas.repository;
 
-import com.example.sirh.entity.Diplome.DiplomeEntity;
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.repository.agent.AgentRepository;
+import com.example.sirh.modules.diplomas.entity.DiplomeEntity;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.agent.repository.AgentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

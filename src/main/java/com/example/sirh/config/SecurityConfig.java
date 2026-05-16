@@ -1,9 +1,9 @@
 package com.example.sirh.config;
 
-import com.example.sirh.auth.security.JwtAccessDeniedHandler;
-import com.example.sirh.auth.security.JwtAuthFilter;
-import com.example.sirh.auth.security.JwtAuthenticationEntryPoint;
-import com.example.sirh.auth.security.RateLimitFilter;
+import com.example.sirh.modules.auth.security.JwtAccessDeniedHandler;
+import com.example.sirh.modules.auth.security.JwtAuthFilter;
+import com.example.sirh.modules.auth.security.JwtAuthenticationEntryPoint;
+import com.example.sirh.modules.auth.security.RateLimitFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

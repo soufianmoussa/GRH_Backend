@@ -1,14 +1,14 @@
-package com.example.sirh.service.mouvement;
+package com.example.sirh.modules.career.service;
 
-import com.example.sirh.dto.mouvement.MouvementDto;
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.mouvement.Mouvement;
+import com.example.sirh.modules.career.dto.MouvementDto;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.career.entity.Mouvement;
 import com.example.sirh.enums.TypeActe;
 import com.example.sirh.exception.InvalidMouvementDateException;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.mouvement.MouvementMapper;
-import com.example.sirh.repository.mouvement.MouvementRepository;
-import com.example.sirh.service.mouvement.Impl.MouvementServiceImpl;
+import com.example.sirh.modules.career.mapper.MouvementMapper;
+import com.example.sirh.modules.career.repository.MouvementRepository;
+import com.example.sirh.modules.career.service.Impl.MouvementServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

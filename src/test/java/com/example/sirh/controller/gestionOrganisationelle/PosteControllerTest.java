@@ -1,9 +1,9 @@
-package com.example.sirh.controller.gestionOrganisationelle;
+package com.example.sirh.modules.organization.controller;
 
-import com.example.sirh.criteria.gestionOrganisationelle.PosteCriteria;
-import com.example.sirh.dto.gestionOrganisationelle.PosteCreateUpdateRequest;
-import com.example.sirh.dto.gestionOrganisationelle.PosteDto;
-import com.example.sirh.service.gestionOrganisationelle.PosteService;
+import com.example.sirh.modules.organization.criteria.PosteCriteria;
+import com.example.sirh.modules.organization.dto.PosteCreateUpdateRequest;
+import com.example.sirh.modules.organization.dto.PosteDto;
+import com.example.sirh.modules.organization.service.PosteService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

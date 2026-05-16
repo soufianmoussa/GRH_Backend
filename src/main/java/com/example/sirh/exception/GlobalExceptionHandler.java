@@ -1,6 +1,6 @@
 package com.example.sirh.exception;
 
-import com.example.sirh.auth.service.IAuditLogService;
+import com.example.sirh.modules.auth.service.IAuditLogService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;

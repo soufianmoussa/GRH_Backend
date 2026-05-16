@@ -1,7 +1,7 @@
-package com.example.sirh.controller.agent;
+package com.example.sirh.modules.agent.controller;
 
-import com.example.sirh.dto.agent.AgentDTO;
-import com.example.sirh.service.agent.AgentService;
+import com.example.sirh.modules.agent.dto.AgentDTO;
+import com.example.sirh.modules.agent.service.AgentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

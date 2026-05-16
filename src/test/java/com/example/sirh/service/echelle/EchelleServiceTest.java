@@ -1,12 +1,12 @@
-package com.example.sirh.service.echelle;
+package com.example.sirh.modules.career.service;
 
-import com.example.sirh.dto.echelle.EchelleCreateUpdateRequest;
-import com.example.sirh.dto.echelle.EchelleDto;
-import com.example.sirh.entity.echelle.EchelleEntity;
+import com.example.sirh.modules.career.dto.EchelleCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.EchelleDto;
+import com.example.sirh.modules.career.entity.EchelleEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.echelle.EchelleMapper;
-import com.example.sirh.repository.echelle.EchelleRepository;
-import com.example.sirh.service.echelle.impl.EchelleServiceImpl;
+import com.example.sirh.modules.career.mapper.EchelleMapper;
+import com.example.sirh.modules.career.repository.EchelleRepository;
+import com.example.sirh.modules.career.service.impl.EchelleServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

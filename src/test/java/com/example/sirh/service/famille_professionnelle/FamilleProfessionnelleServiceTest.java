@@ -1,12 +1,12 @@
-package com.example.sirh.service.famille_professionnelle;
+package com.example.sirh.modules.reference.service;
 
-import com.example.sirh.dto.famille_professionnelle.FamilleProfessionnelleCreateUpdateRequest;
-import com.example.sirh.dto.famille_professionnelle.FamilleProfessionnelleDto;
-import com.example.sirh.entity.famille_professionnelle.FamilleProfessionnelleEntity;
+import com.example.sirh.modules.reference.dto.FamilleProfessionnelleCreateUpdateRequest;
+import com.example.sirh.modules.reference.dto.FamilleProfessionnelleDto;
+import com.example.sirh.modules.reference.entity.FamilleProfessionnelleEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.famille_professionnelle.FamilleProfessionnelleMapper;
-import com.example.sirh.repository.famille_professionnelle.FamilleProfessionnelleRepository;
-import com.example.sirh.service.famille_professionnelle.impl.FamilleProfessionnelleServiceImpl;
+import com.example.sirh.modules.reference.mapper.FamilleProfessionnelleMapper;
+import com.example.sirh.modules.reference.repository.FamilleProfessionnelleRepository;
+import com.example.sirh.modules.reference.service.impl.FamilleProfessionnelleServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

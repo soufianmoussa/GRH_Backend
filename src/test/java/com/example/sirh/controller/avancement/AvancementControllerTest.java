@@ -1,8 +1,8 @@
-package com.example.sirh.controller.avancement;
+package com.example.sirh.modules.career.controller;
 
-import com.example.sirh.dto.avancement.AvancementCreateUpdateRequest;
-import com.example.sirh.dto.avancement.AvancementDto;
-import com.example.sirh.service.avancement.AvancementService;
+import com.example.sirh.modules.career.dto.AvancementCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.AvancementDto;
+import com.example.sirh.modules.career.service.AvancementService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

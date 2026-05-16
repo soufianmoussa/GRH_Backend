@@ -1,8 +1,8 @@
-package com.example.sirh.controller.gestionOrganisationelle;
+package com.example.sirh.modules.organization.controller;
 
-import com.example.sirh.dto.gestionOrganisationelle.FonctionCreateUpdateRequest;
-import com.example.sirh.dto.gestionOrganisationelle.FonctionDto;
-import com.example.sirh.service.gestionOrganisationelle.FonctionService;
+import com.example.sirh.modules.organization.dto.FonctionCreateUpdateRequest;
+import com.example.sirh.modules.organization.dto.FonctionDto;
+import com.example.sirh.modules.organization.service.FonctionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

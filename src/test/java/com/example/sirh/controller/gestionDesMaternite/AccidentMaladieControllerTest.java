@@ -1,8 +1,8 @@
-package com.example.sirh.controller.gestionDesMaternite;
+package com.example.sirh.modules.leave.controller;
 
-import com.example.sirh.dto.gestionDesMaternite.AccidentMaladieCreateUpdateRequest;
-import com.example.sirh.dto.gestionDesMaternite.AccidentMaladieDto;
-import com.example.sirh.service.gestionDesMaternite.AccidentMaladieService;
+import com.example.sirh.modules.leave.dto.AccidentMaladieCreateUpdateRequest;
+import com.example.sirh.modules.leave.dto.AccidentMaladieDto;
+import com.example.sirh.modules.leave.service.AccidentMaladieService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

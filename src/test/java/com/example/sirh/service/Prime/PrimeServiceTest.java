@@ -1,15 +1,15 @@
-package com.example.sirh.service.Prime;
+package com.example.sirh.modules.payroll.service;
 
 
-import com.example.sirh.service.Prime.impl.PrimeServiceImpl;
-import com.example.sirh.dto.Prime.PrimeCreateUpdateRequest;
-import com.example.sirh.dto.Prime.PrimeDto;
-import com.example.sirh.entity.Prime.PrimeExtraBudgEntity;
-import com.example.sirh.entity.agent.Agent;
+import com.example.sirh.modules.payroll.service.impl.PrimeServiceImpl;
+import com.example.sirh.modules.payroll.dto.PrimeCreateUpdateRequest;
+import com.example.sirh.modules.payroll.dto.PrimeDto;
+import com.example.sirh.modules.payroll.entity.PrimeExtraBudgEntity;
+import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.Prime.PrimeMapper;
-import com.example.sirh.repository.Prime.PrimeRepository;
-import com.example.sirh.repository.agent.AgentRepository;
+import com.example.sirh.modules.payroll.mapper.PrimeMapper;
+import com.example.sirh.modules.payroll.repository.PrimeRepository;
+import com.example.sirh.modules.agent.repository.AgentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

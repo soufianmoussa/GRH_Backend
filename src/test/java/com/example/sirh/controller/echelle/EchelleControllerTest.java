@@ -1,8 +1,8 @@
-package com.example.sirh.controller.echelle;
+package com.example.sirh.modules.career.controller;
 
-import com.example.sirh.dto.echelle.EchelleCreateUpdateRequest;
-import com.example.sirh.dto.echelle.EchelleDto;
-import com.example.sirh.service.echelle.EchelleService;
+import com.example.sirh.modules.career.dto.EchelleCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.EchelleDto;
+import com.example.sirh.modules.career.service.EchelleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

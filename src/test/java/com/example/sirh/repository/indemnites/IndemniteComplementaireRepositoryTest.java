@@ -1,8 +1,8 @@
-package com.example.sirh.repository.indemnites;
+package com.example.sirh.modules.payroll.repository;
 
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.indemnites.IndemniteComplementaire;
-import com.example.sirh.repository.agent.AgentRepository;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.payroll.entity.IndemniteComplementaire;
+import com.example.sirh.modules.agent.repository.AgentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

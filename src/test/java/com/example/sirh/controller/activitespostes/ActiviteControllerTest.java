@@ -1,8 +1,8 @@
-package com.example.sirh.controller.activitespostes;
+package com.example.sirh.modules.organization.controller;
 
-import com.example.sirh.dto.activitespostes.ActiviteCreateUpdateRequest;
-import com.example.sirh.dto.activitespostes.ActiviteDTO;
-import com.example.sirh.service.activitespostes.ActiviteService;
+import com.example.sirh.modules.organization.dto.ActiviteCreateUpdateRequest;
+import com.example.sirh.modules.organization.dto.ActiviteDTO;
+import com.example.sirh.modules.organization.service.ActiviteService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

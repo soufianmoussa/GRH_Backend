@@ -1,8 +1,8 @@
-package com.example.sirh.controller.communications;
+package com.example.sirh.modules.communications.controller;
 
-import com.example.sirh.dto.communications.CommunicationCreateUpdateRequest;
-import com.example.sirh.dto.communications.CommunicationDto;
-import com.example.sirh.service.communications.CommunicationService;
+import com.example.sirh.modules.communications.dto.CommunicationCreateUpdateRequest;
+import com.example.sirh.modules.communications.dto.CommunicationDto;
+import com.example.sirh.modules.communications.service.CommunicationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

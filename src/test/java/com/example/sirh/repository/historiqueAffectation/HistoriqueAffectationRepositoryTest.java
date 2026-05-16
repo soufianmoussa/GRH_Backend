@@ -1,6 +1,6 @@
-package com.example.sirh.repository.historiqueAffectation;
+package com.example.sirh.modules.organization.repository;
 
-import com.example.sirh.entity.historiqueAffectation.HistoriqueAffectationEntity;
+import com.example.sirh.modules.organization.entity.HistoriqueAffectationEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

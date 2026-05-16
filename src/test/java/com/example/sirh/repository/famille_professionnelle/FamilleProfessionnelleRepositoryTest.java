@@ -1,6 +1,6 @@
-package com.example.sirh.repository.famille_professionnelle;
+package com.example.sirh.modules.reference.repository;
 
-import com.example.sirh.entity.famille_professionnelle.FamilleProfessionnelleEntity;
+import com.example.sirh.modules.reference.entity.FamilleProfessionnelleEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

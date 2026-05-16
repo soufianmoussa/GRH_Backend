@@ -1,10 +1,10 @@
-package com.example.sirh.controller.gestionOrganisationelle;
+package com.example.sirh.modules.organization.controller;
 
-import com.example.sirh.dto.gestionOrganisationelle.AffectationAgentPosteCreateRequest;
-import com.example.sirh.dto.gestionOrganisationelle.AffectationAgentPosteDto;
-import com.example.sirh.dto.gestionOrganisationelle.AffectationAgentPosteUpdateRequest;
-import com.example.sirh.dto.gestionOrganisationelle.CloseAffectationRequest;
-import com.example.sirh.service.gestionOrganisationelle.AffectationAgentPosteService;
+import com.example.sirh.modules.organization.dto.AffectationAgentPosteCreateRequest;
+import com.example.sirh.modules.organization.dto.AffectationAgentPosteDto;
+import com.example.sirh.modules.organization.dto.AffectationAgentPosteUpdateRequest;
+import com.example.sirh.modules.organization.dto.CloseAffectationRequest;
+import com.example.sirh.modules.organization.service.AffectationAgentPosteService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

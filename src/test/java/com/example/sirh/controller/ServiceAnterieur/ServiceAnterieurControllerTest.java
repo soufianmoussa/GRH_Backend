@@ -1,8 +1,8 @@
-package com.example.sirh.controller.ServiceAnterieur;
+package com.example.sirh.modules.agent.controller;
 
-import com.example.sirh.dto.ServiceAnterieur.ServiceAnterieurCreateUpdateRequest;
-import com.example.sirh.dto.ServiceAnterieur.ServiceAnterieurDto;
-import com.example.sirh.service.ServiceAnterieur.ServiceAnterieurService;
+import com.example.sirh.modules.agent.dto.ServiceAnterieurCreateUpdateRequest;
+import com.example.sirh.modules.agent.dto.ServiceAnterieurDto;
+import com.example.sirh.modules.agent.service.ServiceAnterieurService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

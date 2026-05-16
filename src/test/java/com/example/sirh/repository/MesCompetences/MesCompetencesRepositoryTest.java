@@ -1,6 +1,6 @@
-package com.example.sirh.repository.MesCompetences;
+package com.example.sirh.modules.skills.repository;
 
-import com.example.sirh.entity.MesCompetences.MesCompetencesEntity;
+import com.example.sirh.modules.skills.entity.MesCompetencesEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

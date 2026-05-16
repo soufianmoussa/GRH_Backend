@@ -1,12 +1,12 @@
-package com.example.sirh.service.FamilleEtEmploi;
+package com.example.sirh.modules.reference.service;
 
-import com.example.sirh.dto.FamilleEtEmploi.FamilleEmploiCreateUpdateRequest;
-import com.example.sirh.dto.FamilleEtEmploi.FamilleEmploiDto;
-import com.example.sirh.entity.FamilleEtEmploi.FamilleEmploiEntity;
+import com.example.sirh.modules.reference.dto.FamilleEmploiCreateUpdateRequest;
+import com.example.sirh.modules.reference.dto.FamilleEmploiDto;
+import com.example.sirh.modules.reference.entity.FamilleEmploiEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.FamilleEtEmploi.FamilleEmploiMapper;
-import com.example.sirh.repository.FamilleEtEmploi.FamilleEmploiRepository;
-import com.example.sirh.service.FamilleEtEmploi.impl.FamilleEmploiServiceImpl;
+import com.example.sirh.modules.reference.mapper.FamilleEmploiMapper;
+import com.example.sirh.modules.reference.repository.FamilleEmploiRepository;
+import com.example.sirh.modules.reference.service.impl.FamilleEmploiServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

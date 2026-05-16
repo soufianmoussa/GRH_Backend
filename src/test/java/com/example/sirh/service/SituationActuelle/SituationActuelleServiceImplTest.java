@@ -1,14 +1,14 @@
-package com.example.sirh.service.SituationActuelle;
-import com.example.sirh.service.SituationActuelle.impl.*;
+package com.example.sirh.modules.agent.service;
+import com.example.sirh.modules.agent.service.impl.*;
 
-import com.example.sirh.auth.service.ISecurityScopeService;
-import com.example.sirh.criteria.SituationActuelle.SituationActuelleCriteria;
-import com.example.sirh.dto.SituationActuelle.SituationActuelleCreateUpdateRequest;
-import com.example.sirh.dto.SituationActuelle.SituationActuelleDto;
-import com.example.sirh.entity.SituationActuelle.SituationActuelleEntity;
+import com.example.sirh.modules.auth.service.ISecurityScopeService;
+import com.example.sirh.modules.agent.criteria.SituationActuelleCriteria;
+import com.example.sirh.modules.agent.dto.SituationActuelleCreateUpdateRequest;
+import com.example.sirh.modules.agent.dto.SituationActuelleDto;
+import com.example.sirh.modules.agent.entity.SituationActuelleEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.SituationActuelle.SituationActuelleMapper;
-import com.example.sirh.repository.SituationActuelle.SituationActuelleRepository;
+import com.example.sirh.modules.agent.mapper.SituationActuelleMapper;
+import com.example.sirh.modules.agent.repository.SituationActuelleRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

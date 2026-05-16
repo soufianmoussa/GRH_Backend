@@ -1,8 +1,8 @@
-package com.example.sirh.controller.Prime;
+package com.example.sirh.modules.payroll.controller;
 
-import com.example.sirh.dto.Prime.PrimeCreateUpdateRequest;
-import com.example.sirh.dto.Prime.PrimeDto;
-import com.example.sirh.service.Prime.PrimeService;
+import com.example.sirh.modules.payroll.dto.PrimeCreateUpdateRequest;
+import com.example.sirh.modules.payroll.dto.PrimeDto;
+import com.example.sirh.modules.payroll.service.PrimeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

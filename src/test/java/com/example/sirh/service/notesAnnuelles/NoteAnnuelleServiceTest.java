@@ -1,13 +1,13 @@
-package com.example.sirh.service.notesAnnuelles;
+package com.example.sirh.modules.career.service;
 
-import com.example.sirh.auth.service.ISecurityScopeService;
-import com.example.sirh.dto.notesAnnuelles.NoteAnnuelleCreateUpdateRequest;
-import com.example.sirh.dto.notesAnnuelles.NoteAnnuelleDto;
-import com.example.sirh.entity.notesAnnuelles.NoteAnnuelleEntity;
+import com.example.sirh.modules.auth.service.ISecurityScopeService;
+import com.example.sirh.modules.career.dto.NoteAnnuelleCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.NoteAnnuelleDto;
+import com.example.sirh.modules.career.entity.NoteAnnuelleEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.notesAnnuelles.NoteAnnuelleMapper;
-import com.example.sirh.repository.notesAnnuelles.NoteAnnuelleRepository;
-import com.example.sirh.service.notesAnnuelles.impl.NoteAnnuelleServiceImpl;
+import com.example.sirh.modules.career.mapper.NoteAnnuelleMapper;
+import com.example.sirh.modules.career.repository.NoteAnnuelleRepository;
+import com.example.sirh.modules.career.service.impl.NoteAnnuelleServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

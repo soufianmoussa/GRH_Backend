@@ -1,14 +1,14 @@
-package com.example.sirh.service.PretsFinanciers;
+package com.example.sirh.modules.finance.service;
 
-import com.example.sirh.dto.PretsFinanciers.PretFinancierCreateUpdateRequest;
-import com.example.sirh.dto.PretsFinanciers.PretFinancierDto;
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.PretsFinanciers.PretFinancierEntity;
+import com.example.sirh.modules.finance.dto.PretFinancierCreateUpdateRequest;
+import com.example.sirh.modules.finance.dto.PretFinancierDto;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.finance.entity.PretFinancierEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.PretsFinanciers.PretFinancierMapper;
-import com.example.sirh.repository.agent.AgentRepository;
-import com.example.sirh.repository.PretsFinanciers.PretFinancierRepository;
-import com.example.sirh.service.PretsFinanciers.impl.PretFinancierServiceImpl;
+import com.example.sirh.modules.finance.mapper.PretFinancierMapper;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.finance.repository.PretFinancierRepository;
+import com.example.sirh.modules.finance.service.impl.PretFinancierServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

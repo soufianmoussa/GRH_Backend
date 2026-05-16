@@ -1,8 +1,8 @@
-package com.example.sirh.controller.DemandeAttestation;
+package com.example.sirh.modules.agent.controller;
 
-import com.example.sirh.dto.DemandeAttestation.DemandeAttestationCreateUpdateRequest;
-import com.example.sirh.dto.DemandeAttestation.DemandeAttestationDto;
-import com.example.sirh.service.DemandeAttestation.DemandeAttestationService;
+import com.example.sirh.modules.agent.dto.DemandeAttestationCreateUpdateRequest;
+import com.example.sirh.modules.agent.dto.DemandeAttestationDto;
+import com.example.sirh.modules.agent.service.DemandeAttestationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

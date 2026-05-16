@@ -1,13 +1,13 @@
-package com.example.sirh.service.historiqueAffectation;
+package com.example.sirh.modules.organization.service;
 
-import com.example.sirh.dto.historiqueAffectation.HistoriqueAffectationCreateUpdateRequest;
-import com.example.sirh.dto.historiqueAffectation.HistoriqueAffectationDto;
-import com.example.sirh.entity.historiqueAffectation.HistoriqueAffectationEntity;
+import com.example.sirh.modules.organization.dto.HistoriqueAffectationCreateUpdateRequest;
+import com.example.sirh.modules.organization.dto.HistoriqueAffectationDto;
+import com.example.sirh.modules.organization.entity.HistoriqueAffectationEntity;
 import com.example.sirh.exception.BadRequestException;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.historiqueAffectation.HistoriqueAffectationMapper;
-import com.example.sirh.repository.historiqueAffectation.HistoriqueAffectationRepository;
-import com.example.sirh.service.historiqueAffectation.impl.HistoriqueAffectationServiceImpl;
+import com.example.sirh.modules.organization.mapper.HistoriqueAffectationMapper;
+import com.example.sirh.modules.organization.repository.HistoriqueAffectationRepository;
+import com.example.sirh.modules.organization.service.impl.HistoriqueAffectationServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

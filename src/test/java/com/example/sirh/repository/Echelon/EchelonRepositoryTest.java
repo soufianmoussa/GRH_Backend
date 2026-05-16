@@ -1,6 +1,6 @@
-package com.example.sirh.repository.Echelon;
+package com.example.sirh.modules.career.repository;
 
-import com.example.sirh.entity.Echelon.EchelonEntity;
+import com.example.sirh.modules.career.entity.EchelonEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

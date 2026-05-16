@@ -1,8 +1,8 @@
-package com.example.sirh.controller.famille_professionnelle;
+package com.example.sirh.modules.reference.controller;
 
-import com.example.sirh.dto.famille_professionnelle.FamilleProfessionnelleCreateUpdateRequest;
-import com.example.sirh.dto.famille_professionnelle.FamilleProfessionnelleDto;
-import com.example.sirh.service.famille_professionnelle.FamilleProfessionnelleService;
+import com.example.sirh.modules.reference.dto.FamilleProfessionnelleCreateUpdateRequest;
+import com.example.sirh.modules.reference.dto.FamilleProfessionnelleDto;
+import com.example.sirh.modules.reference.service.FamilleProfessionnelleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

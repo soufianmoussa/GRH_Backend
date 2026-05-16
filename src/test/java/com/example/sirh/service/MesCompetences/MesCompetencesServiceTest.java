@@ -1,13 +1,13 @@
-package com.example.sirh.service.MesCompetences;
+package com.example.sirh.modules.skills.service;
 
-import com.example.sirh.auth.service.ISecurityScopeService;
-import com.example.sirh.dto.MesCompetences.MesCompetencesCreateUpdateRequest;
-import com.example.sirh.dto.MesCompetences.MesCompetencesDto;
-import com.example.sirh.entity.MesCompetences.MesCompetencesEntity;
+import com.example.sirh.modules.auth.service.ISecurityScopeService;
+import com.example.sirh.modules.skills.dto.MesCompetencesCreateUpdateRequest;
+import com.example.sirh.modules.skills.dto.MesCompetencesDto;
+import com.example.sirh.modules.skills.entity.MesCompetencesEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.MesCompetences.MesCompetencesMapper;
-import com.example.sirh.repository.MesCompetences.MesCompetencesRepository;
-import com.example.sirh.service.MesCompetences.impl.MesCompetencesServiceImpl;
+import com.example.sirh.modules.skills.mapper.MesCompetencesMapper;
+import com.example.sirh.modules.skills.repository.MesCompetencesRepository;
+import com.example.sirh.modules.skills.service.impl.MesCompetencesServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

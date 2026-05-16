@@ -1,6 +1,6 @@
-package com.example.sirh.repository.gestionDesAbsences;
+package com.example.sirh.modules.leave.repository;
 
-import com.example.sirh.entity.gestionDesAbsences.CongeAbsence;
+import com.example.sirh.modules.leave.entity.CongeAbsence;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

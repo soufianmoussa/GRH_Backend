@@ -1,14 +1,14 @@
-package com.example.sirh.service.ActeVisa;
+package com.example.sirh.modules.career.service;
 
-import com.example.sirh.dto.ActeVisa.ActeVisaCreateUpdateRequest;
-import com.example.sirh.dto.ActeVisa.ActeVisaDto;
-import com.example.sirh.entity.ActeVisa.ActeVisaEntity;
-import com.example.sirh.entity.agent.Agent;
+import com.example.sirh.modules.career.dto.ActeVisaCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.ActeVisaDto;
+import com.example.sirh.modules.career.entity.ActeVisaEntity;
+import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.ActeVisa.ActeVisaMapper;
-import com.example.sirh.repository.ActeVisa.ActeVisaRepository;
-import com.example.sirh.repository.agent.AgentRepository;
-import com.example.sirh.service.ActeVisa.impl.ActeVisaServiceImpl;
+import com.example.sirh.modules.career.mapper.ActeVisaMapper;
+import com.example.sirh.modules.career.repository.ActeVisaRepository;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.career.service.impl.ActeVisaServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

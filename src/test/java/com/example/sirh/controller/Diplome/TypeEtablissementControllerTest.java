@@ -1,8 +1,8 @@
-package com.example.sirh.controller.Diplome;
+package com.example.sirh.modules.diplomas.controller;
 
-import com.example.sirh.dto.Diplome.TypeEtablissementCreateUpdateRequest;
-import com.example.sirh.dto.Diplome.TypeEtablissementDto;
-import com.example.sirh.service.Diplome.TypeEtablissementService;
+import com.example.sirh.modules.diplomas.dto.TypeEtablissementCreateUpdateRequest;
+import com.example.sirh.modules.diplomas.dto.TypeEtablissementDto;
+import com.example.sirh.modules.diplomas.service.TypeEtablissementService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

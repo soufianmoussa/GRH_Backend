@@ -1,6 +1,6 @@
-package com.example.sirh.repository.Echelon;
+package com.example.sirh.modules.career.repository;
 
-import com.example.sirh.entity.Echelon.AgentEchelonEntity;
+import com.example.sirh.modules.career.entity.AgentEchelonEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,8 +22,8 @@ public class AgentEchelonRepositoryTest {
     @Autowired
     private EchelonRepository echelonRepository;
 
-    private com.example.sirh.entity.Echelon.EchelonEntity saveEchelon() {
-        com.example.sirh.entity.Echelon.EchelonEntity echelon = new com.example.sirh.entity.Echelon.EchelonEntity();
+    private com.example.sirh.modules.career.entity.EchelonEntity saveEchelon() {
+        com.example.sirh.modules.career.entity.EchelonEntity echelon = new com.example.sirh.modules.career.entity.EchelonEntity();
         echelon.setEchelon("TestEchon");
         return echelonRepository.save(echelon);
     }

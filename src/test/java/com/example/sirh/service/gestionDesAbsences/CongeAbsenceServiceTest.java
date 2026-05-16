@@ -1,13 +1,13 @@
-package com.example.sirh.service.gestionDesAbsences;
+package com.example.sirh.modules.leave.service;
 
-import com.example.sirh.dto.gestionDesAbsences.CongeAbsenceCreateUpdateRequest;
-import com.example.sirh.dto.gestionDesAbsences.CongeAbsenceDto;
-import com.example.sirh.entity.gestionDesAbsences.CongeAbsence;
+import com.example.sirh.modules.leave.dto.CongeAbsenceCreateUpdateRequest;
+import com.example.sirh.modules.leave.dto.CongeAbsenceDto;
+import com.example.sirh.modules.leave.entity.CongeAbsence;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.gestionDesAbsences.CongeAbsenceMapper;
-import com.example.sirh.repository.gestionDesAbsences.CongeAbsenceRepository;
-import com.example.sirh.service.gestionDesAbsences.impl.CongeAbsenceServiceImpl;
-import com.example.sirh.service.holidays.WorkingDaysCalculator;
+import com.example.sirh.modules.leave.mapper.CongeAbsenceMapper;
+import com.example.sirh.modules.leave.repository.CongeAbsenceRepository;
+import com.example.sirh.modules.leave.service.impl.CongeAbsenceServiceImpl;
+import com.example.sirh.modules.leave.service.WorkingDaysCalculator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

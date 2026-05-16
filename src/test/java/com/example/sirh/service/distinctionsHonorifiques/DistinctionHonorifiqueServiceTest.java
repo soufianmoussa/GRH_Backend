@@ -1,11 +1,11 @@
-package com.example.sirh.service.distinctionsHonorifiques;
+package com.example.sirh.modules.reference.service;
 
-import com.example.sirh.dto.distinctionsHonorifiques.DistinctionHonorifiqueDto;
-import com.example.sirh.entity.distinctionsHonorifiques.DistinctionHonorifique;
+import com.example.sirh.modules.reference.dto.DistinctionHonorifiqueDto;
+import com.example.sirh.modules.reference.entity.DistinctionHonorifique;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.distinctionsHonorifiques.DistinctionHonorifiqueMapper;
-import com.example.sirh.repository.distinctionsHonorifiques.DistinctionHonorifiqueRepository;
-import com.example.sirh.service.distinctionsHonorifiques.impl.DistinctionHonorifiqueServiceImpl;
+import com.example.sirh.modules.reference.mapper.DistinctionHonorifiqueMapper;
+import com.example.sirh.modules.reference.repository.DistinctionHonorifiqueRepository;
+import com.example.sirh.modules.reference.service.impl.DistinctionHonorifiqueServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

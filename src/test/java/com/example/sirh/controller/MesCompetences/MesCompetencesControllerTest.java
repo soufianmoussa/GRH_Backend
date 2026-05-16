@@ -1,8 +1,8 @@
-package com.example.sirh.controller.MesCompetences;
+package com.example.sirh.modules.skills.controller;
 
-import com.example.sirh.dto.MesCompetences.MesCompetencesCreateUpdateRequest;
-import com.example.sirh.dto.MesCompetences.MesCompetencesDto;
-import com.example.sirh.service.MesCompetences.MesCompetencesService;
+import com.example.sirh.modules.skills.dto.MesCompetencesCreateUpdateRequest;
+import com.example.sirh.modules.skills.dto.MesCompetencesDto;
+import com.example.sirh.modules.skills.service.MesCompetencesService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,8 +1,8 @@
-package com.example.sirh.controller.Echelon;
+package com.example.sirh.modules.career.controller;
 
-import com.example.sirh.dto.Echelon.EchelonCreateUpdateRequest;
-import com.example.sirh.dto.Echelon.EchelonDto;
-import com.example.sirh.service.Echelon.EchelonService;
+import com.example.sirh.modules.career.dto.EchelonCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.EchelonDto;
+import com.example.sirh.modules.career.service.EchelonService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

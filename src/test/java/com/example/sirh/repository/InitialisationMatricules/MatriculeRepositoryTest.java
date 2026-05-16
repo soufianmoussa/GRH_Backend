@@ -1,6 +1,6 @@
-package com.example.sirh.repository.InitialisationMatricules;
+package com.example.sirh.modules.agent.repository;
 
-import com.example.sirh.entity.InitialisationMatricules.MatriculeEntity;
+import com.example.sirh.modules.agent.entity.MatriculeEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

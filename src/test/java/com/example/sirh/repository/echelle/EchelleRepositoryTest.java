@@ -1,6 +1,6 @@
-package com.example.sirh.repository.echelle;
+package com.example.sirh.modules.career.repository;
 
-import com.example.sirh.entity.echelle.EchelleEntity;
+import com.example.sirh.modules.career.entity.EchelleEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

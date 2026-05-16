@@ -1,15 +1,15 @@
-package com.example.sirh.service.referentielDesCompetences;
+package com.example.sirh.modules.skills.service;
 
 
-import com.example.sirh.service.referentielDesCompetences.impl.CompetenceServiceImpl;
-import com.example.sirh.dto.referentielDesCompetences.CompetenceCreateUpdateRequest;
-import com.example.sirh.dto.referentielDesCompetences.CompetenceDto;
-import com.example.sirh.entity.referentielDesCompetences.CompetenceEntity;
-import com.example.sirh.entity.referentielDesCompetences.GroupeCompetenceEntity;
+import com.example.sirh.modules.skills.service.impl.CompetenceServiceImpl;
+import com.example.sirh.modules.skills.dto.CompetenceCreateUpdateRequest;
+import com.example.sirh.modules.skills.dto.CompetenceDto;
+import com.example.sirh.modules.skills.entity.CompetenceEntity;
+import com.example.sirh.modules.skills.entity.GroupeCompetenceEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.referentielDesCompetences.CompetenceMapper;
-import com.example.sirh.repository.referentielDesCompetences.CompetenceRepository;
-import com.example.sirh.repository.referentielDesCompetences.GroupeCompetenceRepository;
+import com.example.sirh.modules.skills.mapper.CompetenceMapper;
+import com.example.sirh.modules.skills.repository.CompetenceRepository;
+import com.example.sirh.modules.skills.repository.GroupeCompetenceRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

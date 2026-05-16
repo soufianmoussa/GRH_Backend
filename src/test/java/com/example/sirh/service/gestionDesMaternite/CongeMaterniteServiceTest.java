@@ -1,14 +1,14 @@
-package com.example.sirh.service.gestionDesMaternite;
+package com.example.sirh.modules.leave.service;
 
-import com.example.sirh.dto.gestionDesMaternite.CongeMaterniteCreateUpdateRequest;
-import com.example.sirh.dto.gestionDesMaternite.CongeMaterniteDto;
-import com.example.sirh.entity.gestionDesMaternite.CongeMaternite;
-import com.example.sirh.entity.agent.Agent;
+import com.example.sirh.modules.leave.dto.CongeMaterniteCreateUpdateRequest;
+import com.example.sirh.modules.leave.dto.CongeMaterniteDto;
+import com.example.sirh.modules.leave.entity.CongeMaternite;
+import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.gestionDesMaternite.CongeMaterniteMapper;
-import com.example.sirh.repository.gestionDesMaternite.CongeMaterniteRepository;
-import com.example.sirh.repository.agent.AgentRepository;
-import com.example.sirh.service.gestionDesMaternite.impl.CongeMaterniteServiceImpl;
+import com.example.sirh.modules.leave.mapper.CongeMaterniteMapper;
+import com.example.sirh.modules.leave.repository.CongeMaterniteRepository;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.leave.service.impl.CongeMaterniteServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

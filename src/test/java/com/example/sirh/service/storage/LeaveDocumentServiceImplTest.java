@@ -2,14 +2,14 @@ package com.example.sirh.modules.documents.service;
 import com.example.sirh.modules.documents.service.impl.*;
 
 import com.example.sirh.modules.documents.dto.StoredFileDto;
-import com.example.sirh.entity.demandesConges.DemandeCongeEntity;
+import com.example.sirh.modules.leave.entity.DemandeCongeEntity;
 import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.enums.FileCategory;
 import com.example.sirh.enums.LeaveStatus;
 import com.example.sirh.exception.BadRequestException;
 import com.example.sirh.exception.ResourceNotFoundException;
 import com.example.sirh.modules.documents.mapper.StoredFileMapper;
-import com.example.sirh.repository.demandesConges.DemandeCongeRepository;
+import com.example.sirh.modules.leave.repository.DemandeCongeRepository;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.modules.documents.service.MinioStorageService;
 import org.junit.jupiter.api.BeforeEach;

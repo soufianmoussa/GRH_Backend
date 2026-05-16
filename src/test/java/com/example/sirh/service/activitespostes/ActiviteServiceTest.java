@@ -1,14 +1,14 @@
-package com.example.sirh.service.activitespostes;
+package com.example.sirh.modules.organization.service;
 
-import com.example.sirh.dto.activitespostes.ActiviteCreateUpdateRequest;
-import com.example.sirh.dto.activitespostes.ActiviteDTO;
-import com.example.sirh.entity.activitespostes.Activite;
-import com.example.sirh.entity.activitespostes.PosteTravail;
+import com.example.sirh.modules.organization.dto.ActiviteCreateUpdateRequest;
+import com.example.sirh.modules.organization.dto.ActiviteDTO;
+import com.example.sirh.modules.organization.entity.Activite;
+import com.example.sirh.modules.organization.entity.PosteTravail;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.activitespostes.ActiviteMapper;
-import com.example.sirh.repository.activitespostes.ActiviteRepository;
-import com.example.sirh.repository.activitespostes.PosteTravailRepository;
-import com.example.sirh.service.activitespostes.impl.ActiviteServiceImpl;
+import com.example.sirh.modules.organization.mapper.ActiviteMapper;
+import com.example.sirh.modules.organization.repository.ActiviteRepository;
+import com.example.sirh.modules.organization.repository.PosteTravailRepository;
+import com.example.sirh.modules.organization.service.impl.ActiviteServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,14 +1,14 @@
-package com.example.sirh.service.gestionDesMaternite;
+package com.example.sirh.modules.leave.service;
 
-import com.example.sirh.dto.gestionDesMaternite.AccidentMaladieCreateUpdateRequest;
-import com.example.sirh.dto.gestionDesMaternite.AccidentMaladieDto;
-import com.example.sirh.entity.gestionDesMaternite.AccidentMaladie;
-import com.example.sirh.entity.agent.Agent;
+import com.example.sirh.modules.leave.dto.AccidentMaladieCreateUpdateRequest;
+import com.example.sirh.modules.leave.dto.AccidentMaladieDto;
+import com.example.sirh.modules.leave.entity.AccidentMaladie;
+import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.gestionDesMaternite.AccidentMaladieMapper;
-import com.example.sirh.repository.gestionDesMaternite.AccidentMaladieRepository;
-import com.example.sirh.repository.agent.AgentRepository;
-import com.example.sirh.service.gestionDesMaternite.impl.AccidentMaladieServiceImpl;
+import com.example.sirh.modules.leave.mapper.AccidentMaladieMapper;
+import com.example.sirh.modules.leave.repository.AccidentMaladieRepository;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.leave.service.impl.AccidentMaladieServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

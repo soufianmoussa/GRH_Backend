@@ -1,11 +1,11 @@
-package com.example.sirh.service.caisseRetraite;
+package com.example.sirh.modules.finance.service;
 
-import com.example.sirh.dto.caisseRetraite.CaisseRetraiteDto;
-import com.example.sirh.entity.caisseRetraite.CaisseRetraite;
+import com.example.sirh.modules.finance.dto.CaisseRetraiteDto;
+import com.example.sirh.modules.finance.entity.CaisseRetraite;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.caisseRetraite.CaisseRetraiteMapper;
-import com.example.sirh.repository.caisseRetraite.CaisseRetraiteRepository;
-import com.example.sirh.service.caisseRetraite.impl.CaisseRetraiteServiceImpl;
+import com.example.sirh.modules.finance.mapper.CaisseRetraiteMapper;
+import com.example.sirh.modules.finance.repository.CaisseRetraiteRepository;
+import com.example.sirh.modules.finance.service.impl.CaisseRetraiteServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,11 +1,11 @@
 package com.example.sirh.modules.documents.entity;
 
-import com.example.sirh.entity.Diplome.DiplomeEntity;
-import com.example.sirh.entity.ConsultationFormations.FormationEntity;
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.agent.AgentDocumentEntity;
-import com.example.sirh.entity.demandeModification.DemandeModification;
-import com.example.sirh.entity.demandesConges.DemandeCongeEntity;
+import com.example.sirh.modules.diplomas.entity.DiplomeEntity;
+import com.example.sirh.modules.training.entity.FormationEntity;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.agent.entity.AgentDocumentEntity;
+import com.example.sirh.modules.agent.entity.DemandeModification;
+import com.example.sirh.modules.leave.entity.DemandeCongeEntity;
 import com.example.sirh.enums.FileCategory;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

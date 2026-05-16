@@ -1,6 +1,6 @@
-package com.example.sirh.repository.gestionOrganisationelle;
+package com.example.sirh.modules.organization.repository;
 
-import com.example.sirh.entity.gestionOrganisationelle.FonctionEntity;
+import com.example.sirh.modules.organization.entity.FonctionEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

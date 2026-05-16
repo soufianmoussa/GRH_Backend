@@ -1,7 +1,7 @@
-package com.example.sirh.repository.activitespostes;
+package com.example.sirh.modules.organization.repository;
 
-import com.example.sirh.entity.activitespostes.Activite;
-import com.example.sirh.entity.activitespostes.PosteTravail;
+import com.example.sirh.modules.organization.entity.Activite;
+import com.example.sirh.modules.organization.entity.PosteTravail;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,8 +1,8 @@
-package com.example.sirh.controller.historiqueAffectation;
+package com.example.sirh.modules.organization.controller;
 
-import com.example.sirh.dto.historiqueAffectation.HistoriqueAffectationCreateUpdateRequest;
-import com.example.sirh.dto.historiqueAffectation.HistoriqueAffectationDto;
-import com.example.sirh.service.historiqueAffectation.HistoriqueAffectationService;
+import com.example.sirh.modules.organization.dto.HistoriqueAffectationCreateUpdateRequest;
+import com.example.sirh.modules.organization.dto.HistoriqueAffectationDto;
+import com.example.sirh.modules.organization.service.HistoriqueAffectationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

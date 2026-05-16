@@ -1,8 +1,8 @@
-package com.example.sirh.repository.Anciennetes;
+package com.example.sirh.modules.career.repository;
 
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.Anciennetes.AncienneteEntity;
-import com.example.sirh.repository.agent.AgentRepository;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.career.entity.AncienneteEntity;
+import com.example.sirh.modules.agent.repository.AgentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

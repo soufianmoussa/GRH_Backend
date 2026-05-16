@@ -1,9 +1,9 @@
-package com.example.sirh.controller.ConsultationFormations;
+package com.example.sirh.modules.training.controller;
 
-import com.example.sirh.criteria.ConsultationFormations.FormationCriteria;
-import com.example.sirh.dto.ConsultationFormations.FormationCreateUpdateRequest;
-import com.example.sirh.dto.ConsultationFormations.FormationDto;
-import com.example.sirh.service.ConsultationFormations.FormationService;
+import com.example.sirh.modules.training.criteria.FormationCriteria;
+import com.example.sirh.modules.training.dto.FormationCreateUpdateRequest;
+import com.example.sirh.modules.training.dto.FormationDto;
+import com.example.sirh.modules.training.service.FormationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

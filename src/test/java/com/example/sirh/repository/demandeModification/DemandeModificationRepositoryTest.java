@@ -1,10 +1,10 @@
-package com.example.sirh.repository.demandeModification;
+package com.example.sirh.modules.agent.repository;
 
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.demandeModification.DemandeModification;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.agent.entity.DemandeModification;
 import com.example.sirh.enums.StatutModification;
 import com.example.sirh.enums.TypeModification;
-import com.example.sirh.repository.agent.AgentRepository;
+import com.example.sirh.modules.agent.repository.AgentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

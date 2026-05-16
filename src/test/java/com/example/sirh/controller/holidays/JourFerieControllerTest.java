@@ -1,8 +1,8 @@
-package com.example.sirh.controller.holidays;
+package com.example.sirh.modules.leave.controller;
 
-import com.example.sirh.dto.holidays.JourFerieCreateUpdateRequest;
-import com.example.sirh.dto.holidays.JourFerieDto;
-import com.example.sirh.service.holidays.JourFerieService;
+import com.example.sirh.modules.leave.dto.JourFerieCreateUpdateRequest;
+import com.example.sirh.modules.leave.dto.JourFerieDto;
+import com.example.sirh.modules.leave.service.JourFerieService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

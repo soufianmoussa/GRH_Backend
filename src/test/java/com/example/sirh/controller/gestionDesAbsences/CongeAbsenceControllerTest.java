@@ -1,8 +1,8 @@
-package com.example.sirh.controller.gestionDesAbsences;
+package com.example.sirh.modules.leave.controller;
 
-import com.example.sirh.dto.gestionDesAbsences.CongeAbsenceCreateUpdateRequest;
-import com.example.sirh.dto.gestionDesAbsences.CongeAbsenceDto;
-import com.example.sirh.service.gestionDesAbsences.CongeAbsenceService;
+import com.example.sirh.modules.leave.dto.CongeAbsenceCreateUpdateRequest;
+import com.example.sirh.modules.leave.dto.CongeAbsenceDto;
+import com.example.sirh.modules.leave.service.CongeAbsenceService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

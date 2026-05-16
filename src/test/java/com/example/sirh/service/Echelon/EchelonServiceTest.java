@@ -1,12 +1,12 @@
-package com.example.sirh.service.Echelon;
+package com.example.sirh.modules.career.service;
 
-import com.example.sirh.dto.Echelon.EchelonCreateUpdateRequest;
-import com.example.sirh.dto.Echelon.EchelonDto;
-import com.example.sirh.entity.Echelon.EchelonEntity;
+import com.example.sirh.modules.career.dto.EchelonCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.EchelonDto;
+import com.example.sirh.modules.career.entity.EchelonEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.Echelon.EchelonMapper;
-import com.example.sirh.repository.Echelon.EchelonRepository;
-import com.example.sirh.service.Echelon.impl.EchelonServiceImpl;
+import com.example.sirh.modules.career.mapper.EchelonMapper;
+import com.example.sirh.modules.career.repository.EchelonRepository;
+import com.example.sirh.modules.career.service.impl.EchelonServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

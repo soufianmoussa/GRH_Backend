@@ -1,8 +1,8 @@
-package com.example.sirh.controller.InitialisationMatricules;
+package com.example.sirh.modules.agent.controller;
 
-import com.example.sirh.dto.InitialisationMatricules.MatriculeCreateUpdateRequest;
-import com.example.sirh.dto.InitialisationMatricules.MatriculeDto;
-import com.example.sirh.service.InitialisationMatricules.MatriculeService;
+import com.example.sirh.modules.agent.dto.MatriculeCreateUpdateRequest;
+import com.example.sirh.modules.agent.dto.MatriculeDto;
+import com.example.sirh.modules.agent.service.MatriculeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

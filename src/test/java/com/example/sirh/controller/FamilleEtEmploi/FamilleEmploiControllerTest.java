@@ -1,8 +1,8 @@
-package com.example.sirh.controller.FamilleEtEmploi;
+package com.example.sirh.modules.reference.controller;
 
-import com.example.sirh.dto.FamilleEtEmploi.FamilleEmploiCreateUpdateRequest;
-import com.example.sirh.dto.FamilleEtEmploi.FamilleEmploiDto;
-import com.example.sirh.service.FamilleEtEmploi.FamilleEmploiService;
+import com.example.sirh.modules.reference.dto.FamilleEmploiCreateUpdateRequest;
+import com.example.sirh.modules.reference.dto.FamilleEmploiDto;
+import com.example.sirh.modules.reference.service.FamilleEmploiService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,12 +1,12 @@
-package com.example.sirh.service.gestionOrganisationelle;
+package com.example.sirh.modules.organization.service;
 
-import com.example.sirh.dto.gestionOrganisationelle.FonctionCreateUpdateRequest;
-import com.example.sirh.dto.gestionOrganisationelle.FonctionDto;
-import com.example.sirh.entity.gestionOrganisationelle.FonctionEntity;
+import com.example.sirh.modules.organization.dto.FonctionCreateUpdateRequest;
+import com.example.sirh.modules.organization.dto.FonctionDto;
+import com.example.sirh.modules.organization.entity.FonctionEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.gestionOrganisationelle.FonctionMapper;
-import com.example.sirh.repository.gestionOrganisationelle.FonctionRepository;
-import com.example.sirh.service.gestionOrganisationelle.impl.FonctionServiceImpl;
+import com.example.sirh.modules.organization.mapper.FonctionMapper;
+import com.example.sirh.modules.organization.repository.FonctionRepository;
+import com.example.sirh.modules.organization.service.impl.FonctionServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

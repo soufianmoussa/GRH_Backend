@@ -1,14 +1,14 @@
-package com.example.sirh.service.gestionOrganisationelle;
+package com.example.sirh.modules.organization.service;
 
-import com.example.sirh.dto.gestionOrganisationelle.UniteStructurelleCreateUpdateRequest;
-import com.example.sirh.dto.gestionOrganisationelle.UniteStructurelleDto;
-import com.example.sirh.entity.gestionOrganisationelle.UniteStructurelleEntity;
+import com.example.sirh.modules.organization.dto.UniteStructurelleCreateUpdateRequest;
+import com.example.sirh.modules.organization.dto.UniteStructurelleDto;
+import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
 import com.example.sirh.enums.TypeUniteStructurelle;
 import com.example.sirh.exception.BadRequestException;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.gestionOrganisationelle.UniteStructurelleMapper;
-import com.example.sirh.repository.gestionOrganisationelle.UniteStructurelleRepository;
-import com.example.sirh.service.gestionOrganisationelle.impl.UniteStructurelleServiceImpl;
+import com.example.sirh.modules.organization.mapper.UniteStructurelleMapper;
+import com.example.sirh.modules.organization.repository.UniteStructurelleRepository;
+import com.example.sirh.modules.organization.service.impl.UniteStructurelleServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

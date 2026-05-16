@@ -1,10 +1,10 @@
-package com.example.sirh.repository.gestionOrganisationelle;
+package com.example.sirh.modules.organization.repository;
 
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.gestionOrganisationelle.AffectationAgentPosteEntity;
-import com.example.sirh.entity.gestionOrganisationelle.PosteEntity;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.organization.entity.AffectationAgentPosteEntity;
+import com.example.sirh.modules.organization.entity.PosteEntity;
 import com.example.sirh.enums.StatutAffectation;
-import com.example.sirh.repository.agent.AgentRepository;
+import com.example.sirh.modules.agent.repository.AgentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

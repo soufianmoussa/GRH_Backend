@@ -1,13 +1,13 @@
-package com.example.sirh.service.indemnites;
+package com.example.sirh.modules.payroll.service;
 
-import com.example.sirh.dto.indemnites.IndemnitePermanenteDto;
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.indemnites.IndemnitePermanente;
+import com.example.sirh.modules.payroll.dto.IndemnitePermanenteDto;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.payroll.entity.IndemnitePermanente;
 import com.example.sirh.exception.BadRequestException;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.indemnites.IndemnitePermanenteMapper;
-import com.example.sirh.repository.agent.AgentRepository;
-import com.example.sirh.repository.indemnites.IndemnitePermanenteRepository;
+import com.example.sirh.modules.payroll.mapper.IndemnitePermanenteMapper;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.payroll.repository.IndemnitePermanenteRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

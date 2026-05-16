@@ -1,7 +1,7 @@
-package com.example.sirh.controller.indemnites;
+package com.example.sirh.modules.payroll.controller;
 
-import com.example.sirh.dto.indemnites.IndemniteComplementaireDto;
-import com.example.sirh.service.indemnites.IndemniteComplementaireService;
+import com.example.sirh.modules.payroll.dto.IndemniteComplementaireDto;
+import com.example.sirh.modules.payroll.service.IndemniteComplementaireService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

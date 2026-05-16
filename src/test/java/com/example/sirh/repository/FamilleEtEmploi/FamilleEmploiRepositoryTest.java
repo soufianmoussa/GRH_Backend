@@ -1,6 +1,6 @@
-package com.example.sirh.repository.FamilleEtEmploi;
+package com.example.sirh.modules.reference.repository;
 
-import com.example.sirh.entity.FamilleEtEmploi.FamilleEmploiEntity;
+import com.example.sirh.modules.reference.entity.FamilleEmploiEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

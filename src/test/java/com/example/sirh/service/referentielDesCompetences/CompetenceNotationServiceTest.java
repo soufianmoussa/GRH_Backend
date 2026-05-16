@@ -1,17 +1,17 @@
-package com.example.sirh.service.referentielDesCompetences;
+package com.example.sirh.modules.skills.service;
 
 
-import com.example.sirh.service.referentielDesCompetences.impl.CompetenceNotationServiceImpl;
-import com.example.sirh.dto.referentielDesCompetences.CompetenceNotationCreateUpdateRequest;
-import com.example.sirh.dto.referentielDesCompetences.CompetenceNotationDto;
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.referentielDesCompetences.CompetenceEntity;
-import com.example.sirh.entity.referentielDesCompetences.CompetenceNotationEntity;
+import com.example.sirh.modules.skills.service.impl.CompetenceNotationServiceImpl;
+import com.example.sirh.modules.skills.dto.CompetenceNotationCreateUpdateRequest;
+import com.example.sirh.modules.skills.dto.CompetenceNotationDto;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.skills.entity.CompetenceEntity;
+import com.example.sirh.modules.skills.entity.CompetenceNotationEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.referentielDesCompetences.CompetenceNotationMapper;
-import com.example.sirh.repository.agent.AgentRepository;
-import com.example.sirh.repository.referentielDesCompetences.CompetenceNotationRepository;
-import com.example.sirh.repository.referentielDesCompetences.CompetenceRepository;
+import com.example.sirh.modules.skills.mapper.CompetenceNotationMapper;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.skills.repository.CompetenceNotationRepository;
+import com.example.sirh.modules.skills.repository.CompetenceRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

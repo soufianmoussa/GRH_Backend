@@ -1,8 +1,8 @@
-package com.example.sirh.controller.referentielDesCompetences;
+package com.example.sirh.modules.skills.controller;
 
-import com.example.sirh.dto.referentielDesCompetences.GroupeCompetenceCreateUpdateRequest;
-import com.example.sirh.dto.referentielDesCompetences.GroupeCompetenceDto;
-import com.example.sirh.service.referentielDesCompetences.GroupeCompetenceService;
+import com.example.sirh.modules.skills.dto.GroupeCompetenceCreateUpdateRequest;
+import com.example.sirh.modules.skills.dto.GroupeCompetenceDto;
+import com.example.sirh.modules.skills.service.GroupeCompetenceService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

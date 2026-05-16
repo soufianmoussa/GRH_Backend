@@ -1,8 +1,8 @@
-package com.example.sirh.controller.demandesConges;
+package com.example.sirh.modules.leave.controller;
 
-import com.example.sirh.dto.demandesConges.DemandeCongeCreateUpdateRequest;
-import com.example.sirh.dto.demandesConges.DemandeCongeDto;
-import com.example.sirh.service.demandesConges.DemandeCongeService;
+import com.example.sirh.modules.leave.dto.DemandeCongeCreateUpdateRequest;
+import com.example.sirh.modules.leave.dto.DemandeCongeDto;
+import com.example.sirh.modules.leave.service.DemandeCongeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

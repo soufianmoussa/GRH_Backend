@@ -1,8 +1,8 @@
-package com.example.sirh.controller.PretsFinanciers;
+package com.example.sirh.modules.finance.controller;
 
-import com.example.sirh.dto.PretsFinanciers.PretFinancierCreateUpdateRequest;
-import com.example.sirh.dto.PretsFinanciers.PretFinancierDto;
-import com.example.sirh.service.PretsFinanciers.PretFinancierService;
+import com.example.sirh.modules.finance.dto.PretFinancierCreateUpdateRequest;
+import com.example.sirh.modules.finance.dto.PretFinancierDto;
+import com.example.sirh.modules.finance.service.PretFinancierService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

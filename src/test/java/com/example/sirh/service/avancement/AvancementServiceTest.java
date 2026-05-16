@@ -1,14 +1,14 @@
-package com.example.sirh.service.avancement;
+package com.example.sirh.modules.career.service;
 
-import com.example.sirh.dto.avancement.AvancementCreateUpdateRequest;
-import com.example.sirh.dto.avancement.AvancementDto;
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.avancement.AvancementEntity;
+import com.example.sirh.modules.career.dto.AvancementCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.AvancementDto;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.career.entity.AvancementEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.avancement.AvancementMapper;
-import com.example.sirh.repository.agent.AgentRepository;
-import com.example.sirh.repository.avancement.AvancementRepository;
-import com.example.sirh.service.avancement.impl.AvancementServiceImpl;
+import com.example.sirh.modules.career.mapper.AvancementMapper;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.career.repository.AvancementRepository;
+import com.example.sirh.modules.career.service.impl.AvancementServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

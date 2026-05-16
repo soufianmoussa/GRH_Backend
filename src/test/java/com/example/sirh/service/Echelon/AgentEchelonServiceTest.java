@@ -1,14 +1,14 @@
-package com.example.sirh.service.Echelon;
+package com.example.sirh.modules.career.service;
 
-import com.example.sirh.dto.Echelon.AgentEchelonCreateUpdateRequest;
-import com.example.sirh.dto.Echelon.AgentEchelonDto;
-import com.example.sirh.entity.Echelon.AgentEchelonEntity;
-import com.example.sirh.entity.Echelon.EchelonEntity;
+import com.example.sirh.modules.career.dto.AgentEchelonCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.AgentEchelonDto;
+import com.example.sirh.modules.career.entity.AgentEchelonEntity;
+import com.example.sirh.modules.career.entity.EchelonEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.Echelon.AgentEchelonMapper;
-import com.example.sirh.repository.Echelon.AgentEchelonRepository;
-import com.example.sirh.repository.Echelon.EchelonRepository;
-import com.example.sirh.service.Echelon.impl.AgentEchelonServiceImpl;
+import com.example.sirh.modules.career.mapper.AgentEchelonMapper;
+import com.example.sirh.modules.career.repository.AgentEchelonRepository;
+import com.example.sirh.modules.career.repository.EchelonRepository;
+import com.example.sirh.modules.career.service.impl.AgentEchelonServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

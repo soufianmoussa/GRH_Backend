@@ -1,12 +1,12 @@
-package com.example.sirh.service.InitialisationMatricules;
+package com.example.sirh.modules.agent.service;
 
-import com.example.sirh.dto.InitialisationMatricules.MatriculeCreateUpdateRequest;
-import com.example.sirh.dto.InitialisationMatricules.MatriculeDto;
-import com.example.sirh.entity.InitialisationMatricules.MatriculeEntity;
+import com.example.sirh.modules.agent.dto.MatriculeCreateUpdateRequest;
+import com.example.sirh.modules.agent.dto.MatriculeDto;
+import com.example.sirh.modules.agent.entity.MatriculeEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.InitialisationMatricules.MatriculeMapper;
-import com.example.sirh.repository.InitialisationMatricules.MatriculeRepository;
-import com.example.sirh.service.InitialisationMatricules.impl.MatriculeServiceImpl;
+import com.example.sirh.modules.agent.mapper.MatriculeMapper;
+import com.example.sirh.modules.agent.repository.MatriculeRepository;
+import com.example.sirh.modules.agent.service.impl.MatriculeServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

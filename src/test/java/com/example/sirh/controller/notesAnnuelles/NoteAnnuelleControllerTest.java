@@ -1,8 +1,8 @@
-package com.example.sirh.controller.notesAnnuelles;
+package com.example.sirh.modules.career.controller;
 
-import com.example.sirh.dto.notesAnnuelles.NoteAnnuelleCreateUpdateRequest;
-import com.example.sirh.dto.notesAnnuelles.NoteAnnuelleDto;
-import com.example.sirh.service.notesAnnuelles.NoteAnnuelleService;
+import com.example.sirh.modules.career.dto.NoteAnnuelleCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.NoteAnnuelleDto;
+import com.example.sirh.modules.career.service.NoteAnnuelleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

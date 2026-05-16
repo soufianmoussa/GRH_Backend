@@ -1,10 +1,10 @@
-package com.example.sirh.repository.referentielDesCompetences;
+package com.example.sirh.modules.skills.repository;
 
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.referentielDesCompetences.CompetenceEntity;
-import com.example.sirh.entity.referentielDesCompetences.CompetenceNotationEntity;
-import com.example.sirh.entity.referentielDesCompetences.GroupeCompetenceEntity;
-import com.example.sirh.repository.agent.AgentRepository;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.skills.entity.CompetenceEntity;
+import com.example.sirh.modules.skills.entity.CompetenceNotationEntity;
+import com.example.sirh.modules.skills.entity.GroupeCompetenceEntity;
+import com.example.sirh.modules.agent.repository.AgentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

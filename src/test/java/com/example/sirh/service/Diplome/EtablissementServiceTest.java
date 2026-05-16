@@ -1,13 +1,13 @@
-package com.example.sirh.service.Diplome;
+package com.example.sirh.modules.diplomas.service;
 
 
-import com.example.sirh.service.Diplome.impl.EtablissementServiceImpl;
-import com.example.sirh.dto.Diplome.EtablissementCreateUpdateRequest;
-import com.example.sirh.dto.Diplome.EtablissementDto;
-import com.example.sirh.entity.Diplome.EtablissementEntity;
+import com.example.sirh.modules.diplomas.service.impl.EtablissementServiceImpl;
+import com.example.sirh.modules.diplomas.dto.EtablissementCreateUpdateRequest;
+import com.example.sirh.modules.diplomas.dto.EtablissementDto;
+import com.example.sirh.modules.diplomas.entity.EtablissementEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.Diplome.EtablissementMapper;
-import com.example.sirh.repository.Diplome.EtablissementRepository;
+import com.example.sirh.modules.diplomas.mapper.EtablissementMapper;
+import com.example.sirh.modules.diplomas.repository.EtablissementRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,6 +1,6 @@
-package com.example.sirh.repository.caisseRetraite;
+package com.example.sirh.modules.finance.repository;
 
-import com.example.sirh.entity.caisseRetraite.CaisseRetraite;
+import com.example.sirh.modules.finance.entity.CaisseRetraite;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

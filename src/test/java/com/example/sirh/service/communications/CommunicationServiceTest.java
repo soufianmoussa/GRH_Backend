@@ -1,14 +1,14 @@
-package com.example.sirh.service.communications;
+package com.example.sirh.modules.communications.service;
 
-import com.example.sirh.dto.communications.CommunicationCreateUpdateRequest;
-import com.example.sirh.dto.communications.CommunicationDto;
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.communications.CommunicationEntity;
+import com.example.sirh.modules.communications.dto.CommunicationCreateUpdateRequest;
+import com.example.sirh.modules.communications.dto.CommunicationDto;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.communications.entity.CommunicationEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.communications.CommunicationMapper;
-import com.example.sirh.repository.agent.AgentRepository;
-import com.example.sirh.repository.communications.CommunicationRepository;
-import com.example.sirh.service.communications.impl.CommunicationServiceImpl;
+import com.example.sirh.modules.communications.mapper.CommunicationMapper;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.communications.repository.CommunicationRepository;
+import com.example.sirh.modules.communications.service.impl.CommunicationServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

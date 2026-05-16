@@ -1,8 +1,8 @@
-package com.example.sirh.controller.gestionDesMaternite;
+package com.example.sirh.modules.leave.controller;
 
-import com.example.sirh.dto.gestionDesMaternite.CongeMaterniteCreateUpdateRequest;
-import com.example.sirh.dto.gestionDesMaternite.CongeMaterniteDto;
-import com.example.sirh.service.gestionDesMaternite.CongeMaterniteService;
+import com.example.sirh.modules.leave.dto.CongeMaterniteCreateUpdateRequest;
+import com.example.sirh.modules.leave.dto.CongeMaterniteDto;
+import com.example.sirh.modules.leave.service.CongeMaterniteService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

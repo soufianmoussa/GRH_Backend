@@ -1,7 +1,7 @@
-package com.example.sirh.controller.distinctionsHonorifiques;
+package com.example.sirh.modules.reference.controller;
 
-import com.example.sirh.dto.distinctionsHonorifiques.DistinctionHonorifiqueDto;
-import com.example.sirh.service.distinctionsHonorifiques.DistinctionHonorifiqueService;
+import com.example.sirh.modules.reference.dto.DistinctionHonorifiqueDto;
+import com.example.sirh.modules.reference.service.DistinctionHonorifiqueService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

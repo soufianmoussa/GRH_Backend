@@ -1,8 +1,8 @@
-package com.example.sirh.controller.mouvement;
+package com.example.sirh.modules.career.controller;
 
-import com.example.sirh.dto.mouvement.MouvementDto;
+import com.example.sirh.modules.career.dto.MouvementDto;
 import com.example.sirh.enums.TypeActe;
-import com.example.sirh.service.mouvement.MouvementService;
+import com.example.sirh.modules.career.service.MouvementService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

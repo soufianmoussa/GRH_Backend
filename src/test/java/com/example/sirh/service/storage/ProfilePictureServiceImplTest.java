@@ -2,12 +2,12 @@ package com.example.sirh.modules.documents.service;
 import com.example.sirh.modules.documents.service.impl.*;
 
 import com.example.sirh.modules.documents.dto.StoredFileDto;
-import com.example.sirh.entity.agent.Agent;
+import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.enums.FileCategory;
 import com.example.sirh.exception.ResourceNotFoundException;
 import com.example.sirh.modules.documents.mapper.StoredFileMapper;
-import com.example.sirh.repository.agent.AgentRepository;
+import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.modules.documents.service.MinioStorageService;
 import org.junit.jupiter.api.BeforeEach;

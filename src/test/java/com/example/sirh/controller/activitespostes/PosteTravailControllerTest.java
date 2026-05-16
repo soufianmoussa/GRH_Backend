@@ -1,7 +1,7 @@
-package com.example.sirh.controller.activitespostes;
+package com.example.sirh.modules.organization.controller;
 
-import com.example.sirh.dto.activitespostes.PosteTravailDTO;
-import com.example.sirh.service.activitespostes.PosteTravailService;
+import com.example.sirh.modules.organization.dto.PosteTravailDTO;
+import com.example.sirh.modules.organization.service.PosteTravailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

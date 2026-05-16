@@ -1,13 +1,13 @@
-package com.example.sirh.service.holidays;
+package com.example.sirh.modules.leave.service;
 
-import com.example.sirh.dto.holidays.JourFerieCreateUpdateRequest;
-import com.example.sirh.dto.holidays.JourFerieDto;
-import com.example.sirh.entity.holidays.JourFerie;
+import com.example.sirh.modules.leave.dto.JourFerieCreateUpdateRequest;
+import com.example.sirh.modules.leave.dto.JourFerieDto;
+import com.example.sirh.modules.leave.entity.JourFerie;
 import com.example.sirh.exception.ConflictException;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.holidays.JourFerieMapper;
-import com.example.sirh.repository.holidays.JourFerieRepository;
-import com.example.sirh.service.holidays.impl.JourFerieServiceImpl;
+import com.example.sirh.modules.leave.mapper.JourFerieMapper;
+import com.example.sirh.modules.leave.repository.JourFerieRepository;
+import com.example.sirh.modules.leave.service.impl.JourFerieServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

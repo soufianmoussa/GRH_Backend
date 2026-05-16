@@ -1,6 +1,6 @@
-package com.example.sirh.repository.SituationActuelle;
+package com.example.sirh.modules.agent.repository;
 
-import com.example.sirh.entity.SituationActuelle.SituationActuelleEntity;
+import com.example.sirh.modules.agent.entity.SituationActuelleEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

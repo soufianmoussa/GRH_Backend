@@ -1,6 +1,6 @@
-package com.example.sirh.repository.gestionOrganisationelle;
+package com.example.sirh.modules.organization.repository;
 
-import com.example.sirh.entity.gestionOrganisationelle.UniteStructurelleEntity;
+import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
 import com.example.sirh.enums.TypeUniteStructurelle;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

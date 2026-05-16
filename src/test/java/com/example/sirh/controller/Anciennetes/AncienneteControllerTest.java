@@ -1,8 +1,8 @@
-package com.example.sirh.controller.Anciennetes;
+package com.example.sirh.modules.career.controller;
 
-import com.example.sirh.dto.Anciennetes.AncienneteCreateUpdateRequest;
-import com.example.sirh.dto.Anciennetes.AncienneteDto;
-import com.example.sirh.service.Anciennetes.AncienneteService;
+import com.example.sirh.modules.career.dto.AncienneteCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.AncienneteDto;
+import com.example.sirh.modules.career.service.AncienneteService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

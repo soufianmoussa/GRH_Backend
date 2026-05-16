@@ -1,7 +1,7 @@
-package com.example.sirh.controller.caisseRetraite;
+package com.example.sirh.modules.finance.controller;
 
-import com.example.sirh.dto.caisseRetraite.CaisseRetraiteDto;
-import com.example.sirh.service.caisseRetraite.CaisseRetraiteService;
+import com.example.sirh.modules.finance.dto.CaisseRetraiteDto;
+import com.example.sirh.modules.finance.service.CaisseRetraiteService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,8 +1,8 @@
-package com.example.sirh.controller.ActeVisa;
+package com.example.sirh.modules.career.controller;
 
-import com.example.sirh.dto.ActeVisa.ActeVisaCreateUpdateRequest;
-import com.example.sirh.dto.ActeVisa.ActeVisaDto;
-import com.example.sirh.service.ActeVisa.ActeVisaService;
+import com.example.sirh.modules.career.dto.ActeVisaCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.ActeVisaDto;
+import com.example.sirh.modules.career.service.ActeVisaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

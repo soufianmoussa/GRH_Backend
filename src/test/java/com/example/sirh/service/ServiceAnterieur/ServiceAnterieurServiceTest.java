@@ -1,14 +1,14 @@
-package com.example.sirh.service.ServiceAnterieur;
+package com.example.sirh.modules.agent.service;
 
-import com.example.sirh.dto.ServiceAnterieur.ServiceAnterieurCreateUpdateRequest;
-import com.example.sirh.dto.ServiceAnterieur.ServiceAnterieurDto;
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.ServiceAnterieur.ServiceAnterieurEntity;
+import com.example.sirh.modules.agent.dto.ServiceAnterieurCreateUpdateRequest;
+import com.example.sirh.modules.agent.dto.ServiceAnterieurDto;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.agent.entity.ServiceAnterieurEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.ServiceAnterieur.ServiceAnterieurMapper;
-import com.example.sirh.repository.agent.AgentRepository;
-import com.example.sirh.repository.ServiceAnterieur.ServiceAnterieurRepository;
-import com.example.sirh.service.ServiceAnterieur.impl.ServiceAnterieurServiceImpl;
+import com.example.sirh.modules.agent.mapper.ServiceAnterieurMapper;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.agent.repository.ServiceAnterieurRepository;
+import com.example.sirh.modules.agent.service.impl.ServiceAnterieurServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

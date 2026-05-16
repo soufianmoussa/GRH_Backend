@@ -1,10 +1,10 @@
-package com.example.sirh.controller.gestionOrganisationelle;
+package com.example.sirh.modules.organization.controller;
 
-import com.example.sirh.criteria.gestionOrganisationelle.UniteStructurelleCriteria;
-import com.example.sirh.dto.gestionOrganisationelle.UniteStructurelleCreateUpdateRequest;
-import com.example.sirh.dto.gestionOrganisationelle.UniteStructurelleDto;
+import com.example.sirh.modules.organization.criteria.UniteStructurelleCriteria;
+import com.example.sirh.modules.organization.dto.UniteStructurelleCreateUpdateRequest;
+import com.example.sirh.modules.organization.dto.UniteStructurelleDto;
 import com.example.sirh.enums.TypeUniteStructurelle;
-import com.example.sirh.service.gestionOrganisationelle.UniteStructurelleService;
+import com.example.sirh.modules.organization.service.UniteStructurelleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

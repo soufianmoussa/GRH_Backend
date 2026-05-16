@@ -1,8 +1,8 @@
 package com.example.sirh.config;
 
-import com.example.sirh.auth.entity.Role;
-import com.example.sirh.auth.entity.User;
-import com.example.sirh.auth.repository.UserRepository;
+import com.example.sirh.modules.auth.entity.Role;
+import com.example.sirh.modules.auth.entity.User;
+import com.example.sirh.modules.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;

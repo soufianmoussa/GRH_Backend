@@ -1,13 +1,13 @@
-package com.example.sirh.service.DemandeAttestation;
+package com.example.sirh.modules.agent.service;
 
-import com.example.sirh.auth.service.ISecurityScopeService;
-import com.example.sirh.dto.DemandeAttestation.DemandeAttestationCreateUpdateRequest;
-import com.example.sirh.dto.DemandeAttestation.DemandeAttestationDto;
-import com.example.sirh.entity.DemandeAttestation.DemandeAttestationEntity;
+import com.example.sirh.modules.auth.service.ISecurityScopeService;
+import com.example.sirh.modules.agent.dto.DemandeAttestationCreateUpdateRequest;
+import com.example.sirh.modules.agent.dto.DemandeAttestationDto;
+import com.example.sirh.modules.agent.entity.DemandeAttestationEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.DemandeAttestation.DemandeAttestationMapper;
-import com.example.sirh.repository.DemandeAttestation.DemandeAttestationRepository;
-import com.example.sirh.service.DemandeAttestation.impl.DemandeAttestationServiceImpl;
+import com.example.sirh.modules.agent.mapper.DemandeAttestationMapper;
+import com.example.sirh.modules.agent.repository.DemandeAttestationRepository;
+import com.example.sirh.modules.agent.service.impl.DemandeAttestationServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

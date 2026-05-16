@@ -1,14 +1,14 @@
-package com.example.sirh.service.Anciennetes;
+package com.example.sirh.modules.career.service;
 
-import com.example.sirh.dto.Anciennetes.AncienneteCreateUpdateRequest;
-import com.example.sirh.dto.Anciennetes.AncienneteDto;
-import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.Anciennetes.AncienneteEntity;
+import com.example.sirh.modules.career.dto.AncienneteCreateUpdateRequest;
+import com.example.sirh.modules.career.dto.AncienneteDto;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.career.entity.AncienneteEntity;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.Anciennetes.AncienneteMapper;
-import com.example.sirh.repository.agent.AgentRepository;
-import com.example.sirh.repository.Anciennetes.AncienneteRepository;
-import com.example.sirh.service.Anciennetes.impl.AncienneteServiceImpl;
+import com.example.sirh.modules.career.mapper.AncienneteMapper;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.career.repository.AncienneteRepository;
+import com.example.sirh.modules.career.service.impl.AncienneteServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
