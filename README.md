@@ -105,6 +105,18 @@ An already-applied Flyway migration was edited. Restore the original migration c
 `Port is already allocated`:
 Change `BACKEND_PORT`, `POSTGRES_PORT`, `MINIO_PORT`, or `MINIO_CONSOLE_PORT` in `.env`, then run `docker compose up --build` again.
 
+## GitHub Actions pipeline
+
+The backend CI workflow lives in `.github/workflows/backend-ci.yml`.
+
+It runs on pushes and pull requests targeting `develop`, `main`, or `master`, and can also be started manually from GitHub Actions.
+
+The pipeline:
+
+- runs Maven tests on Java 21 with a PostgreSQL CI service
+- validates `docker-compose.yml` with `docker compose config`
+- builds the backend Docker image with `docker compose build backend`
+
 
 
 ## Getting started
