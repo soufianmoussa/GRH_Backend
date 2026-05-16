@@ -1,4 +1,4 @@
-package com.example.sirh.dto.storage;
+package com.example.sirh.modules.documents.dto;
 
 import com.example.sirh.enums.FileCategory;
 import lombok.*;

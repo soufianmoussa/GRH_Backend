@@ -1,8 +1,8 @@
-package com.example.sirh.controller.storage;
+package com.example.sirh.modules.documents.controller;
 
-import com.example.sirh.dto.storage.StoredFileDto;
+import com.example.sirh.modules.documents.dto.StoredFileDto;
 import com.example.sirh.enums.FileCategory;
-import com.example.sirh.service.storage.LeaveDocumentService;
+import com.example.sirh.modules.documents.service.LeaveDocumentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

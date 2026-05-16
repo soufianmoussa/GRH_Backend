@@ -1,7 +1,7 @@
 package com.example.sirh.entity.demandesConges;
 
 import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.storage.StoredFile;
+import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.enums.LeaveStatus;
 import com.example.sirh.enums.LeaveType;
 import jakarta.persistence.*;

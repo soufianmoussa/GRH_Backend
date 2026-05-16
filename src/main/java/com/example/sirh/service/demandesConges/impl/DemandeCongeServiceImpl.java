@@ -24,7 +24,7 @@ import com.example.sirh.repository.demandesConges.SoldeCongeRepository;
 import com.example.sirh.repository.demandesConges.TypeCongeRepository;
 import com.example.sirh.service.demandesConges.DemandeCongeService;
 import com.example.sirh.service.holidays.WorkingDaysCalculator;
-import com.example.sirh.service.storage.MinioStorageService;
+import com.example.sirh.modules.documents.service.MinioStorageService;
 import com.example.sirh.specification.demandesConges.DemandeCongeSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -17,7 +17,7 @@ import com.example.sirh.repository.demandesConges.SoldeCongeRepository;
 import com.example.sirh.repository.demandesConges.TypeCongeRepository;
 import com.example.sirh.service.demandesConges.impl.DemandeCongeServiceImpl;
 import com.example.sirh.service.holidays.WorkingDaysCalculator;
-import com.example.sirh.service.storage.MinioStorageService;
+import com.example.sirh.modules.documents.service.MinioStorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

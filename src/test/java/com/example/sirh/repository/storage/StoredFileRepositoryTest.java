@@ -1,6 +1,6 @@
-package com.example.sirh.repository.storage;
+package com.example.sirh.modules.documents.repository;
 
-import com.example.sirh.entity.storage.StoredFile;
+import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.enums.FileCategory;
 import com.example.sirh.entity.agent.Agent;
 import com.example.sirh.repository.agent.AgentRepository;

@@ -1,5 +1,5 @@
-package com.example.sirh.service.storage;
-import com.example.sirh.service.storage.impl.*;
+package com.example.sirh.modules.documents.service;
+import com.example.sirh.modules.documents.service.impl.*;
 
 import io.minio.*;
 import org.junit.jupiter.api.Test;

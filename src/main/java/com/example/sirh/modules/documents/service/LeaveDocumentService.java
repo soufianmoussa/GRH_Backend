@@ -1,6 +1,6 @@
-package com.example.sirh.service.storage;
+package com.example.sirh.modules.documents.service;
 
-import com.example.sirh.dto.storage.StoredFileDto;
+import com.example.sirh.modules.documents.dto.StoredFileDto;
 import com.example.sirh.enums.FileCategory;
 import org.springframework.web.multipart.MultipartFile;
 

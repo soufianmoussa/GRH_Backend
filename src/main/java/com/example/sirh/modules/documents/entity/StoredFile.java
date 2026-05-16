@@ -1,4 +1,4 @@
-package com.example.sirh.entity.storage;
+package com.example.sirh.modules.documents.entity;
 
 import com.example.sirh.entity.Diplome.DiplomeEntity;
 import com.example.sirh.entity.ConsultationFormations.FormationEntity;

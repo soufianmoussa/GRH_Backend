@@ -1,4 +1,4 @@
-package com.example.sirh.service.storage;
+package com.example.sirh.modules.documents.service;
 
 import org.springframework.web.multipart.MultipartFile;
 

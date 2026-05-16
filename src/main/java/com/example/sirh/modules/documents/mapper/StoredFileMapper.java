@@ -1,7 +1,7 @@
-package com.example.sirh.mapper.storage;
+package com.example.sirh.modules.documents.mapper;
 
-import com.example.sirh.dto.storage.StoredFileDto;
-import com.example.sirh.entity.storage.StoredFile;
+import com.example.sirh.modules.documents.dto.StoredFileDto;
+import com.example.sirh.modules.documents.entity.StoredFile;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

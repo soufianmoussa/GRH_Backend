@@ -1,6 +1,6 @@
-package com.example.sirh.service.storage.impl;
+package com.example.sirh.modules.documents.service.impl;
 
-import com.example.sirh.service.storage.MinioStorageService;
+import com.example.sirh.modules.documents.service.MinioStorageService;
 import io.minio.*;
 import io.minio.http.Method;
 import lombok.RequiredArgsConstructor;

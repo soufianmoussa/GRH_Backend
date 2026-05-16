@@ -1,7 +1,7 @@
-package com.example.sirh.controller.storage;
+package com.example.sirh.modules.documents.controller;
 
-import com.example.sirh.dto.storage.StoredFileDto;
-import com.example.sirh.service.storage.ProfilePictureService;
+import com.example.sirh.modules.documents.dto.StoredFileDto;
+import com.example.sirh.modules.documents.service.ProfilePictureService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

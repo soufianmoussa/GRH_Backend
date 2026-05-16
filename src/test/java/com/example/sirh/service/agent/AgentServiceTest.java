@@ -13,7 +13,7 @@ import com.example.sirh.repository.gestionOrganisationelle.AffectationAgentPoste
 import com.example.sirh.repository.gestionOrganisationelle.ResponsableUniteRepository;
 import com.example.sirh.repository.mouvement.MouvementRepository;
 import com.example.sirh.repository.referentielDesCompetences.CompetenceNotationRepository;
-import com.example.sirh.repository.storage.StoredFileRepository;
+import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.repository.agent.AdresseRepository;
 import com.example.sirh.repository.agent.ConjointRepository;
 import com.example.sirh.repository.agent.CoordonneesBancairesRepository;

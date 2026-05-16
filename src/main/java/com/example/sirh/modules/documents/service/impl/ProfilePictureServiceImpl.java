@@ -1,16 +1,16 @@
-package com.example.sirh.service.storage.impl;
+package com.example.sirh.modules.documents.service.impl;
 
-import com.example.sirh.dto.storage.StoredFileDto;
+import com.example.sirh.modules.documents.dto.StoredFileDto;
 import com.example.sirh.entity.agent.Agent;
-import com.example.sirh.entity.storage.StoredFile;
+import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.enums.FileCategory;
 import com.example.sirh.exception.BadRequestException;
 import com.example.sirh.exception.ResourceNotFoundException;
-import com.example.sirh.mapper.storage.StoredFileMapper;
+import com.example.sirh.modules.documents.mapper.StoredFileMapper;
 import com.example.sirh.repository.agent.AgentRepository;
-import com.example.sirh.repository.storage.StoredFileRepository;
-import com.example.sirh.service.storage.MinioStorageService;
-import com.example.sirh.service.storage.ProfilePictureService;
+import com.example.sirh.modules.documents.repository.StoredFileRepository;
+import com.example.sirh.modules.documents.service.MinioStorageService;
+import com.example.sirh.modules.documents.service.ProfilePictureService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

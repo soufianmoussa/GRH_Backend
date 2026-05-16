@@ -1,6 +1,6 @@
-package com.example.sirh.repository.storage;
+package com.example.sirh.modules.documents.repository;
 
-import com.example.sirh.entity.storage.StoredFile;
+import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.enums.FileCategory;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
