@@ -7,7 +7,7 @@ import com.example.sirh.modules.reference.mapper.DistinctionHonorifiqueMapper;
 import com.example.sirh.modules.reference.repository.DistinctionHonorifiqueRepository;
 import com.example.sirh.modules.reference.service.DistinctionHonorifiqueService;
 import com.example.sirh.modules.reference.specification.DistinctionHonorifiqueSpecification;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

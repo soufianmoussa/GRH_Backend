@@ -4,7 +4,7 @@ import com.example.sirh.modules.reference.entity.EmploiEntity;
 import com.example.sirh.modules.reference.entity.FamilleEmploiEntity;
 import com.example.sirh.modules.reference.repository.EmploiRepository;
 import com.example.sirh.modules.reference.repository.FamilleEmploiRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

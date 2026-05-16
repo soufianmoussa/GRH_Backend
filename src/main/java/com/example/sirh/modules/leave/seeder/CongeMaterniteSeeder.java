@@ -5,7 +5,7 @@ import com.example.sirh.modules.leave.entity.CongeMaternite;
 import com.example.sirh.enums.CategorieNaissance;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.leave.repository.CongeMaterniteRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

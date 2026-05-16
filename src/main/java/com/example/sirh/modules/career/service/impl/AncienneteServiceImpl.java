@@ -10,7 +10,7 @@ import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.career.service.AncienneteService;
 import com.example.sirh.modules.career.specification.AncienneteSpecification;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

@@ -4,7 +4,7 @@ import com.example.sirh.modules.payroll.criteria.PrimeCriteria;
 import com.example.sirh.modules.payroll.dto.PrimeCreateUpdateRequest;
 import com.example.sirh.modules.payroll.dto.PrimeDto;
 import com.example.sirh.modules.payroll.entity.PrimeExtraBudgEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.payroll.mapper.PrimeMapper;
 import com.example.sirh.modules.payroll.repository.PrimeRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;

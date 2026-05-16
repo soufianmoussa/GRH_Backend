@@ -10,7 +10,7 @@ import com.example.sirh.modules.career.repository.EchelonRepository;
 import com.example.sirh.modules.career.repository.EchelleRepository;
 import com.example.sirh.modules.career.service.EchelonService;
 import com.example.sirh.modules.career.specification.EchelonSpecification;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

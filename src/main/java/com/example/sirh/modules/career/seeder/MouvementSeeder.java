@@ -5,7 +5,7 @@ import com.example.sirh.modules.career.entity.Mouvement;
 import com.example.sirh.enums.TypeActe;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.career.repository.MouvementRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

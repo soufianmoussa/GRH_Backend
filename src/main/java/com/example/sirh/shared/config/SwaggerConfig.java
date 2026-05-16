@@ -1,4 +1,4 @@
-package com.example.sirh.config;
+package com.example.sirh.shared.config;
 
 
 import io.swagger.v3.oas.models.OpenAPI;

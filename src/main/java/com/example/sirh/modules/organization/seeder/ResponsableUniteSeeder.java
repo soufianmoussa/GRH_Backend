@@ -6,7 +6,7 @@ import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.organization.repository.ResponsableUniteRepository;
 import com.example.sirh.modules.organization.repository.UniteStructurelleRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

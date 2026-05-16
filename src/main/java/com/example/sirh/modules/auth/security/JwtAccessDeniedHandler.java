@@ -28,7 +28,7 @@ public class JwtAccessDeniedHandler implements AccessDeniedHandler {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
 
-        com.example.sirh.exception.ApiError error = com.example.sirh.exception.ApiError.of(
+        com.example.sirh.shared.exception.ApiError error = com.example.sirh.shared.exception.ApiError.of(
                 HttpServletResponse.SC_FORBIDDEN,
                 "Forbidden",
                 "Accès refusé. Vous n'avez pas les permissions nécessaires.",

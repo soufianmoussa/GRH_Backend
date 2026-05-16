@@ -8,7 +8,7 @@ import com.example.sirh.modules.organization.repository.PosteTravailRepository;
 import com.example.sirh.modules.organization.repository.FonctionRepository;
 import com.example.sirh.modules.organization.repository.PosteRepository;
 import com.example.sirh.modules.organization.repository.UniteStructurelleRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

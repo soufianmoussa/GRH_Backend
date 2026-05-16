@@ -5,7 +5,7 @@ import com.example.sirh.modules.leave.dto.CongeMaterniteCreateUpdateRequest;
 import com.example.sirh.modules.leave.dto.CongeMaterniteDto;
 import com.example.sirh.modules.leave.entity.CongeMaternite;
 import com.example.sirh.modules.agent.entity.Agent;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.leave.mapper.CongeMaterniteMapper;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.leave.repository.CongeMaterniteRepository;

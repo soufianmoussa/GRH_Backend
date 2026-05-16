@@ -4,7 +4,7 @@ import com.example.sirh.modules.communications.dto.CommunicationCreateUpdateRequ
 import com.example.sirh.modules.communications.dto.CommunicationDto;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.communications.entity.CommunicationEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.communications.mapper.CommunicationMapper;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.communications.repository.CommunicationRepository;

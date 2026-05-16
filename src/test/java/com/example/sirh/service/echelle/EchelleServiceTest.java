@@ -3,7 +3,7 @@ package com.example.sirh.modules.career.service;
 import com.example.sirh.modules.career.dto.EchelleCreateUpdateRequest;
 import com.example.sirh.modules.career.dto.EchelleDto;
 import com.example.sirh.modules.career.entity.EchelleEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.career.mapper.EchelleMapper;
 import com.example.sirh.modules.career.repository.EchelleRepository;
 import com.example.sirh.modules.career.service.impl.EchelleServiceImpl;

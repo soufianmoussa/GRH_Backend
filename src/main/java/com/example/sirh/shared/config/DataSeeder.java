@@ -1,4 +1,4 @@
-package com.example.sirh.config;
+package com.example.sirh.shared.config;
 
 import com.example.sirh.modules.auth.entity.Role;
 import com.example.sirh.modules.auth.entity.User;

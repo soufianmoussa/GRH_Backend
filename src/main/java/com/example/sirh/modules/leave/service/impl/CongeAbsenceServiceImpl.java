@@ -9,7 +9,7 @@ import com.example.sirh.modules.leave.repository.CongeAbsenceRepository;
 import com.example.sirh.modules.leave.service.CongeAbsenceService;
 import com.example.sirh.modules.leave.service.WorkingDaysCalculator;
 import com.example.sirh.modules.leave.specification.CongeAbsenceSpecification;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

@@ -4,9 +4,9 @@ import com.example.sirh.modules.reference.criteria.FamilleProfessionnelleCriteri
 import com.example.sirh.modules.reference.dto.FamilleProfessionnelleCreateUpdateRequest;
 import com.example.sirh.modules.reference.dto.FamilleProfessionnelleDto;
 import com.example.sirh.modules.reference.entity.FamilleProfessionnelleEntity;
-import com.example.sirh.exception.BadRequestException;
-import com.example.sirh.exception.ConflictException;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.BadRequestException;
+import com.example.sirh.shared.exception.ConflictException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.reference.mapper.FamilleProfessionnelleMapper;
 import com.example.sirh.modules.reference.repository.FamilleProfessionnelleRepository;
 import com.example.sirh.modules.reference.service.FamilleProfessionnelleService;

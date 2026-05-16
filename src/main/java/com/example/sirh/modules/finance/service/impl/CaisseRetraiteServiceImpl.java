@@ -7,8 +7,8 @@ import com.example.sirh.modules.finance.mapper.CaisseRetraiteMapper;
 import com.example.sirh.modules.finance.repository.CaisseRetraiteRepository;
 import com.example.sirh.modules.finance.service.CaisseRetraiteService;
 import com.example.sirh.modules.finance.specification.CaisseRetraiteSpecification;
-import com.example.sirh.exception.BadRequestException;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.BadRequestException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -4,7 +4,7 @@ import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.payroll.entity.IndemniteComplementaire;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.payroll.repository.IndemniteComplementaireRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

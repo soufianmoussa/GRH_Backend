@@ -1,4 +1,4 @@
-package com.example.sirh.config;
+package com.example.sirh.shared.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;

@@ -6,7 +6,7 @@ import com.example.sirh.enums.LeaveStatus;
 import com.example.sirh.enums.LeaveType;
 import com.example.sirh.modules.leave.repository.DemandeCongeRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

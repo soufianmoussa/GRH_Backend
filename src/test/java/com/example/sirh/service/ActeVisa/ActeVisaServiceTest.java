@@ -4,7 +4,7 @@ import com.example.sirh.modules.career.dto.ActeVisaCreateUpdateRequest;
 import com.example.sirh.modules.career.dto.ActeVisaDto;
 import com.example.sirh.modules.career.entity.ActeVisaEntity;
 import com.example.sirh.modules.agent.entity.Agent;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.career.mapper.ActeVisaMapper;
 import com.example.sirh.modules.career.repository.ActeVisaRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;

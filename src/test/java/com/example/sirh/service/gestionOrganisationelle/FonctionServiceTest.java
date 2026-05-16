@@ -3,7 +3,7 @@ package com.example.sirh.modules.organization.service;
 import com.example.sirh.modules.organization.dto.FonctionCreateUpdateRequest;
 import com.example.sirh.modules.organization.dto.FonctionDto;
 import com.example.sirh.modules.organization.entity.FonctionEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.organization.mapper.FonctionMapper;
 import com.example.sirh.modules.organization.repository.FonctionRepository;
 import com.example.sirh.modules.organization.service.impl.FonctionServiceImpl;

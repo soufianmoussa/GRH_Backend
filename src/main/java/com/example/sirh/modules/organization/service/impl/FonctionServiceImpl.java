@@ -8,7 +8,7 @@ import com.example.sirh.modules.organization.mapper.FonctionMapper;
 import com.example.sirh.modules.organization.repository.FonctionRepository;
 import com.example.sirh.modules.organization.service.FonctionService;
 import com.example.sirh.modules.organization.specification.FonctionSpecification;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

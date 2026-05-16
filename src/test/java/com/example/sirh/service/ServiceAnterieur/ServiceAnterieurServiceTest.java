@@ -4,7 +4,7 @@ import com.example.sirh.modules.agent.dto.ServiceAnterieurCreateUpdateRequest;
 import com.example.sirh.modules.agent.dto.ServiceAnterieurDto;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.agent.entity.ServiceAnterieurEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.agent.mapper.ServiceAnterieurMapper;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.agent.repository.ServiceAnterieurRepository;

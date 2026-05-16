@@ -4,7 +4,7 @@ import com.example.sirh.modules.career.dto.AncienneteCreateUpdateRequest;
 import com.example.sirh.modules.career.dto.AncienneteDto;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.career.entity.AncienneteEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.career.mapper.AncienneteMapper;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.career.repository.AncienneteRepository;

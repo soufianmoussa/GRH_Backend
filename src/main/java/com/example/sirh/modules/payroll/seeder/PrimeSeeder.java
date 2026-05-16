@@ -4,7 +4,7 @@ import com.example.sirh.modules.payroll.entity.PrimeExtraBudgEntity;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.payroll.repository.PrimeRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

@@ -6,8 +6,8 @@ import com.example.sirh.modules.organization.dto.ResponsableUniteDto;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.organization.entity.ResponsableUniteEntity;
 import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
-import com.example.sirh.exception.BadRequestException;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.BadRequestException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.organization.mapper.ResponsableUniteMapper;
 import com.example.sirh.modules.agent.repository.AgentRepository;// Assuming you have this
 import com.example.sirh.modules.organization.repository.ResponsableUniteRepository;

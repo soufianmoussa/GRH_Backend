@@ -8,7 +8,7 @@ import com.example.sirh.modules.leave.entity.DemandeCongeEntity;
 import com.example.sirh.modules.leave.entity.TypeCongeEntity;
 import com.example.sirh.enums.LeaveStatus;
 import com.example.sirh.enums.LeaveType;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.leave.mapper.DemandeCongeMapper;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.leave.repository.DemandeCongeRepository;

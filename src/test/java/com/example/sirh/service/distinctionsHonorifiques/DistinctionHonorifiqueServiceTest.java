@@ -2,7 +2,7 @@ package com.example.sirh.modules.reference.service;
 
 import com.example.sirh.modules.reference.dto.DistinctionHonorifiqueDto;
 import com.example.sirh.modules.reference.entity.DistinctionHonorifique;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.reference.mapper.DistinctionHonorifiqueMapper;
 import com.example.sirh.modules.reference.repository.DistinctionHonorifiqueRepository;
 import com.example.sirh.modules.reference.service.impl.DistinctionHonorifiqueServiceImpl;

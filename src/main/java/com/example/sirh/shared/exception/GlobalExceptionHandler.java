@@ -1,4 +1,4 @@
-package com.example.sirh.exception;
+package com.example.sirh.shared.exception;
 
 import com.example.sirh.modules.auth.service.IAuditLogService;
 import jakarta.servlet.http.HttpServletRequest;

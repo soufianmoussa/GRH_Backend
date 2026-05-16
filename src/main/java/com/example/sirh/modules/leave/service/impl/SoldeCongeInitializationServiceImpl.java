@@ -6,7 +6,7 @@ import com.example.sirh.modules.leave.entity.HistoriqueSoldeCongeEntity;
 import com.example.sirh.modules.leave.entity.SoldeCongeEntity;
 import com.example.sirh.enums.LeaveType;
 import com.example.sirh.enums.TypeOperationSoldeConge;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.leave.repository.HistoriqueSoldeCongeRepository;
 import com.example.sirh.modules.leave.repository.SoldeCongeRepository;

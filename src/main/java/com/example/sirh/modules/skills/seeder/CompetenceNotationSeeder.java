@@ -7,7 +7,7 @@ import com.example.sirh.enums.NotationEnum;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.skills.repository.CompetenceNotationRepository;
 import com.example.sirh.modules.skills.repository.CompetenceRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

@@ -9,7 +9,7 @@ import com.example.sirh.modules.agent.mapper.DemandeAttestationMapper;
 import com.example.sirh.modules.agent.repository.DemandeAttestationRepository;
 import com.example.sirh.modules.agent.service.DemandeAttestationService;
 import com.example.sirh.modules.agent.specification.DemandeAttestationSpecification;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

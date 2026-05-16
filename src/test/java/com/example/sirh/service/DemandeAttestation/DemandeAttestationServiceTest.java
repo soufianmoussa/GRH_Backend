@@ -4,7 +4,7 @@ import com.example.sirh.modules.auth.service.ISecurityScopeService;
 import com.example.sirh.modules.agent.dto.DemandeAttestationCreateUpdateRequest;
 import com.example.sirh.modules.agent.dto.DemandeAttestationDto;
 import com.example.sirh.modules.agent.entity.DemandeAttestationEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.agent.mapper.DemandeAttestationMapper;
 import com.example.sirh.modules.agent.repository.DemandeAttestationRepository;
 import com.example.sirh.modules.agent.service.impl.DemandeAttestationServiceImpl;

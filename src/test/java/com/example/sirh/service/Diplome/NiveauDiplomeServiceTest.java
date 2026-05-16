@@ -5,7 +5,7 @@ import com.example.sirh.modules.diplomas.service.impl.NiveauDiplomeServiceImpl;
 import com.example.sirh.modules.diplomas.dto.NiveauDiplomeCreateUpdateRequest;
 import com.example.sirh.modules.diplomas.dto.NiveauDiplomeDto;
 import com.example.sirh.modules.diplomas.entity.NiveauDiplomeEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.diplomas.mapper.NiveauDiplomeMapper;
 import com.example.sirh.modules.diplomas.repository.NiveauDiplomeRepository;
 import org.junit.jupiter.api.BeforeEach;

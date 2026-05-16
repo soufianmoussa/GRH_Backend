@@ -4,7 +4,7 @@ import com.example.sirh.modules.career.dto.AvancementCreateUpdateRequest;
 import com.example.sirh.modules.career.dto.AvancementDto;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.career.entity.AvancementEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.career.mapper.AvancementMapper;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.career.repository.AvancementRepository;

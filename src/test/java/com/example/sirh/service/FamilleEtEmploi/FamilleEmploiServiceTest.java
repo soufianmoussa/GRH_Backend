@@ -3,7 +3,7 @@ package com.example.sirh.modules.reference.service;
 import com.example.sirh.modules.reference.dto.FamilleEmploiCreateUpdateRequest;
 import com.example.sirh.modules.reference.dto.FamilleEmploiDto;
 import com.example.sirh.modules.reference.entity.FamilleEmploiEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.reference.mapper.FamilleEmploiMapper;
 import com.example.sirh.modules.reference.repository.FamilleEmploiRepository;
 import com.example.sirh.modules.reference.service.impl.FamilleEmploiServiceImpl;

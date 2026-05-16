@@ -4,8 +4,8 @@ import com.example.sirh.modules.organization.dto.UniteStructurelleCreateUpdateRe
 import com.example.sirh.modules.organization.dto.UniteStructurelleDto;
 import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
 import com.example.sirh.enums.TypeUniteStructurelle;
-import com.example.sirh.exception.BadRequestException;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.BadRequestException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.organization.mapper.UniteStructurelleMapper;
 import com.example.sirh.modules.organization.repository.UniteStructurelleRepository;
 import com.example.sirh.modules.organization.service.impl.UniteStructurelleServiceImpl;

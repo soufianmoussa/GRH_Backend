@@ -4,7 +4,7 @@ import com.example.sirh.modules.skills.entity.CompetenceEntity;
 import com.example.sirh.modules.skills.entity.GroupeCompetenceEntity;
 import com.example.sirh.modules.skills.repository.CompetenceRepository;
 import com.example.sirh.modules.skills.repository.GroupeCompetenceRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

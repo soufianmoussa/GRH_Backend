@@ -3,7 +3,7 @@ package com.example.sirh.modules.organization.seeder;
 import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
 import com.example.sirh.enums.TypeUniteStructurelle;
 import com.example.sirh.modules.organization.repository.UniteStructurelleRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

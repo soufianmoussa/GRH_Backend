@@ -3,7 +3,7 @@ package com.example.sirh.modules.agent.service;
 import com.example.sirh.modules.agent.dto.MatriculeCreateUpdateRequest;
 import com.example.sirh.modules.agent.dto.MatriculeDto;
 import com.example.sirh.modules.agent.entity.MatriculeEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.agent.mapper.MatriculeMapper;
 import com.example.sirh.modules.agent.repository.MatriculeRepository;
 import com.example.sirh.modules.agent.service.impl.MatriculeServiceImpl;

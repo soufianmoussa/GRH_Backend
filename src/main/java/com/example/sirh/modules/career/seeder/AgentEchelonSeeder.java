@@ -6,7 +6,7 @@ import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.career.repository.AgentEchelonRepository;
 import com.example.sirh.modules.career.repository.EchelonRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

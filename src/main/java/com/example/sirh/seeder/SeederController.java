@@ -1,4 +1,4 @@
-package com.example.sirh.seeder;
+package com.example.sirh.shared.seeder;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

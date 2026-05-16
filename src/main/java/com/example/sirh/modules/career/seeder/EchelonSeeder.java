@@ -4,7 +4,7 @@ import com.example.sirh.modules.career.entity.EchelonEntity;
 import com.example.sirh.modules.career.entity.EchelleEntity;
 import com.example.sirh.modules.career.repository.EchelonRepository;
 import com.example.sirh.modules.career.repository.EchelleRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

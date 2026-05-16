@@ -5,7 +5,7 @@ import com.example.sirh.modules.diplomas.service.impl.FormationInitialeServiceIm
 import com.example.sirh.modules.diplomas.dto.FormationInitialeCreateUpdateRequest;
 import com.example.sirh.modules.diplomas.dto.FormationInitialeDto;
 import com.example.sirh.modules.diplomas.entity.FormationInitialeEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.diplomas.mapper.FormationInitialeMapper;
 import com.example.sirh.modules.diplomas.repository.FormationInitialeRepository;
 import org.junit.jupiter.api.BeforeEach;

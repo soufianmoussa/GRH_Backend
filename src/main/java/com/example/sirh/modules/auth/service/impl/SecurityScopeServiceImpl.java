@@ -4,7 +4,7 @@ import com.example.sirh.modules.auth.service.*;
 
 import com.example.sirh.modules.auth.entity.Role;
 import com.example.sirh.modules.auth.entity.User;
-import com.example.sirh.exception.ForbiddenScopeException;
+import com.example.sirh.shared.exception.ForbiddenScopeException;
 import com.example.sirh.modules.organization.repository.AffectationAgentPosteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;

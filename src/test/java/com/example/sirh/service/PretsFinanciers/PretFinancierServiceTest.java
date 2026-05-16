@@ -4,7 +4,7 @@ import com.example.sirh.modules.finance.dto.PretFinancierCreateUpdateRequest;
 import com.example.sirh.modules.finance.dto.PretFinancierDto;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.finance.entity.PretFinancierEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.finance.mapper.PretFinancierMapper;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.finance.repository.PretFinancierRepository;

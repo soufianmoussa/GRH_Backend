@@ -8,7 +8,7 @@ import com.example.sirh.modules.reference.repository.EmploiRepository;
 import com.example.sirh.modules.reference.repository.FamilleEmploiRepository;
 import com.example.sirh.modules.organization.repository.PosteTravailRepository;
 import com.example.sirh.modules.reference.repository.FamilleProfessionnelleRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

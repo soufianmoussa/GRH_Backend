@@ -5,7 +5,7 @@ import com.example.sirh.modules.diplomas.service.impl.SpecialiteServiceImpl;
 import com.example.sirh.modules.diplomas.dto.SpecialiteCreateUpdateRequest;
 import com.example.sirh.modules.diplomas.dto.SpecialiteDto;
 import com.example.sirh.modules.diplomas.entity.SpecialiteEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.diplomas.mapper.SpecialiteMapper;
 import com.example.sirh.modules.diplomas.repository.SpecialiteRepository;
 import org.junit.jupiter.api.BeforeEach;

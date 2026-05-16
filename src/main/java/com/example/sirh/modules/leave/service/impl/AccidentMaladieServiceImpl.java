@@ -4,7 +4,7 @@ import com.example.sirh.modules.leave.criteria.AccidentMaladieCriteria;
 import com.example.sirh.modules.leave.dto.AccidentMaladieCreateUpdateRequest;
 import com.example.sirh.modules.leave.dto.AccidentMaladieDto;
 import com.example.sirh.modules.leave.entity.AccidentMaladie;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.leave.mapper.AccidentMaladieMapper;
 import com.example.sirh.modules.leave.repository.AccidentMaladieRepository;
 import com.example.sirh.modules.leave.service.AccidentMaladieService;

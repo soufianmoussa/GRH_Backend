@@ -5,7 +5,7 @@ import com.example.sirh.modules.career.criteria.NoteAnnuelleCriteria;
 import com.example.sirh.modules.career.dto.NoteAnnuelleCreateUpdateRequest;
 import com.example.sirh.modules.career.dto.NoteAnnuelleDto;
 import com.example.sirh.modules.career.entity.NoteAnnuelleEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.career.mapper.NoteAnnuelleMapper;
 import com.example.sirh.modules.career.repository.NoteAnnuelleRepository;
 import com.example.sirh.modules.career.service.NoteAnnuelleService;

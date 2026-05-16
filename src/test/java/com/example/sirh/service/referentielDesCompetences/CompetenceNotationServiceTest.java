@@ -7,7 +7,7 @@ import com.example.sirh.modules.skills.dto.CompetenceNotationDto;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.skills.entity.CompetenceEntity;
 import com.example.sirh.modules.skills.entity.CompetenceNotationEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.skills.mapper.CompetenceNotationMapper;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.skills.repository.CompetenceNotationRepository;

@@ -1,4 +1,4 @@
-package com.example.sirh.exception;
+package com.example.sirh.shared.exception;
 
 public class AccountLockedException extends RuntimeException {
 

@@ -2,7 +2,7 @@ package com.example.sirh.modules.finance.service;
 
 import com.example.sirh.modules.finance.dto.CaisseRetraiteDto;
 import com.example.sirh.modules.finance.entity.CaisseRetraite;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.finance.mapper.CaisseRetraiteMapper;
 import com.example.sirh.modules.finance.repository.CaisseRetraiteRepository;
 import com.example.sirh.modules.finance.service.impl.CaisseRetraiteServiceImpl;

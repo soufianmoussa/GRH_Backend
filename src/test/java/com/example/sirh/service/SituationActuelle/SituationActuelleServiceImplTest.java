@@ -6,7 +6,7 @@ import com.example.sirh.modules.agent.criteria.SituationActuelleCriteria;
 import com.example.sirh.modules.agent.dto.SituationActuelleCreateUpdateRequest;
 import com.example.sirh.modules.agent.dto.SituationActuelleDto;
 import com.example.sirh.modules.agent.entity.SituationActuelleEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.agent.mapper.SituationActuelleMapper;
 import com.example.sirh.modules.agent.repository.SituationActuelleRepository;
 import org.junit.jupiter.api.Test;

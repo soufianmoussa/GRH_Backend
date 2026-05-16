@@ -4,7 +4,7 @@ import com.example.sirh.modules.diplomas.criteria.EtablissementCriteria;
 import com.example.sirh.modules.diplomas.dto.EtablissementCreateUpdateRequest;
 import com.example.sirh.modules.diplomas.dto.EtablissementDto;
 import com.example.sirh.modules.diplomas.entity.EtablissementEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.diplomas.mapper.EtablissementMapper;
 import com.example.sirh.modules.diplomas.repository.EtablissementRepository;
 import com.example.sirh.modules.diplomas.service.EtablissementService;

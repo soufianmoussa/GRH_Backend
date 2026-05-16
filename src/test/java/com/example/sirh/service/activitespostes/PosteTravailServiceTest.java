@@ -5,7 +5,7 @@ import com.example.sirh.modules.reference.entity.EmploiEntity;
 import com.example.sirh.modules.reference.entity.FamilleEmploiEntity;
 import com.example.sirh.modules.organization.entity.PosteTravail;
 import com.example.sirh.modules.reference.entity.FamilleProfessionnelleEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.organization.mapper.PosteTravailMapper;
 import com.example.sirh.modules.reference.repository.EmploiRepository;
 import com.example.sirh.modules.reference.repository.FamilleEmploiRepository;

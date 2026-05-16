@@ -10,7 +10,7 @@ import com.example.sirh.modules.diplomas.repository.NiveauDiplomeRepository;
 import com.example.sirh.modules.career.repository.EchelleRepository;
 import com.example.sirh.modules.career.service.EchelleService;
 import com.example.sirh.modules.career.specification.EchelleSpecification;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

@@ -3,7 +3,7 @@ package com.example.sirh.modules.leave.service;
 import com.example.sirh.modules.leave.dto.CongeAbsenceCreateUpdateRequest;
 import com.example.sirh.modules.leave.dto.CongeAbsenceDto;
 import com.example.sirh.modules.leave.entity.CongeAbsence;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.leave.mapper.CongeAbsenceMapper;
 import com.example.sirh.modules.leave.repository.CongeAbsenceRepository;
 import com.example.sirh.modules.leave.service.impl.CongeAbsenceServiceImpl;

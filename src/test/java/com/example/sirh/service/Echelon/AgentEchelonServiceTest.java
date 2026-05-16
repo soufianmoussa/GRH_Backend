@@ -4,7 +4,7 @@ import com.example.sirh.modules.career.dto.AgentEchelonCreateUpdateRequest;
 import com.example.sirh.modules.career.dto.AgentEchelonDto;
 import com.example.sirh.modules.career.entity.AgentEchelonEntity;
 import com.example.sirh.modules.career.entity.EchelonEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.career.mapper.AgentEchelonMapper;
 import com.example.sirh.modules.career.repository.AgentEchelonRepository;
 import com.example.sirh.modules.career.repository.EchelonRepository;

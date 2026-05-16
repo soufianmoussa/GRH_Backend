@@ -6,7 +6,7 @@ import com.example.sirh.modules.skills.dto.CompetenceCreateUpdateRequest;
 import com.example.sirh.modules.skills.dto.CompetenceDto;
 import com.example.sirh.modules.skills.entity.CompetenceEntity;
 import com.example.sirh.modules.skills.entity.GroupeCompetenceEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.skills.mapper.CompetenceMapper;
 import com.example.sirh.modules.skills.repository.CompetenceRepository;
 import com.example.sirh.modules.skills.repository.GroupeCompetenceRepository;

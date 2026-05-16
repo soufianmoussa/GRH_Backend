@@ -1,4 +1,4 @@
-package com.example.sirh.exception;
+package com.example.sirh.shared.exception;
 
 public class ForbiddenScopeException extends RuntimeException {
     public ForbiddenScopeException(String message) {

@@ -4,7 +4,7 @@ import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.finance.entity.PretFinancierEntity;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.finance.repository.PretFinancierRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

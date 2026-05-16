@@ -2,7 +2,7 @@ package com.example.sirh.modules.leave.seeder;
 
 import com.example.sirh.modules.leave.entity.TypeCongeEntity;
 import com.example.sirh.modules.leave.repository.TypeCongeRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

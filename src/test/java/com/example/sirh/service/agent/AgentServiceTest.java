@@ -3,7 +3,7 @@ package com.example.sirh.modules.agent.service;
 import com.example.sirh.modules.auth.service.ISecurityScopeService;
 import com.example.sirh.modules.agent.dto.AgentDTO;
 import com.example.sirh.modules.agent.entity.Agent;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.agent.mapper.AgentMapper;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.leave.repository.DemandeCongeRepository;

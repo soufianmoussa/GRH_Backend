@@ -28,7 +28,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 
-        com.example.sirh.exception.ApiError error = com.example.sirh.exception.ApiError.of(
+        com.example.sirh.shared.exception.ApiError error = com.example.sirh.shared.exception.ApiError.of(
                 HttpServletResponse.SC_UNAUTHORIZED,
                 "Unauthorized",
                 "Authentification requise. Veuillez vous connecter.",

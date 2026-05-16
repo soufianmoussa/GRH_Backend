@@ -1,6 +1,6 @@
 package com.example.sirh.modules.auth.service;
 
-import com.example.sirh.exception.BadRequestException;
+import com.example.sirh.shared.exception.BadRequestException;
 import org.springframework.stereotype.Component;
 
 @Component

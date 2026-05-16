@@ -5,7 +5,7 @@ import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.enums.TypeAdresse;
 import com.example.sirh.modules.agent.repository.AdresseRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

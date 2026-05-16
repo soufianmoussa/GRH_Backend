@@ -4,7 +4,7 @@ import com.example.sirh.modules.diplomas.entity.EtablissementEntity;
 import com.example.sirh.modules.diplomas.entity.TypeEtablissementEntity;
 import com.example.sirh.modules.diplomas.repository.EtablissementRepository;
 import com.example.sirh.modules.diplomas.repository.TypeEtablissementRepository;
-import com.example.sirh.seeder.DataSeeder;
+import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

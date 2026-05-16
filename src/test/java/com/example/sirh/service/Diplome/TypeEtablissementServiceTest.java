@@ -5,7 +5,7 @@ import com.example.sirh.modules.diplomas.service.impl.TypeEtablissementServiceIm
 import com.example.sirh.modules.diplomas.dto.TypeEtablissementCreateUpdateRequest;
 import com.example.sirh.modules.diplomas.dto.TypeEtablissementDto;
 import com.example.sirh.modules.diplomas.entity.TypeEtablissementEntity;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.diplomas.mapper.TypeEtablissementMapper;
 import com.example.sirh.modules.diplomas.repository.TypeEtablissementRepository;
 import org.junit.jupiter.api.BeforeEach;

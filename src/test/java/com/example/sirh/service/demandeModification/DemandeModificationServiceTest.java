@@ -7,7 +7,7 @@ import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.agent.entity.DemandeModification;
 import com.example.sirh.enums.StatutModification;
 import com.example.sirh.enums.TypeModification;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.agent.repository.CoordonneesBancairesRepository;
 import com.example.sirh.modules.agent.repository.EnfantRepository;

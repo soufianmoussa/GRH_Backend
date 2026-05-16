@@ -4,8 +4,8 @@ import com.example.sirh.modules.organization.criteria.HistoriqueAffectationCrite
 import com.example.sirh.modules.organization.dto.HistoriqueAffectationCreateUpdateRequest;
 import com.example.sirh.modules.organization.dto.HistoriqueAffectationDto;
 import com.example.sirh.modules.organization.entity.HistoriqueAffectationEntity;
-import com.example.sirh.exception.BadRequestException;
-import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.BadRequestException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.organization.mapper.HistoriqueAffectationMapper;
 import com.example.sirh.modules.organization.repository.HistoriqueAffectationRepository;
 import com.example.sirh.modules.organization.service.HistoriqueAffectationService;

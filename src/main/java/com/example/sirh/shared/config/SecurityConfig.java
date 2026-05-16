@@ -1,4 +1,4 @@
-package com.example.sirh.config;
+package com.example.sirh.shared.config;
 
 import com.example.sirh.modules.auth.security.JwtAccessDeniedHandler;
 import com.example.sirh.modules.auth.security.JwtAuthFilter;
