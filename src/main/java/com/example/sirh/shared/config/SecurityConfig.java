@@ -50,6 +50,7 @@ public class SecurityConfig {
                         // --- Public ---
                         .requestMatchers("/api/auth/login", "/api/auth/refresh").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
 
                         // --- Admin-only ---
                         .requestMatchers("/api/seed/**").hasRole("ADMIN")
