@@ -1,4 +1,4 @@
-package com.example.sirh.modules.career.service.Impl;
+package com.example.sirh.modules.career.service.impl;
 
 
 import com.example.sirh.modules.auth.service.ISecurityScopeService;

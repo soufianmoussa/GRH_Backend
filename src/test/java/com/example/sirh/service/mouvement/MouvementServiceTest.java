@@ -2,13 +2,15 @@ package com.example.sirh.modules.career.service;
 
 import com.example.sirh.modules.career.dto.MouvementDto;
 import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.auth.service.ISecurityScopeService;
 import com.example.sirh.modules.career.entity.Mouvement;
 import com.example.sirh.enums.TypeActe;
 import com.example.sirh.shared.exception.InvalidMouvementDateException;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.career.mapper.MouvementMapper;
 import com.example.sirh.modules.career.repository.MouvementRepository;
-import com.example.sirh.modules.career.service.Impl.MouvementServiceImpl;
+import com.example.sirh.modules.career.service.impl.MouvementServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,6 +33,12 @@ public class MouvementServiceTest {
 
     @Mock
     private MouvementMapper mouvementMapper;
+
+    @Mock
+    private AgentRepository agentRepository;
+
+    @Mock
+    private ISecurityScopeService securityScopeService;
 
     @InjectMocks
     private MouvementServiceImpl mouvementService;
@@ -72,6 +80,7 @@ public class MouvementServiceTest {
     void shouldSaveMouvementSuccessfully() {
         // Arrange
         when(mouvementMapper.toEntity(any(MouvementDto.class))).thenReturn(mouvementEntity);
+        when(agentRepository.findById(10L)).thenReturn(Optional.of(mouvementEntity.getAgent()));
         // Lorsqu'on sauvegarde, on retourne l'entity (qui prend normalement un ID via la BDD)
         when(mouvementRepository.save(any(Mouvement.class))).thenReturn(mouvementEntity);
         when(mouvementMapper.toDto(any(Mouvement.class))).thenReturn(mouvementDto);
