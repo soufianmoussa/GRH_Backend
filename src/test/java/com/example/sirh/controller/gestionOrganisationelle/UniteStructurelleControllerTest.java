@@ -3,7 +3,7 @@ package com.example.sirh.modules.organization.controller;
 import com.example.sirh.modules.organization.criteria.UniteStructurelleCriteria;
 import com.example.sirh.modules.organization.dto.UniteStructurelleCreateUpdateRequest;
 import com.example.sirh.modules.organization.dto.UniteStructurelleDto;
-import com.example.sirh.enums.TypeUniteStructurelle;
+import com.example.sirh.modules.organization.enums.TypeUniteStructurelle;
 import com.example.sirh.modules.organization.service.UniteStructurelleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

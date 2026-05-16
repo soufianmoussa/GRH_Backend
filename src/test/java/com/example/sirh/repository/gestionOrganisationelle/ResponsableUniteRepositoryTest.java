@@ -3,7 +3,7 @@ package com.example.sirh.modules.organization.repository;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.organization.entity.ResponsableUniteEntity;
 import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
-import com.example.sirh.enums.TypeUniteStructurelle;
+import com.example.sirh.modules.organization.enums.TypeUniteStructurelle;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

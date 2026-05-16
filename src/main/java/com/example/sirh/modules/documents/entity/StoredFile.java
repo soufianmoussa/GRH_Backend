@@ -6,7 +6,7 @@ import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.agent.entity.AgentDocumentEntity;
 import com.example.sirh.modules.agent.entity.DemandeModification;
 import com.example.sirh.modules.leave.entity.DemandeCongeEntity;
-import com.example.sirh.enums.FileCategory;
+import com.example.sirh.modules.documents.enums.FileCategory;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -1,7 +1,7 @@
 package com.example.sirh.modules.leave.repository;
 
 import com.example.sirh.modules.leave.entity.SoldeCongeEntity;
-import com.example.sirh.enums.LeaveType;
+import com.example.sirh.modules.leave.enums.LeaveType;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

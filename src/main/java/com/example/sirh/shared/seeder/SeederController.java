@@ -49,10 +49,8 @@ public class SeederController {
         return ResponseEntity.notFound().build();
     }
 
-    // --- NEW METHOD: SEED ALL IN SPECIFIC ORDER ---
     @PostMapping("/all")
     public ResponseEntity<Map<String, Object>> seedAllInOrder() {
-        // The exact order required for relational integrity
         List<String> seedingOrder = List.of(
                 "unites-structurelles",
                 "familles-professionnelles",
@@ -126,7 +124,7 @@ public class SeederController {
                     } catch (Exception e) {
                         failedSeeds.add(componentName + " (Error: " + e.getMessage() + ")");
                     }
-                    break; // Move to the next component in the ordered list
+                    break;
                 }
             }
 
@@ -135,7 +133,6 @@ public class SeederController {
             }
         }
 
-        // Return a detailed report
         Map<String, Object> response = Map.of(
                 "message", "Sequential seeding process completed.",
                 "successful", successfulSeeds,

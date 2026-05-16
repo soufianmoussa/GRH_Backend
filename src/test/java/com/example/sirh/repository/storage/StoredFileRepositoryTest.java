@@ -1,7 +1,7 @@
 package com.example.sirh.modules.documents.repository;
 
 import com.example.sirh.modules.documents.entity.StoredFile;
-import com.example.sirh.enums.FileCategory;
+import com.example.sirh.modules.documents.enums.FileCategory;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import org.junit.jupiter.api.Test;

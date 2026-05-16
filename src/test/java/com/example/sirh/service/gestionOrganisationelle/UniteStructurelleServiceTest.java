@@ -3,7 +3,7 @@ package com.example.sirh.modules.organization.service;
 import com.example.sirh.modules.organization.dto.UniteStructurelleCreateUpdateRequest;
 import com.example.sirh.modules.organization.dto.UniteStructurelleDto;
 import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
-import com.example.sirh.enums.TypeUniteStructurelle;
+import com.example.sirh.modules.organization.enums.TypeUniteStructurelle;
 import com.example.sirh.shared.exception.BadRequestException;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.organization.mapper.UniteStructurelleMapper;

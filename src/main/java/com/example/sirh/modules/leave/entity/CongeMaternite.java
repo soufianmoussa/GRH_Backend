@@ -1,6 +1,6 @@
 package com.example.sirh.modules.leave.entity;
 
-import com.example.sirh.enums.CategorieNaissance;
+import com.example.sirh.modules.leave.enums.CategorieNaissance;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;

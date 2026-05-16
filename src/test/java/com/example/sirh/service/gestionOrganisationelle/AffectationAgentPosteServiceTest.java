@@ -7,7 +7,7 @@ import com.example.sirh.modules.organization.dto.CloseAffectationRequest;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.organization.entity.AffectationAgentPosteEntity;
 import com.example.sirh.modules.organization.entity.PosteEntity;
-import com.example.sirh.enums.StatutAffectation;
+import com.example.sirh.modules.organization.enums.StatutAffectation;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.agent.mapper.AgentMapper;
 import com.example.sirh.modules.organization.mapper.AffectationAgentPosteMapper;

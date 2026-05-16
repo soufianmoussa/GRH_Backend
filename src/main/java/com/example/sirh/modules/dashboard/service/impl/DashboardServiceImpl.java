@@ -2,8 +2,8 @@ package com.example.sirh.modules.dashboard.service.impl;
 
 import com.example.sirh.modules.dashboard.dto.DashboardDto;
 import com.example.sirh.modules.career.entity.Mouvement;
-import com.example.sirh.enums.StatutAffectation;
-import com.example.sirh.enums.TypeActe;
+import com.example.sirh.modules.organization.enums.StatutAffectation;
+import com.example.sirh.modules.career.enums.TypeActe;
 import com.example.sirh.modules.diplomas.repository.DiplomeRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.organization.repository.AffectationAgentPosteRepository;

@@ -5,7 +5,7 @@ import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.auth.service.ISecurityScopeService;
 import com.example.sirh.modules.career.entity.Mouvement;
-import com.example.sirh.enums.TypeActe;
+import com.example.sirh.modules.career.enums.TypeActe;
 import com.example.sirh.shared.exception.InvalidMouvementDateException;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.career.mapper.MouvementMapper;

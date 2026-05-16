@@ -8,7 +8,7 @@ import com.example.sirh.modules.organization.entity.AffectationAgentPosteEntity;
 import com.example.sirh.modules.organization.entity.PosteEntity;
 import com.example.sirh.modules.organization.entity.ResponsableUniteEntity;
 import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
-import com.example.sirh.enums.StatutAffectation;
+import com.example.sirh.modules.organization.enums.StatutAffectation;
 import com.example.sirh.modules.organization.repository.AffectationAgentPosteRepository;
 import com.example.sirh.modules.organization.repository.PosteRepository;
 import com.example.sirh.modules.organization.repository.ResponsableUniteRepository;

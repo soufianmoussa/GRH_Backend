@@ -2,7 +2,7 @@ package com.example.sirh.modules.leave.seeder;
 
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.leave.entity.CongeMaternite;
-import com.example.sirh.enums.CategorieNaissance;
+import com.example.sirh.modules.leave.enums.CategorieNaissance;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.leave.repository.CongeMaterniteRepository;
 import com.example.sirh.shared.seeder.DataSeeder;

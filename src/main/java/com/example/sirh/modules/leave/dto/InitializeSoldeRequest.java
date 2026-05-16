@@ -1,6 +1,6 @@
 package com.example.sirh.modules.leave.dto;
 
-import com.example.sirh.enums.LeaveType;
+import com.example.sirh.modules.leave.enums.LeaveType;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;

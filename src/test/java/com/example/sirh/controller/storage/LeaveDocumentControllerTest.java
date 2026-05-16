@@ -1,7 +1,7 @@
 package com.example.sirh.modules.documents.controller;
 
 import com.example.sirh.modules.documents.dto.StoredFileDto;
-import com.example.sirh.enums.FileCategory;
+import com.example.sirh.modules.documents.enums.FileCategory;
 import com.example.sirh.modules.documents.service.LeaveDocumentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

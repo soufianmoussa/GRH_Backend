@@ -3,7 +3,7 @@ package com.example.sirh.modules.documents.service.impl;
 import com.example.sirh.modules.documents.dto.StoredFileDto;
 import com.example.sirh.modules.leave.entity.DemandeCongeEntity;
 import com.example.sirh.modules.documents.entity.StoredFile;
-import com.example.sirh.enums.FileCategory;
+import com.example.sirh.modules.documents.enums.FileCategory;
 import com.example.sirh.shared.exception.BadRequestException;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.documents.mapper.StoredFileMapper;
@@ -56,9 +56,9 @@ public class LeaveDocumentServiceImpl implements LeaveDocumentService {
     @Value("${minio.bucket}")
     private String bucketName;
 
-    private static final Set<com.example.sirh.enums.LeaveStatus> UPLOAD_ALLOWED_STATUSES = Set.of(
-            com.example.sirh.enums.LeaveStatus.EN_ATTENTE,
-            com.example.sirh.enums.LeaveStatus.APPROUVEE
+    private static final Set<com.example.sirh.modules.leave.enums.LeaveStatus> UPLOAD_ALLOWED_STATUSES = Set.of(
+            com.example.sirh.modules.leave.enums.LeaveStatus.EN_ATTENTE,
+            com.example.sirh.modules.leave.enums.LeaveStatus.APPROUVEE
     );
 
     @Override
@@ -119,7 +119,7 @@ public class LeaveDocumentServiceImpl implements LeaveDocumentService {
                         "Document not found with id=" + fileId));
 
         if (storedFile.getDemandeConge() != null
-                && storedFile.getDemandeConge().getStatut() != com.example.sirh.enums.LeaveStatus.EN_ATTENTE) {
+                && storedFile.getDemandeConge().getStatut() != com.example.sirh.modules.leave.enums.LeaveStatus.EN_ATTENTE) {
             throw new BadRequestException(
                     "Impossible de supprimer un document d'une demande avec le statut : "
                             + storedFile.getDemandeConge().getStatut().name());

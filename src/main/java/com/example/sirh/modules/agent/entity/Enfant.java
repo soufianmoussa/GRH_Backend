@@ -1,6 +1,6 @@
 package com.example.sirh.modules.agent.entity;
 
-import com.example.sirh.enums.SituationFamiliale;
+import com.example.sirh.modules.agent.enums.SituationFamiliale;
 import jakarta.persistence.*;
 import lombok.*;
 

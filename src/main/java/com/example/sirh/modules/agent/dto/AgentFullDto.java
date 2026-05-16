@@ -23,7 +23,7 @@ public class AgentFullDto {
     private String prenom;
     private String cin;
     private String sexe;
-    private com.example.sirh.enums.SituationFamiliale situation;
+    private com.example.sirh.modules.agent.enums.SituationFamiliale situation;
     private LocalDate dateNaissance;
     private String nomTuteurAr;
     private String prenomTuteurAr;

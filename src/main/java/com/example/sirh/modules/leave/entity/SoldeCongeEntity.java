@@ -1,7 +1,7 @@
 package com.example.sirh.modules.leave.entity;
 
 import com.example.sirh.modules.agent.entity.Agent;
-import com.example.sirh.enums.LeaveType;
+import com.example.sirh.modules.leave.enums.LeaveType;
 import jakarta.persistence.*;
 import lombok.*;
 

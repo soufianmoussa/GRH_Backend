@@ -1,7 +1,7 @@
 package com.example.sirh.modules.organization.entity;
 
 import com.example.sirh.modules.agent.entity.Agent;
-import com.example.sirh.enums.StatutAffectation;
+import com.example.sirh.modules.organization.enums.StatutAffectation;
 import jakarta.persistence.*;
 import lombok.*;
 

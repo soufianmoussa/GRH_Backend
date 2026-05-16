@@ -35,7 +35,7 @@ public class Agent {
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private com.example.sirh.enums.SituationFamiliale situation;
+    private com.example.sirh.modules.agent.enums.SituationFamiliale situation;
 
     private LocalDate dateNaissance;
 

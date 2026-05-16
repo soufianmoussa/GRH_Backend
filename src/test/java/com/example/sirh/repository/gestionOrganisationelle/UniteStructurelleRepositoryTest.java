@@ -1,7 +1,7 @@
 package com.example.sirh.modules.organization.repository;
 
 import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
-import com.example.sirh.enums.TypeUniteStructurelle;
+import com.example.sirh.modules.organization.enums.TypeUniteStructurelle;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

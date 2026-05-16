@@ -23,7 +23,7 @@ public interface AgentRepository extends JpaRepository<Agent, Long>,
             SELECT a FROM Agent a
             WHERE a.id NOT IN (
                 SELECT aap.agent.id FROM AffectationAgentPosteEntity aap
-                WHERE aap.statut = com.example.sirh.enums.StatutAffectation.ACTIVE
+                WHERE aap.statut = com.example.sirh.modules.organization.enums.StatutAffectation.ACTIVE
             )
             ORDER BY a.nom, a.prenom
             """)
@@ -33,7 +33,7 @@ public interface AgentRepository extends JpaRepository<Agent, Long>,
             SELECT a FROM Agent a
             JOIN AffectationAgentPosteEntity aap ON aap.agent.id = a.id
             WHERE aap.poste.uniteStructurelle.id = :uniteId
-            AND aap.statut = com.example.sirh.enums.StatutAffectation.ACTIVE
+            AND aap.statut = com.example.sirh.modules.organization.enums.StatutAffectation.ACTIVE
             ORDER BY a.nom, a.prenom
             """)
     List<Agent> findAgentsByUniteId(@org.springframework.data.repository.query.Param("uniteId") Long uniteId);

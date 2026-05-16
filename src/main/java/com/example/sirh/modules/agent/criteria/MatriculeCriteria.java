@@ -1,6 +1,6 @@
 package com.example.sirh.modules.agent.criteria;
 
-import com.example.sirh.enums.SituationFamiliale;
+import com.example.sirh.modules.agent.enums.SituationFamiliale;
 import lombok.Data;
 
 import java.time.LocalDate;

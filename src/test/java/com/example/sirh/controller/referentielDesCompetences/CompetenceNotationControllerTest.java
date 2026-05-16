@@ -14,7 +14,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.Collections;
 import java.util.List;
 
-import com.example.sirh.enums.NotationEnum;
+import com.example.sirh.modules.skills.enums.NotationEnum;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

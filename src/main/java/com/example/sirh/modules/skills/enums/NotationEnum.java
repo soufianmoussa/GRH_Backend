@@ -1,4 +1,4 @@
-package com.example.sirh.enums;
+package com.example.sirh.modules.skills.enums;
 
 import lombok.Getter;
 

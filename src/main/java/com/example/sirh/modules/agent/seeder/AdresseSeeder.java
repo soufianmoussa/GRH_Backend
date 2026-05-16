@@ -2,7 +2,7 @@ package com.example.sirh.modules.agent.seeder;
 
 import com.example.sirh.modules.agent.entity.Adresse;
 import com.example.sirh.modules.agent.entity.Agent;
-import com.example.sirh.enums.TypeAdresse;
+import com.example.sirh.modules.agent.enums.TypeAdresse;
 import com.example.sirh.modules.agent.repository.AdresseRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.shared.seeder.DataSeeder;

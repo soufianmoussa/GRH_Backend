@@ -1,7 +1,7 @@
 package com.example.sirh.modules.skills.entity;
 
 import com.example.sirh.modules.agent.entity.Agent;
-import com.example.sirh.enums.NotationEnum;
+import com.example.sirh.modules.skills.enums.NotationEnum;
 import jakarta.persistence.*;
 import lombok.*;
 

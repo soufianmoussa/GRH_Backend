@@ -1,7 +1,7 @@
 package com.example.sirh.modules.agent.controller;
 
 import com.example.sirh.modules.agent.dto.DemandeModificationDto;
-import com.example.sirh.enums.TypeModification;
+import com.example.sirh.modules.agent.enums.TypeModification;
 import com.example.sirh.modules.agent.service.DemandeModificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;

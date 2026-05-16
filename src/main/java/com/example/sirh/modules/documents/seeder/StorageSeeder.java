@@ -1,7 +1,7 @@
 package com.example.sirh.modules.documents.seeder;
 
 import com.example.sirh.modules.leave.entity.DemandeCongeEntity;
-import com.example.sirh.enums.FileCategory;
+import com.example.sirh.modules.documents.enums.FileCategory;
 import com.example.sirh.modules.leave.repository.DemandeCongeRepository;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.shared.seeder.DataSeeder;

@@ -3,7 +3,7 @@ package com.example.sirh.modules.organization.seeder;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.organization.entity.AffectationAgentPosteEntity;
 import com.example.sirh.modules.organization.entity.PosteEntity;
-import com.example.sirh.enums.StatutAffectation;
+import com.example.sirh.modules.organization.enums.StatutAffectation;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.organization.repository.AffectationAgentPosteRepository;
 import com.example.sirh.modules.organization.repository.PosteRepository;

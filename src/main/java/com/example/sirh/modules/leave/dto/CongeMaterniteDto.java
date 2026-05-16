@@ -1,6 +1,6 @@
 package com.example.sirh.modules.leave.dto;
 
-import com.example.sirh.enums.CategorieNaissance;
+import com.example.sirh.modules.leave.enums.CategorieNaissance;
 import lombok.*;
 
 import java.time.LocalDate;

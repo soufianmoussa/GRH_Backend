@@ -1,6 +1,6 @@
 package com.example.sirh.modules.skills.dto;
 
-import com.example.sirh.enums.NotationEnum;
+import com.example.sirh.modules.skills.enums.NotationEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

@@ -50,7 +50,7 @@ public class AgentCreateRequest {
     @Pattern(regexp = "^(M|F)?$", message = "doit être \"M\" (masculin) ou \"F\" (féminin)")
     private String sexe;
 
-    private com.example.sirh.enums.SituationFamiliale situation;
+    private com.example.sirh.modules.agent.enums.SituationFamiliale situation;
 
     @Past(message = "ne peut pas être dans le futur")
     private LocalDate dateNaissance;

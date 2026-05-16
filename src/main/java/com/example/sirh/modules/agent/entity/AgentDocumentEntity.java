@@ -1,6 +1,6 @@
 package com.example.sirh.modules.agent.entity;
 
-import com.example.sirh.enums.AgentDocumentType;
+import com.example.sirh.modules.agent.enums.AgentDocumentType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

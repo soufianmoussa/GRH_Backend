@@ -1,6 +1,6 @@
 package com.example.sirh.modules.documents.dto;
 
-import com.example.sirh.enums.FileCategory;
+import com.example.sirh.modules.documents.enums.FileCategory;
 import lombok.*;
 
 import java.time.LocalDateTime;

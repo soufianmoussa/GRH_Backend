@@ -1,6 +1,6 @@
 package com.example.sirh.modules.agent.dto;
 
-import com.example.sirh.enums.AgentDocumentType;
+import com.example.sirh.modules.agent.enums.AgentDocumentType;
 import lombok.*;
 
 import java.time.LocalDate;

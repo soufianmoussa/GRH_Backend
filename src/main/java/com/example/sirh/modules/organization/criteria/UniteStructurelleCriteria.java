@@ -1,6 +1,6 @@
 package com.example.sirh.modules.organization.criteria;
 
-import com.example.sirh.enums.TypeUniteStructurelle;
+import com.example.sirh.modules.organization.enums.TypeUniteStructurelle;
 import lombok.Getter;
 import lombok.Setter;
 

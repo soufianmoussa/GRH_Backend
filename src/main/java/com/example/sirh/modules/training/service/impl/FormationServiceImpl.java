@@ -7,7 +7,7 @@ import com.example.sirh.modules.training.dto.FormationDto;
 import com.example.sirh.modules.training.entity.FormationEntity;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.documents.entity.StoredFile;
-import com.example.sirh.enums.FileCategory;
+import com.example.sirh.modules.documents.enums.FileCategory;
 import com.example.sirh.shared.exception.BadRequestException;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.training.mapper.FormationMapper;

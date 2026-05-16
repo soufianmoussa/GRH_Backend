@@ -1,7 +1,7 @@
 package com.example.sirh.modules.agent.repository;
 
 import com.example.sirh.modules.agent.entity.MatriculeEntity;
-import com.example.sirh.enums.MatriculeStatus;
+import com.example.sirh.modules.agent.enums.MatriculeStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 

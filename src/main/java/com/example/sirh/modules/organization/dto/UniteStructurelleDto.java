@@ -1,6 +1,6 @@
 package com.example.sirh.modules.organization.dto;
 
-import com.example.sirh.enums.TypeUniteStructurelle;
+import com.example.sirh.modules.organization.enums.TypeUniteStructurelle;
 import lombok.*;
 
 @Getter

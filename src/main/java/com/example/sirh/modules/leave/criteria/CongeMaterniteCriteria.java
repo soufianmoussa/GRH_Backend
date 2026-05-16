@@ -1,6 +1,6 @@
 package com.example.sirh.modules.leave.criteria;
 
-import com.example.sirh.enums.CategorieNaissance;
+import com.example.sirh.modules.leave.enums.CategorieNaissance;
 import lombok.Getter;
 import lombok.Setter;
 

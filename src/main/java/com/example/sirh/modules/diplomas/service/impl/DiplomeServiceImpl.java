@@ -5,7 +5,7 @@ import com.example.sirh.modules.diplomas.dto.DiplomeCreateUpdateRequest;
 import com.example.sirh.modules.diplomas.dto.DiplomeDto;
 import com.example.sirh.modules.diplomas.entity.DiplomeEntity;
 import com.example.sirh.modules.documents.entity.StoredFile;
-import com.example.sirh.enums.FileCategory;
+import com.example.sirh.modules.documents.enums.FileCategory;
 import com.example.sirh.modules.diplomas.mapper.DiplomeMapper;
 import com.example.sirh.modules.diplomas.repository.*;
 import com.example.sirh.modules.agent.repository.AgentRepository;

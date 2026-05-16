@@ -2,7 +2,7 @@ package com.example.sirh.modules.organization.specification;
 
 import com.example.sirh.modules.organization.criteria.AffectationAgentPosteCriteria;
 import com.example.sirh.modules.organization.entity.AffectationAgentPosteEntity;
-import com.example.sirh.enums.StatutAffectation;
+import com.example.sirh.modules.organization.enums.StatutAffectation;
 import org.springframework.data.jpa.domain.Specification;
 
 public class AffectationAgentPosteSpecification {

@@ -1,7 +1,7 @@
 package com.example.sirh.modules.organization.repository;
 
 import com.example.sirh.modules.organization.entity.AffectationAgentPosteEntity;
-import com.example.sirh.enums.StatutAffectation;
+import com.example.sirh.modules.organization.enums.StatutAffectation;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;

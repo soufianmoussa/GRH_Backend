@@ -2,8 +2,8 @@ package com.example.sirh.modules.leave.repository;
 
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.leave.entity.DemandeCongeEntity;
-import com.example.sirh.enums.LeaveStatus;
-import com.example.sirh.enums.LeaveType;
+import com.example.sirh.modules.leave.enums.LeaveStatus;
+import com.example.sirh.modules.leave.enums.LeaveType;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,8 +1,8 @@
 package com.example.sirh.modules.leave.repository;
 
 import com.example.sirh.modules.leave.entity.DemandeCongeEntity;
-import com.example.sirh.enums.LeaveStatus;
-import com.example.sirh.enums.LeaveType;
+import com.example.sirh.modules.leave.enums.LeaveStatus;
+import com.example.sirh.modules.leave.enums.LeaveType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;

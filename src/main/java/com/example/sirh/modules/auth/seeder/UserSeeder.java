@@ -48,7 +48,7 @@ public class UserSeeder implements DataSeeder {
             
             // Check if agent has an active affectation
             boolean hasAffectation = affectationAgentPosteRepository.findByAgentIdOrderByDateDebutDesc(agent.getId()).stream()
-                    .anyMatch(a -> a.getStatut() == com.example.sirh.enums.StatutAffectation.ACTIVE);
+                    .anyMatch(a -> a.getStatut() == com.example.sirh.modules.organization.enums.StatutAffectation.ACTIVE);
             
             if (hasAffectation) {
                 roles.add(Role.AGENT);

@@ -1,6 +1,6 @@
 package com.example.sirh.modules.agent.dto;
 
-import com.example.sirh.enums.TypeAdresse;
+import com.example.sirh.modules.agent.enums.TypeAdresse;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 

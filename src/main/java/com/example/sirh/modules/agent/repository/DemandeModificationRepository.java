@@ -1,8 +1,8 @@
 package com.example.sirh.modules.agent.repository;
 
 import com.example.sirh.modules.agent.entity.DemandeModification;
-import com.example.sirh.enums.StatutModification;
-import com.example.sirh.enums.TypeModification;
+import com.example.sirh.modules.agent.enums.StatutModification;
+import com.example.sirh.modules.agent.enums.TypeModification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

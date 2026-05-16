@@ -1,7 +1,7 @@
 package com.example.sirh.modules.leave.dto;
 
-import com.example.sirh.enums.LeaveType;
-import com.example.sirh.enums.TypeOperationSoldeConge;
+import com.example.sirh.modules.leave.enums.LeaveType;
+import com.example.sirh.modules.leave.enums.TypeOperationSoldeConge;
 import lombok.*;
 
 import java.time.LocalDateTime;

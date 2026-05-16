@@ -2,7 +2,7 @@ package com.example.sirh.modules.career.seeder;
 
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.career.entity.Mouvement;
-import com.example.sirh.enums.TypeActe;
+import com.example.sirh.modules.career.enums.TypeActe;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.career.repository.MouvementRepository;
 import com.example.sirh.shared.seeder.DataSeeder;

@@ -1,8 +1,8 @@
 package com.example.sirh.modules.agent.controller;
 
 import com.example.sirh.modules.agent.dto.DemandeModificationDto;
-import com.example.sirh.enums.StatutModification;
-import com.example.sirh.enums.TypeModification;
+import com.example.sirh.modules.agent.enums.StatutModification;
+import com.example.sirh.modules.agent.enums.TypeModification;
 import com.example.sirh.modules.agent.service.DemandeModificationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

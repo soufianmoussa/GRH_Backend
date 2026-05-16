@@ -1,7 +1,7 @@
 package com.example.sirh.modules.documents.service;
 
 import com.example.sirh.modules.documents.dto.StoredFileDto;
-import com.example.sirh.enums.FileCategory;
+import com.example.sirh.modules.documents.enums.FileCategory;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;

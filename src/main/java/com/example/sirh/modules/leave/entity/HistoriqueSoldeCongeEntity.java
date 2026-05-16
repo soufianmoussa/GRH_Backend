@@ -1,8 +1,8 @@
 package com.example.sirh.modules.leave.entity;
 
 import com.example.sirh.modules.agent.entity.Agent;
-import com.example.sirh.enums.LeaveType;
-import com.example.sirh.enums.TypeOperationSoldeConge;
+import com.example.sirh.modules.leave.enums.LeaveType;
+import com.example.sirh.modules.leave.enums.TypeOperationSoldeConge;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

@@ -6,7 +6,7 @@ import com.example.sirh.modules.leave.dto.HistoriqueSoldeCongeDto;
 import com.example.sirh.modules.leave.dto.InitializeSoldeRequest;
 import com.example.sirh.modules.leave.dto.SoldeCongeCreateUpdateRequest;
 import com.example.sirh.modules.leave.dto.SoldeCongeDto;
-import com.example.sirh.enums.LeaveType;
+import com.example.sirh.modules.leave.enums.LeaveType;
 
 import java.util.List;
 

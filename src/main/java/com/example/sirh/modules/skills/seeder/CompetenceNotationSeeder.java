@@ -3,7 +3,7 @@ package com.example.sirh.modules.skills.seeder;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.skills.entity.CompetenceEntity;
 import com.example.sirh.modules.skills.entity.CompetenceNotationEntity;
-import com.example.sirh.enums.NotationEnum;
+import com.example.sirh.modules.skills.enums.NotationEnum;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.skills.repository.CompetenceNotationRepository;
 import com.example.sirh.modules.skills.repository.CompetenceRepository;

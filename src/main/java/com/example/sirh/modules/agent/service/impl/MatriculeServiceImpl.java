@@ -5,7 +5,7 @@ import com.example.sirh.modules.agent.criteria.MatriculeCriteria;
 import com.example.sirh.modules.agent.dto.MatriculeCreateUpdateRequest;
 import com.example.sirh.modules.agent.dto.MatriculeDto;
 import com.example.sirh.modules.agent.entity.MatriculeEntity;
-import com.example.sirh.enums.MatriculeStatus;
+import com.example.sirh.modules.agent.enums.MatriculeStatus;
 import com.example.sirh.shared.exception.BadRequestException;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.agent.mapper.MatriculeMapper;

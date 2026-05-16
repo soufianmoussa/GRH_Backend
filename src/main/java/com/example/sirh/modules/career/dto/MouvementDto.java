@@ -1,6 +1,6 @@
 package com.example.sirh.modules.career.dto;
 
-import com.example.sirh.enums.TypeActe;
+import com.example.sirh.modules.career.enums.TypeActe;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

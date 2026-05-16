@@ -1,7 +1,7 @@
 package com.example.sirh.modules.agent.service;
 
 import com.example.sirh.modules.agent.dto.DemandeModificationDto;
-import com.example.sirh.enums.TypeModification;
+import com.example.sirh.modules.agent.enums.TypeModification;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;

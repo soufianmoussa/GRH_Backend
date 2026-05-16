@@ -1,7 +1,7 @@
 package com.example.sirh.modules.agent.dto;
 
-import com.example.sirh.enums.MatriculeStatus;
-import com.example.sirh.enums.SituationFamiliale;
+import com.example.sirh.modules.agent.enums.MatriculeStatus;
+import com.example.sirh.modules.agent.enums.SituationFamiliale;
 import lombok.*;
 
 import java.time.LocalDate;

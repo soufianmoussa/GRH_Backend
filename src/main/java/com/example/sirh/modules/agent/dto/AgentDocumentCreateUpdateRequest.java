@@ -1,6 +1,6 @@
 package com.example.sirh.modules.agent.dto;
 
-import com.example.sirh.enums.AgentDocumentType;
+import com.example.sirh.modules.agent.enums.AgentDocumentType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

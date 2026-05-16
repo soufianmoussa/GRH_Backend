@@ -4,7 +4,7 @@ import com.example.sirh.modules.documents.service.impl.*;
 import com.example.sirh.modules.documents.dto.StoredFileDto;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.documents.entity.StoredFile;
-import com.example.sirh.enums.FileCategory;
+import com.example.sirh.modules.documents.enums.FileCategory;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.documents.mapper.StoredFileMapper;
 import com.example.sirh.modules.agent.repository.AgentRepository;

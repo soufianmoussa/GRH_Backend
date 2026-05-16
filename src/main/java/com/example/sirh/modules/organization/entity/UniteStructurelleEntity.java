@@ -1,6 +1,6 @@
 package com.example.sirh.modules.organization.entity;
 
-import com.example.sirh.enums.TypeUniteStructurelle;
+import com.example.sirh.modules.organization.enums.TypeUniteStructurelle;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;

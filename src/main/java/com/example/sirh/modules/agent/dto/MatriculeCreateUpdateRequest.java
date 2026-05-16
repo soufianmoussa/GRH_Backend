@@ -1,6 +1,6 @@
 package com.example.sirh.modules.agent.dto;
 
-import com.example.sirh.enums.SituationFamiliale;
+import com.example.sirh.modules.agent.enums.SituationFamiliale;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 

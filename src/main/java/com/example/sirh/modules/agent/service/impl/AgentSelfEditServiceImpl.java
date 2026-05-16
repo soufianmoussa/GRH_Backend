@@ -6,7 +6,7 @@ import com.example.sirh.modules.agent.dto.CoordonneesProfessionnellesDto;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.agent.entity.Adresse;
 import com.example.sirh.modules.agent.entity.CoordonneesProfessionnelles;
-import com.example.sirh.enums.TypeAdresse;
+import com.example.sirh.modules.agent.enums.TypeAdresse;
 import com.example.sirh.shared.exception.BadRequestException;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.agent.mapper.AgentSubEntitiesMapper;

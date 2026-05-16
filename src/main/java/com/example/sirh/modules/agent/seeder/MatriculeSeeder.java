@@ -1,7 +1,7 @@
 package com.example.sirh.modules.agent.seeder;
 
 import com.example.sirh.modules.agent.entity.MatriculeEntity;
-import com.example.sirh.enums.MatriculeStatus;
+import com.example.sirh.modules.agent.enums.MatriculeStatus;
 import com.example.sirh.modules.agent.repository.MatriculeRepository;
 import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;

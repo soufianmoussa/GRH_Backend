@@ -1,7 +1,7 @@
 package com.example.sirh.modules.leave.criteria;
 
-import com.example.sirh.enums.LeaveStatus;
-import com.example.sirh.enums.LeaveType;
+import com.example.sirh.modules.leave.enums.LeaveStatus;
+import com.example.sirh.modules.leave.enums.LeaveType;
 import lombok.Getter;
 import lombok.Setter;
 

@@ -1,6 +1,6 @@
 package com.example.sirh.modules.organization.dto;
 
-import com.example.sirh.enums.StatutAffectation;
+import com.example.sirh.modules.organization.enums.StatutAffectation;
 import lombok.*;
 
 import java.time.LocalDate;

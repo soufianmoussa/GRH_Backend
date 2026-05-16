@@ -1,7 +1,7 @@
 package com.example.sirh.modules.career.entity;
 
 import com.example.sirh.modules.agent.entity.Agent;
-import com.example.sirh.enums.TypeActe;
+import com.example.sirh.modules.career.enums.TypeActe;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
