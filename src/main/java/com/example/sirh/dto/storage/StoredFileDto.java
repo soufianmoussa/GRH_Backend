@@ -1,0 +1,28 @@
+package com.example.sirh.dto.storage;
+
+import com.example.sirh.enums.FileCategory;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class StoredFileDto {
+
+    private Long id;
+    private String originalFileName;
+    private String contentType;
+    private Long size;
+    private LocalDateTime uploadedAt;
+    private FileCategory fileCategory;
+    private Long agentId;
+    private Long demandeCongeId;
+    private Long demandeModificationId;
+    private Long diplomeId;
+    private Long formationId;
+    private Long agentDocumentId;
+    private String url;
+}

@@ -1,0 +1,185 @@
+package com.example.sirh.service.ConsultationFormations;
+import com.example.sirh.service.ConsultationFormations.impl.*;
+
+import com.example.sirh.auth.service.ISecurityScopeService;
+import com.example.sirh.criteria.ConsultationFormations.FormationCriteria;
+import com.example.sirh.dto.ConsultationFormations.FormationCreateUpdateRequest;
+import com.example.sirh.dto.ConsultationFormations.FormationDto;
+import com.example.sirh.entity.ConsultationFormations.FormationEntity;
+import com.example.sirh.entity.agent.Agent;
+import com.example.sirh.entity.storage.StoredFile;
+import com.example.sirh.exception.BadRequestException;
+import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.mapper.ConsultationFormations.FormationMapper;
+import com.example.sirh.repository.ConsultationFormations.FormationRepository;
+import com.example.sirh.repository.agent.AgentRepository;
+import com.example.sirh.repository.storage.StoredFileRepository;
+import com.example.sirh.service.storage.MinioStorageService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class FormationServiceImplTest {
+
+    @Mock
+    private FormationRepository repository;
+    @Mock
+    private FormationMapper mapper;
+    @Mock
+    private AgentRepository agentRepository;
+    @Mock
+    private ISecurityScopeService securityScopeService;
+    @Mock
+    private StoredFileRepository storedFileRepository;
+    @Mock
+    private MinioStorageService minioStorageService;
+
+    @InjectMocks
+    private FormationServiceImpl formationService;
+
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(formationService, "bucketName", "test-bucket");
+    }
+
+    @Test
+    void findAll_ReturnsPageOfFormationDto() {
+        FormationCriteria criteria = new FormationCriteria();
+        Pageable pageable = PageRequest.of(0, 10);
+        FormationEntity entity = new FormationEntity();
+        entity.setId(1L);
+        FormationDto dto = new FormationDto();
+        
+        when(repository.findAll(any(Specification.class), eq(pageable)))
+                .thenReturn(new PageImpl<>(List.of(entity)));
+        when(mapper.toDto(entity)).thenReturn(dto);
+        when(storedFileRepository.findByFormationId(1L)).thenReturn(Optional.empty());
+
+        Page<FormationDto> result = formationService.findAll(criteria, pageable);
+
+        assertNotNull(result);
+        assertEquals(1, result.getContent().size());
+        verify(repository).findAll(any(Specification.class), eq(pageable));
+    }
+
+    @Test
+    void findById_Success_ReturnsFormationDto() {
+        FormationEntity entity = new FormationEntity();
+        entity.setId(1L);
+        FormationDto dto = new FormationDto();
+
+        when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        when(mapper.toDto(entity)).thenReturn(dto);
+        when(storedFileRepository.findByFormationId(1L)).thenReturn(Optional.empty());
+
+        FormationDto result = formationService.findById(1L);
+
+        assertNotNull(result);
+        verify(repository).findById(1L);
+    }
+
+    @Test
+    void findById_NotFound_ThrowsException() {
+        when(repository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> formationService.findById(1L));
+    }
+
+    @Test
+    void create_Success_ReturnsFormationDto() {
+        FormationCreateUpdateRequest request = new FormationCreateUpdateRequest();
+        Agent agent = new Agent();
+        agent.setId(1L);
+        FormationEntity entity = new FormationEntity();
+        entity.setId(1L);
+        FormationDto dto = new FormationDto();
+
+        when(securityScopeService.currentAgentId()).thenReturn(1L);
+        when(agentRepository.findById(1L)).thenReturn(Optional.of(agent));
+        when(mapper.toEntity(request)).thenReturn(entity);
+        when(repository.save(entity)).thenReturn(entity);
+        when(mapper.toDto(entity)).thenReturn(dto);
+        when(storedFileRepository.findByFormationId(1L)).thenReturn(Optional.empty());
+
+        FormationDto result = formationService.create(request);
+
+        assertNotNull(result);
+        verify(repository).save(entity);
+    }
+
+    @Test
+    void update_Success_ReturnsFormationDto() {
+        FormationCreateUpdateRequest request = new FormationCreateUpdateRequest();
+        FormationEntity entity = new FormationEntity();
+        entity.setId(1L);
+        FormationDto dto = new FormationDto();
+
+        when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        when(repository.save(entity)).thenReturn(entity);
+        when(mapper.toDto(entity)).thenReturn(dto);
+        when(storedFileRepository.findByFormationId(1L)).thenReturn(Optional.empty());
+
+        FormationDto result = formationService.update(1L, request);
+
+        assertNotNull(result);
+        verify(mapper).updateEntityFromRequest(request, entity);
+        verify(repository).save(entity);
+    }
+
+    @Test
+    void delete_Success() {
+        when(repository.existsById(1L)).thenReturn(true);
+        when(storedFileRepository.findByFormationId(1L)).thenReturn(Optional.empty());
+
+        formationService.delete(1L);
+
+        verify(repository).deleteById(1L);
+    }
+
+    @Test
+    void uploadCertificate_Success_ReturnsFormationDto() {
+        FormationEntity entity = new FormationEntity();
+        entity.setId(1L);
+        FormationDto dto = new FormationDto();
+        MockMultipartFile file = new MockMultipartFile("file", "cert.pdf", "application/pdf", "content".getBytes());
+
+        when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        when(storedFileRepository.findByFormationId(1L)).thenReturn(Optional.empty());
+        when(mapper.toDto(entity)).thenReturn(dto);
+
+        FormationDto result = formationService.uploadCertificate(1L, file);
+
+        assertNotNull(result);
+        verify(minioStorageService).uploadFile(eq("test-bucket"), anyString(), eq(file));
+        verify(storedFileRepository).save(any(StoredFile.class));
+    }
+
+    @Test
+    void uploadCertificate_InvalidType_ThrowsException() {
+        FormationEntity entity = new FormationEntity();
+        entity.setId(1L);
+        MockMultipartFile file = new MockMultipartFile("file", "cert.txt", "text/plain", "content".getBytes());
+
+        when(repository.findById(1L)).thenReturn(Optional.of(entity));
+
+        assertThrows(BadRequestException.class, () -> formationService.uploadCertificate(1L, file));
+    }
+}

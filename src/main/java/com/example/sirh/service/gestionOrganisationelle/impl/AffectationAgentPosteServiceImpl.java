@@ -1,0 +1,306 @@
+package com.example.sirh.service.gestionOrganisationelle.impl;
+
+import com.example.sirh.criteria.gestionOrganisationelle.AffectationAgentPosteCriteria;
+import com.example.sirh.dto.agent.AgentDTO;
+import com.example.sirh.dto.gestionOrganisationelle.AffectationAgentPosteCreateRequest;
+import com.example.sirh.dto.gestionOrganisationelle.AffectationAgentPosteDto;
+import com.example.sirh.dto.gestionOrganisationelle.AffectationAgentPosteUpdateRequest;
+import com.example.sirh.dto.gestionOrganisationelle.CloseAffectationRequest;
+import com.example.sirh.dto.gestionOrganisationelle.PosteDto;
+import com.example.sirh.entity.agent.Agent;
+import com.example.sirh.entity.gestionOrganisationelle.AffectationAgentPosteEntity;
+import com.example.sirh.entity.gestionOrganisationelle.PosteEntity;
+import com.example.sirh.enums.StatutAffectation;
+import com.example.sirh.exception.BadRequestException;
+import com.example.sirh.exception.ConflictException;
+import com.example.sirh.exception.ResourceNotFoundException;
+import com.example.sirh.mapper.agent.AgentMapper;
+import com.example.sirh.mapper.gestionOrganisationelle.AffectationAgentPosteMapper;
+import com.example.sirh.mapper.gestionOrganisationelle.PosteMapper;
+import com.example.sirh.repository.agent.AgentRepository;
+import com.example.sirh.repository.gestionOrganisationelle.AffectationAgentPosteRepository;
+import com.example.sirh.repository.gestionOrganisationelle.PosteRepository;
+import com.example.sirh.service.gestionOrganisationelle.AffectationAgentPosteService;
+import com.example.sirh.service.historiqueAffectation.HistoriqueAffectationGenerator;
+import com.example.sirh.specification.gestionOrganisationelle.AffectationAgentPosteSpecification;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class AffectationAgentPosteServiceImpl implements AffectationAgentPosteService {
+
+    private final AffectationAgentPosteRepository repository;
+    private final AgentRepository agentRepository;
+    private final PosteRepository posteRepository;
+    private final AffectationAgentPosteMapper mapper;
+    private final AgentMapper agentMapper;
+    private final PosteMapper posteMapper;
+    private final HistoriqueAffectationGenerator historiqueGenerator;
+
+    @Override
+    @Transactional
+    public AffectationAgentPosteDto create(AffectationAgentPosteCreateRequest request) {
+        Agent agent = agentRepository.findById(request.getAgentId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Agent introuvable, id=" + request.getAgentId()));
+
+        PosteEntity poste = posteRepository.findById(request.getPosteId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Poste introuvable, id=" + request.getPosteId()));
+
+        validateDates(request.getDateDebut(), request.getDateFin());
+        validateNoOverlapForAgent(request.getAgentId(), request.getDateDebut(), request.getDateFin(), 0L);
+        validateNoOverlapForPoste(request.getPosteId(), request.getDateDebut(), request.getDateFin(), 0L);
+
+        AffectationAgentPosteEntity entity = AffectationAgentPosteEntity.builder()
+                .agent(agent)
+                .poste(poste)
+                .dateDebut(request.getDateDebut())
+                .dateFin(request.getDateFin())
+                .statut(StatutAffectation.ACTIVE)
+                .motif(request.getMotif())
+                .build();
+
+        AffectationAgentPosteEntity saved = repository.save(entity);
+        historiqueGenerator.recordCreation(saved);
+        return enrichDto(mapper.toDto(saved), saved);
+    }
+
+    @Override
+    @Transactional
+    public AffectationAgentPosteDto update(Long id, AffectationAgentPosteUpdateRequest request) {
+        AffectationAgentPosteEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Affectation introuvable, id=" + id));
+
+        if (entity.getStatut() == StatutAffectation.CLOTUREE) {
+            throw new BadRequestException(
+                    "Impossible de modifier une affectation clôturée (id=" + id + ").");
+        }
+
+        if (request.getDateDebut() != null) {
+            entity.setDateDebut(request.getDateDebut());
+        }
+        if (request.getDateFin() != null) {
+            entity.setDateFin(request.getDateFin());
+        }
+        if (request.getMotif() != null) {
+            entity.setMotif(request.getMotif());
+        }
+
+        validateDates(entity.getDateDebut(), entity.getDateFin());
+        validateNoOverlapForAgent(entity.getAgent().getId(), entity.getDateDebut(), entity.getDateFin(), id);
+        validateNoOverlapForPoste(entity.getPoste().getId(), entity.getDateDebut(), entity.getDateFin(), id);
+
+        AffectationAgentPosteEntity saved = repository.save(entity);
+        return enrichDto(mapper.toDto(saved), saved);
+    }
+
+    @Override
+    @Transactional
+    public AffectationAgentPosteDto close(Long id, CloseAffectationRequest request) {
+        AffectationAgentPosteEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Affectation introuvable, id=" + id));
+
+        if (entity.getStatut() == StatutAffectation.CLOTUREE) {
+            throw new BadRequestException(
+                    "Cette affectation est déjà clôturée (id=" + id + ").");
+        }
+
+        if (request.getDateFin().isBefore(entity.getDateDebut())) {
+            throw new BadRequestException(
+                    "La date de fin (" + request.getDateFin()
+                            + ") ne peut pas être antérieure à la date de début ("
+                            + entity.getDateDebut() + ").");
+        }
+
+        entity.setDateFin(request.getDateFin());
+        entity.setStatut(StatutAffectation.CLOTUREE);
+
+        if (request.getMotif() != null) {
+            entity.setMotif(request.getMotif());
+        }
+
+        AffectationAgentPosteEntity saved = repository.save(entity);
+        historiqueGenerator.recordClosure(saved);
+        return enrichDto(mapper.toDto(saved), saved);
+    }
+
+    @Override
+    @Transactional
+    public AffectationAgentPosteDto findById(Long id) {
+        autoClotureExpired();
+        AffectationAgentPosteEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Affectation introuvable, id=" + id));
+        return enrichDto(mapper.toDto(entity), entity);
+    }
+
+    @Override
+    @Transactional
+    public Page<AffectationAgentPosteDto> findAll(AffectationAgentPosteCriteria criteria, Pageable pageable) {
+        autoClotureExpired();
+        var spec = AffectationAgentPosteSpecification.build(criteria);
+        return repository.findAll(spec, pageable)
+                .map(entity -> enrichDto(mapper.toDto(entity), entity));
+    }
+
+    @Override
+    @Transactional
+    public List<AffectationAgentPosteDto> findByAgent(Long agentId) {
+        autoClotureExpired();
+        if (!agentRepository.existsById(agentId)) {
+            throw new ResourceNotFoundException("Agent introuvable, id=" + agentId);
+        }
+        return repository.findByAgentIdOrderByDateDebutDesc(agentId)
+                .stream()
+                .map(entity -> enrichDto(mapper.toDto(entity), entity))
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public List<AffectationAgentPosteDto> findByPoste(Long posteId) {
+        autoClotureExpired();
+        if (!posteRepository.existsById(posteId)) {
+            throw new ResourceNotFoundException("Poste introuvable, id=" + posteId);
+        }
+        return repository.findByPosteIdOrderByDateDebutDesc(posteId)
+                .stream()
+                .map(entity -> enrichDto(mapper.toDto(entity), entity))
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Affectation introuvable, id=" + id);
+        }
+        repository.deleteById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, Long> getStats() {
+        long active = repository.countByStatut(StatutAffectation.ACTIVE);
+        long cloturee = repository.countByStatut(StatutAffectation.CLOTUREE);
+        return Map.of(
+                "total", active + cloturee,
+                "active", active,
+                "cloturee", cloturee
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgentDTO> findAvailableAgents() {
+        return agentMapper.toDtoList(agentRepository.findAgentsWithoutActiveAffectation());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PosteDto> findAvailablePostes() {
+        return posteRepository.findPostesWithoutActiveAffectation()
+                .stream()
+                .map(posteMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public void clotureExpiredAffectations() {
+        autoClotureExpired();
+    }
+
+    // -------------------------------------------------------------------------
+    // Auto-cloture helper
+    // -------------------------------------------------------------------------
+
+    private void autoClotureExpired() {
+        List<AffectationAgentPosteEntity> expired = repository
+                .findAllByStatutAndDateFinBefore(StatutAffectation.ACTIVE, LocalDate.now());
+        for (AffectationAgentPosteEntity entity : expired) {
+            entity.setStatut(StatutAffectation.CLOTUREE);
+            AffectationAgentPosteEntity saved = repository.save(entity);
+            historiqueGenerator.recordClosure(saved);
+            log.info("Auto-clôture de l'affectation id={} (dateFin={})", saved.getId(), saved.getDateFin());
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation helpers
+    // -------------------------------------------------------------------------
+
+    private void validateDates(LocalDate dateDebut, LocalDate dateFin) {
+        if (dateFin != null && dateFin.isBefore(dateDebut)) {
+            throw new BadRequestException(
+                    "La date de fin (" + dateFin
+                            + ") ne peut pas être antérieure à la date de début ("
+                            + dateDebut + ").");
+        }
+    }
+
+    /**
+     * Ensures no other affectation for the same agent overlaps with [dateDebut, dateFin].
+     * excludeId = 0 for create, = the current entity id for update.
+     */
+    private void validateNoOverlapForAgent(Long agentId, LocalDate dateDebut, LocalDate dateFin, Long excludeId) {
+        List<AffectationAgentPosteEntity> overlaps;
+        if (dateFin != null) {
+            overlaps = repository.findOverlappingByAgent(agentId, dateDebut, dateFin, excludeId);
+        } else {
+            overlaps = repository.findOverlappingByAgentOpenEnded(agentId, dateDebut, excludeId);
+        }
+
+        if (!overlaps.isEmpty()) {
+            AffectationAgentPosteEntity conflict = overlaps.getFirst();
+            String conflictRange = conflict.getDateDebut()
+                    + " → " + (conflict.getDateFin() != null ? conflict.getDateFin() : "en cours");
+            throw new ConflictException(
+                    "L'agent a déjà une affectation sur la période " + conflictRange
+                            + " (poste '" + conflict.getPoste().getLibelleDuPoste()
+                            + "'). Les périodes d'affectation ne peuvent pas se chevaucher.");
+        }
+    }
+
+    /**
+     * Ensures no other affectation for the same poste overlaps with [dateDebut, dateFin].
+     */
+    private void validateNoOverlapForPoste(Long posteId, LocalDate dateDebut, LocalDate dateFin, Long excludeId) {
+        List<AffectationAgentPosteEntity> overlaps;
+        if (dateFin != null) {
+            overlaps = repository.findOverlappingByPoste(posteId, dateDebut, dateFin, excludeId);
+        } else {
+            overlaps = repository.findOverlappingByPosteOpenEnded(posteId, dateDebut, excludeId);
+        }
+
+        if (!overlaps.isEmpty()) {
+            AffectationAgentPosteEntity conflict = overlaps.getFirst();
+            String conflictRange = conflict.getDateDebut()
+                    + " → " + (conflict.getDateFin() != null ? conflict.getDateFin() : "en cours");
+            throw new ConflictException(
+                    "Le poste est déjà occupé sur la période " + conflictRange
+                            + " (agent matricule=" + conflict.getAgent().getMatricule()
+                            + "). Les périodes d'occupation ne peuvent pas se chevaucher.");
+        }
+    }
+
+    private AffectationAgentPosteDto enrichDto(AffectationAgentPosteDto dto, AffectationAgentPosteEntity entity) {
+        if (entity.getPoste() != null && entity.getPoste().getUniteStructurelle() != null) {
+            dto.setUniteLibelle(entity.getPoste().getUniteStructurelle().getLibelle());
+        }
+        return dto;
+    }
+}

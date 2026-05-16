@@ -1,0 +1,19 @@
+activitespostes :
+                    ActiviteSpecification
+
+                    PosteTravailSpecification
+
+
+
+AgentSpecification
+
+IndemniteComplementaireSpecification
+
+IndemnitePermanenteSpecification
+
+MouvementSpecification
+
+CompetenceSpecification
+
+GroupeCompetenceSpecification
+

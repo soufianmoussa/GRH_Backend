@@ -1,0 +1,80 @@
+package com.example.sirh.repository.indemnites;
+
+import com.example.sirh.entity.agent.Agent;
+import com.example.sirh.entity.indemnites.IndemnitePermanente;
+import com.example.sirh.repository.agent.AgentRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest
+@Transactional
+public class IndemnitePermanenteRepositoryTest {
+
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+    @Autowired
+    private IndemnitePermanenteRepository repository;
+
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+    @Autowired
+    private AgentRepository agentRepository;
+
+    private Agent saveAgent(String matricule) {
+        Agent agent = new Agent();
+        agent.setMatricule(matricule);
+        return agentRepository.save(agent);
+    }
+
+    @Test
+    public void shouldSaveAndRetrieveIndemnite() {
+        Agent agent = saveAgent("12345");
+        IndemnitePermanente entity = new IndemnitePermanente();
+        entity.setAgent(agent);
+        entity.setRubrique("TestRubrique");
+
+        IndemnitePermanente saved = repository.save(entity);
+        Optional<IndemnitePermanente> retrieved = repository.findById(saved.getId());
+
+        assertTrue(retrieved.isPresent());
+        assertEquals("TestRubrique", retrieved.get().getRubrique());
+        assertEquals("12345", retrieved.get().getAgent().getMatricule());
+    }
+
+    @Test
+    public void shouldDeleteIndemnite() {
+        Agent agent = saveAgent("DeleteMe");
+        IndemnitePermanente entity = new IndemnitePermanente();
+        entity.setAgent(agent);
+        entity.setRubrique("DeleteRubrique");
+
+        IndemnitePermanente saved = repository.save(entity);
+        Long id = saved.getId();
+
+        repository.deleteById(id);
+        Optional<IndemnitePermanente> deleted = repository.findById(id);
+
+        assertFalse(deleted.isPresent());
+    }
+
+    @Test
+    public void shouldUpdateIndemnite() {
+        Agent agent = saveAgent("UpdateMe");
+        IndemnitePermanente entity = new IndemnitePermanente();
+        entity.setAgent(agent);
+        entity.setRubrique("OldRubrique");
+
+        IndemnitePermanente saved = repository.save(entity);
+
+        saved.setRubrique("NewRubrique");
+        IndemnitePermanente updated = repository.save(saved);
+        Optional<IndemnitePermanente> retrieved = repository.findById(updated.getId());
+
+        assertTrue(retrieved.isPresent());
+        assertEquals("NewRubrique", retrieved.get().getRubrique());
+    }
+}

@@ -1,0 +1,60 @@
+package com.example.sirh.controller.agent;
+
+import com.example.sirh.dto.agent.AgentDocumentCreateUpdateRequest;
+import com.example.sirh.dto.agent.AgentDocumentDto;
+import com.example.sirh.service.agent.AgentDocumentService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/agent-documents")
+@RequiredArgsConstructor
+public class AgentDocumentController {
+
+    private final AgentDocumentService service;
+
+    @GetMapping("/by-agent/{agentId}")
+    public List<AgentDocumentDto> getByAgent(@PathVariable Long agentId) {
+        return service.findByAgentId(agentId);
+    }
+
+    @GetMapping("/{id}")
+    public AgentDocumentDto getById(@PathVariable Long id) {
+        return service.findById(id);
+    }
+
+    @PostMapping
+    public AgentDocumentDto create(@Valid @RequestBody AgentDocumentCreateUpdateRequest request) {
+        return service.create(request);
+    }
+
+    @PutMapping("/{id}")
+    public AgentDocumentDto update(@PathVariable Long id,
+                                    @Valid @RequestBody AgentDocumentCreateUpdateRequest request) {
+        return service.update(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(value = "/{id}/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<AgentDocumentDto> uploadFile(@PathVariable Long id,
+                                                        @RequestPart("file") MultipartFile file) {
+        return ResponseEntity.ok(service.uploadFile(id, file));
+    }
+
+    @DeleteMapping("/{id}/file")
+    public ResponseEntity<Void> deleteFile(@PathVariable Long id) {
+        service.deleteFile(id);
+        return ResponseEntity.noContent().build();
+    }
+}

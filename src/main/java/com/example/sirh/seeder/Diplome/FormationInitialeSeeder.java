@@ -1,0 +1,37 @@
+package com.example.sirh.seeder.Diplome;
+
+import com.example.sirh.entity.Diplome.FormationInitialeEntity;
+import com.example.sirh.repository.Diplome.FormationInitialeRepository;
+import com.example.sirh.seeder.DataSeeder;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+@Component
+@RequiredArgsConstructor
+public class FormationInitialeSeeder implements DataSeeder {
+
+    private final FormationInitialeRepository repository;
+
+    @Override
+    public String getComponentName() {
+        return "formations-initiales";
+    }
+
+    @Override
+    public void seed() {
+        List<FormationInitialeEntity> formations = List.of(
+                new FormationInitialeEntity(null, "ING", "Ingénierie"),
+                new FormationInitialeEntity(null, "MNG", "Management et Gestion"),
+                new FormationInitialeEntity(null, "SCI", "Sciences Expérimentales")
+        );
+        repository.saveAll(formations);
+        System.out.println("Seeded " + formations.size() + " Formations Initiales successfully.");
+    }
+
+    @Override
+    public void clear() {
+        safeClear(repository);
+    }
+}
