@@ -55,9 +55,14 @@ class FormationServiceImplTest {
     @InjectMocks
     private FormationServiceImpl formationService;
 
+    private Agent agent;
+
     @BeforeEach
     void setUp() {
         ReflectionTestUtils.setField(formationService, "bucketName", "test-bucket");
+        agent = new Agent();
+        agent.setId(1L);
+        agent.setMatricule("12345");
     }
 
     @Test
@@ -66,8 +71,10 @@ class FormationServiceImplTest {
         Pageable pageable = PageRequest.of(0, 10);
         FormationEntity entity = new FormationEntity();
         entity.setId(1L);
+        entity.setAgent(agent);
         FormationDto dto = new FormationDto();
         
+        when(securityScopeService.allowedMatricules()).thenReturn(null);
         when(repository.findAll(any(Specification.class), eq(pageable)))
                 .thenReturn(new PageImpl<>(List.of(entity)));
         when(mapper.toDto(entity)).thenReturn(dto);
@@ -84,9 +91,11 @@ class FormationServiceImplTest {
     void findById_Success_ReturnsFormationDto() {
         FormationEntity entity = new FormationEntity();
         entity.setId(1L);
+        entity.setAgent(agent);
         FormationDto dto = new FormationDto();
 
         when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        doNothing().when(securityScopeService).requireOwnershipByMatricule("12345");
         when(mapper.toDto(entity)).thenReturn(dto);
         when(storedFileRepository.findByFormationId(1L)).thenReturn(Optional.empty());
 
@@ -106,8 +115,6 @@ class FormationServiceImplTest {
     @Test
     void create_Success_ReturnsFormationDto() {
         FormationCreateUpdateRequest request = new FormationCreateUpdateRequest();
-        Agent agent = new Agent();
-        agent.setId(1L);
         FormationEntity entity = new FormationEntity();
         entity.setId(1L);
         FormationDto dto = new FormationDto();
@@ -130,9 +137,11 @@ class FormationServiceImplTest {
         FormationCreateUpdateRequest request = new FormationCreateUpdateRequest();
         FormationEntity entity = new FormationEntity();
         entity.setId(1L);
+        entity.setAgent(agent);
         FormationDto dto = new FormationDto();
 
         when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        doNothing().when(securityScopeService).requireOwnershipByMatricule("12345");
         when(repository.save(entity)).thenReturn(entity);
         when(mapper.toDto(entity)).thenReturn(dto);
         when(storedFileRepository.findByFormationId(1L)).thenReturn(Optional.empty());
@@ -146,7 +155,12 @@ class FormationServiceImplTest {
 
     @Test
     void delete_Success() {
-        when(repository.existsById(1L)).thenReturn(true);
+        FormationEntity entity = new FormationEntity();
+        entity.setId(1L);
+        entity.setAgent(agent);
+
+        when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        doNothing().when(securityScopeService).requireOwnershipByMatricule("12345");
         when(storedFileRepository.findByFormationId(1L)).thenReturn(Optional.empty());
 
         formationService.delete(1L);
@@ -158,10 +172,12 @@ class FormationServiceImplTest {
     void uploadCertificate_Success_ReturnsFormationDto() {
         FormationEntity entity = new FormationEntity();
         entity.setId(1L);
+        entity.setAgent(agent);
         FormationDto dto = new FormationDto();
         MockMultipartFile file = new MockMultipartFile("file", "cert.pdf", "application/pdf", "content".getBytes());
 
         when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        doNothing().when(securityScopeService).requireOwnershipByMatricule("12345");
         when(storedFileRepository.findByFormationId(1L)).thenReturn(Optional.empty());
         when(mapper.toDto(entity)).thenReturn(dto);
 
@@ -176,9 +192,11 @@ class FormationServiceImplTest {
     void uploadCertificate_InvalidType_ThrowsException() {
         FormationEntity entity = new FormationEntity();
         entity.setId(1L);
+        entity.setAgent(agent);
         MockMultipartFile file = new MockMultipartFile("file", "cert.txt", "text/plain", "content".getBytes());
 
         when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        doNothing().when(securityScopeService).requireOwnershipByMatricule("12345");
 
         assertThrows(BadRequestException.class, () -> formationService.uploadCertificate(1L, file));
     }

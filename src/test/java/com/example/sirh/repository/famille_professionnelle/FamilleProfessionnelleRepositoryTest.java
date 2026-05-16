@@ -7,6 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,7 +34,7 @@ public class FamilleProfessionnelleRepositoryTest {
     @Test
     public void shouldDeleteFamilleProfessionnelle() {
         FamilleProfessionnelleEntity entity = new FamilleProfessionnelleEntity();
-        entity.setFamille("RH");
+        entity.setFamille("RH-" + UUID.randomUUID());
 
         FamilleProfessionnelleEntity saved = repository.save(entity);
         Long id = saved.getId();

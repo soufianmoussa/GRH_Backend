@@ -9,7 +9,13 @@ import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.diplomas.mapper.DiplomeMapper;
 import com.example.sirh.modules.diplomas.repository.DiplomeRepository;
+import com.example.sirh.modules.diplomas.repository.EtablissementRepository;
+import com.example.sirh.modules.diplomas.repository.NiveauDiplomeRepository;
+import com.example.sirh.modules.diplomas.repository.SpecialiteRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.auth.service.ISecurityScopeService;
+import com.example.sirh.modules.documents.repository.StoredFileRepository;
+import com.example.sirh.modules.documents.service.MinioStorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,6 +41,24 @@ public class DiplomeServiceTest {
     @Mock
     private DiplomeMapper mapper;
 
+    @Mock
+    private NiveauDiplomeRepository niveauDiplomeRepository;
+
+    @Mock
+    private EtablissementRepository etablissementRepository;
+
+    @Mock
+    private SpecialiteRepository specialiteRepository;
+
+    @Mock
+    private StoredFileRepository storedFileRepository;
+
+    @Mock
+    private MinioStorageService minioStorageService;
+
+    @Mock
+    private ISecurityScopeService securityScopeService;
+
     @InjectMocks
     private DiplomeServiceImpl service;
 
@@ -47,6 +71,7 @@ public class DiplomeServiceTest {
     void setUp() {
         agent = new Agent();
         agent.setId(1L);
+        agent.setMatricule("12345");
 
         entity = new DiplomeEntity();
         entity.setId(1L);
@@ -63,6 +88,8 @@ public class DiplomeServiceTest {
     @Test
     void shouldFindByIdSuccessfully() {
         when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        doNothing().when(securityScopeService).requireOwnershipByMatricule("12345");
+        when(storedFileRepository.findByDiplomeId(1L)).thenReturn(Optional.empty());
         when(mapper.toDto(entity)).thenReturn(dto);
 
         DiplomeDto result = service.findById(1L);
@@ -90,6 +117,7 @@ public class DiplomeServiceTest {
         when(agentRepository.findById(1L)).thenReturn(Optional.of(agent));
         when(repository.existsByAgentIdAndNiveauIdAndSpecialiteId(any(), any(), any())).thenReturn(false);
         when(repository.save(any(DiplomeEntity.class))).thenReturn(entity);
+        when(storedFileRepository.findByDiplomeId(1L)).thenReturn(Optional.empty());
         when(mapper.toDto(entity)).thenReturn(dto);
 
         DiplomeDto result = service.create(request);
@@ -101,7 +129,9 @@ public class DiplomeServiceTest {
 
     @Test
     void shouldDeleteSuccessfully() {
-        when(repository.existsById(1L)).thenReturn(true);
+        when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        doNothing().when(securityScopeService).requireOwnershipByMatricule("12345");
+        when(storedFileRepository.findByDiplomeId(1L)).thenReturn(Optional.empty());
         doNothing().when(repository).deleteById(1L);
 
         service.delete(1L);
@@ -109,4 +139,3 @@ public class DiplomeServiceTest {
         verify(repository, times(1)).deleteById(1L);
     }
 }
-

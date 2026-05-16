@@ -15,6 +15,7 @@ import com.example.sirh.modules.career.repository.MouvementRepository;
 import com.example.sirh.modules.skills.repository.CompetenceNotationRepository;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.modules.agent.repository.AdresseRepository;
+import com.example.sirh.modules.agent.repository.AgentDocumentRepository;
 import com.example.sirh.modules.agent.repository.ConjointRepository;
 import com.example.sirh.modules.agent.repository.CoordonneesBancairesRepository;
 import com.example.sirh.modules.agent.repository.CoordonneesProfessionnellesRepository;
@@ -52,6 +53,7 @@ public class AgentServiceTest {
     @Mock private MouvementRepository mouvementRepository;
     @Mock private CompetenceNotationRepository competenceNotationRepository;
     @Mock private StoredFileRepository storedFileRepository;
+    @Mock private AgentDocumentRepository agentDocumentRepository;
     @Mock private AdresseRepository adresseRepository;
     @Mock private CoordonneesBancairesRepository coordonneesBancairesRepository;
     @Mock private CoordonneesProfessionnellesRepository coordonneesProfessionnellesRepository;

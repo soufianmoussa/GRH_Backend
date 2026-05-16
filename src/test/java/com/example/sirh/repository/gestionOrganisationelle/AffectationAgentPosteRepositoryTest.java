@@ -73,6 +73,7 @@ public class AffectationAgentPosteRepositoryTest {
         entity.setAgent(agent);
         entity.setPoste(poste);
         entity.setDateDebut(LocalDate.of(2023, 1, 1));
+        entity.setStatut(StatutAffectation.ACTIVE);
 
         AffectationAgentPosteEntity saved = repository.save(entity);
         Long id = saved.getId();
@@ -92,6 +93,7 @@ public class AffectationAgentPosteRepositoryTest {
         entity.setPoste(poste);
         entity.setDateDebut(LocalDate.of(2023, 1, 1));
         entity.setMotif("Old Motif");
+        entity.setStatut(StatutAffectation.ACTIVE);
 
         AffectationAgentPosteEntity saved = repository.save(entity);
 
