@@ -1,0 +1,200 @@
+package com.example.sirh.modules.agent.service.impl;
+
+import com.example.sirh.modules.agent.dto.AgentDocumentCreateUpdateRequest;
+import com.example.sirh.modules.agent.dto.AgentDocumentDto;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.agent.entity.AgentDocumentEntity;
+import com.example.sirh.modules.documents.entity.StoredFile;
+import com.example.sirh.modules.documents.enums.FileCategory;
+import com.example.sirh.shared.exception.BadRequestException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
+import com.example.sirh.modules.agent.mapper.AgentDocumentMapper;
+import com.example.sirh.modules.agent.repository.AgentDocumentRepository;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.documents.repository.StoredFileRepository;
+import com.example.sirh.modules.agent.service.AgentDocumentService;
+import com.example.sirh.modules.documents.service.MinioStorageService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class AgentDocumentServiceImpl implements AgentDocumentService {
+
+    private static final Set<String> ALLOWED_TYPES = Set.of(
+            "application/pdf",
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+    );
+    private static final long MAX_SIZE = 10 * 1024 * 1024; // 10 MB
+
+    private final AgentDocumentRepository repository;
+    private final AgentRepository agentRepository;
+    private final StoredFileRepository storedFileRepository;
+    private final MinioStorageService minioStorageService;
+    private final AgentDocumentMapper mapper;
+
+    @Value("${minio.bucket}")
+    private String bucketName;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgentDocumentDto> findByAgentId(Long agentId) {
+        return repository.findByAgent_IdOrderByCreatedAtDesc(agentId).stream()
+                .map(this::toDtoWithFile)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AgentDocumentDto findById(Long id) {
+        AgentDocumentEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Document non trouvé avec l'id=" + id));
+        return toDtoWithFile(entity);
+    }
+
+    @Override
+    @Transactional
+    public AgentDocumentDto create(AgentDocumentCreateUpdateRequest request) {
+        Agent agent = agentRepository.findById(request.getAgentId())
+                .orElseThrow(() -> new ResourceNotFoundException("Agent non trouvé avec l'id=" + request.getAgentId()));
+
+        validateDates(request);
+
+        AgentDocumentEntity entity = mapper.toEntity(request);
+        entity.setAgent(agent);
+        AgentDocumentEntity saved = repository.save(entity);
+        return toDtoWithFile(saved);
+    }
+
+    @Override
+    @Transactional
+    public AgentDocumentDto update(Long id, AgentDocumentCreateUpdateRequest request) {
+        AgentDocumentEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Document non trouvé avec l'id=" + id));
+
+        validateDates(request);
+
+        mapper.updateEntityFromRequest(request, entity);
+        AgentDocumentEntity saved = repository.save(entity);
+        return toDtoWithFile(saved);
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        AgentDocumentEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Document non trouvé avec l'id=" + id));
+
+        storedFileRepository.findByAgentDocumentId(id).ifPresent(file -> {
+            try {
+                minioStorageService.deleteFile(file.getBucketName(), file.getObjectName());
+            } catch (Exception e) {
+                log.warn("Échec suppression MinIO pour document id={} ({})", id, file.getObjectName(), e);
+            }
+            storedFileRepository.delete(file);
+        });
+
+        repository.delete(entity);
+    }
+
+    @Override
+    @Transactional
+    public AgentDocumentDto uploadFile(Long id, MultipartFile file) {
+        AgentDocumentEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Document non trouvé avec l'id=" + id));
+
+        validateFile(file);
+
+        minioStorageService.createBucketIfNotExists(bucketName);
+
+        String objectName = "agent-documents/" + entity.getAgent().getId()
+                + "/" + id + "/" + UUID.randomUUID() + "_" + file.getOriginalFilename();
+
+        // Upload new file first, then delete old one on success
+        minioStorageService.uploadFile(bucketName, objectName, file);
+
+        storedFileRepository.findByAgentDocumentId(id).ifPresent(existing -> {
+            try {
+                minioStorageService.deleteFile(existing.getBucketName(), existing.getObjectName());
+            } catch (Exception e) {
+                log.warn("Échec suppression ancien fichier agent_document id={}", id, e);
+            }
+            storedFileRepository.delete(existing);
+        });
+
+        StoredFile storedFile = StoredFile.builder()
+                .objectName(objectName)
+                .originalFileName(file.getOriginalFilename())
+                .contentType(file.getContentType())
+                .size(file.getSize())
+                .bucketName(bucketName)
+                .uploadedAt(LocalDateTime.now())
+                .fileCategory(FileCategory.AGENT_DOCUMENT)
+                .agent(entity.getAgent())
+                .agentDocument(entity)
+                .build();
+
+        storedFileRepository.save(storedFile);
+
+        return toDtoWithFile(entity);
+    }
+
+    @Override
+    @Transactional
+    public void deleteFile(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Document non trouvé avec l'id=" + id);
+        }
+
+        StoredFile storedFile = storedFileRepository.findByAgentDocumentId(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Aucun fichier attaché au document id=" + id));
+
+        minioStorageService.deleteFile(storedFile.getBucketName(), storedFile.getObjectName());
+        storedFileRepository.delete(storedFile);
+    }
+
+    private AgentDocumentDto toDtoWithFile(AgentDocumentEntity entity) {
+        AgentDocumentDto dto = mapper.toDto(entity);
+        storedFileRepository.findByAgentDocumentId(entity.getId()).ifPresent(file -> {
+            dto.setFileName(file.getOriginalFileName());
+            dto.setFileContentType(file.getContentType());
+            dto.setFileSize(file.getSize());
+            dto.setFileUrl(minioStorageService.getPresignedUrl(file.getBucketName(), file.getObjectName()));
+        });
+        return dto;
+    }
+
+    private void validateDates(AgentDocumentCreateUpdateRequest request) {
+        if (request.getIssuedAt() != null && request.getExpiresAt() != null
+                && request.getExpiresAt().isBefore(request.getIssuedAt())) {
+            throw new BadRequestException(
+                    "La date d'expiration ne peut pas être antérieure à la date d'émission");
+        }
+    }
+
+    private void validateFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BadRequestException("Le fichier est vide");
+        }
+        if (file.getSize() > MAX_SIZE) {
+            throw new BadRequestException("La taille du fichier dépasse la limite de 10 MB");
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_TYPES.contains(contentType)) {
+            throw new BadRequestException("Type de fichier non autorisé. Types acceptés : PDF, JPEG, PNG, WebP");
+        }
+    }
+}
