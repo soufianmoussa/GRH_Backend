@@ -28,9 +28,15 @@ BACKEND_PORT=8080
 POSTGRES_PORT=5432
 MINIO_PORT=9000
 MINIO_CONSOLE_PORT=9001
-JWT_SECRET=replace_with_a_64_char_hex_secret
+JWT_SECRET=
 MINIO_ACCESS_KEY=change_me_access_key
 MINIO_SECRET_KEY=change_me_secret_key
+```
+
+Generate `JWT_SECRET` before running the stack:
+
+```bash
+openssl rand -hex 32
 ```
 
 The backend container receives:
