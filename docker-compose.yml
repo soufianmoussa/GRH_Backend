@@ -65,6 +65,18 @@ services:
       - sirh_backend
     restart: unless-stopped
 
+  frontend:
+    build:
+      context: ../SirhFrontend
+      dockerfile: Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    networks:
+      - sirh_backend
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   minio_data:
