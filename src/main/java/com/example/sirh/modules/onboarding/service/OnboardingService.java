@@ -22,5 +22,4 @@ public interface OnboardingService {
     OnboardingDetailDto uploadMyDocument(Long documentId, MultipartFile file, User currentUser);
     OnboardingDetailDto validateOnboarding(Long id, User currentUser);
     OnboardingDetailDto rejectOnboarding(Long id, String reason, User currentUser);
-    OnboardingDetailDto resendInvitation(Long id, User currentUser);
 }

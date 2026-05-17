@@ -2,10 +2,12 @@ package com.example.sirh.modules.onboarding.controller;
 
 import com.example.sirh.modules.agent.dto.AgentCreateRequest;
 import com.example.sirh.modules.auth.entity.User;
+import com.example.sirh.modules.onboarding.dto.InvitationStatusDto;
 import com.example.sirh.modules.onboarding.dto.OnboardingDetailDto;
 import com.example.sirh.modules.onboarding.dto.OnboardingInitializeRequest;
 import com.example.sirh.modules.onboarding.dto.OnboardingRejectRequest;
 import com.example.sirh.modules.onboarding.service.AgentInitializationService;
+import com.example.sirh.modules.onboarding.service.OnboardingInvitationService;
 import com.example.sirh.modules.onboarding.service.OnboardingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,7 @@ public class AdminOnboardingController {
 
     private final AgentInitializationService initializationService;
     private final OnboardingService onboardingService;
+    private final OnboardingInvitationService invitationService;
 
     @PostMapping("/initialize")
     public ResponseEntity<OnboardingDetailDto> initialize(@Valid @RequestBody OnboardingInitializeRequest request,
@@ -97,8 +100,13 @@ public class AdminOnboardingController {
     }
 
     @PostMapping("/{id}/resend-invitation")
-    public OnboardingDetailDto resendInvitation(@PathVariable Long id,
+    public InvitationStatusDto resendInvitation(@PathVariable Long id,
                                                 @AuthenticationPrincipal User currentUser) {
-        return onboardingService.resendInvitation(id, currentUser);
+        return invitationService.resendInvitation(id, currentUser);
+    }
+
+    @GetMapping("/{id}/invitation-status")
+    public InvitationStatusDto invitationStatus(@PathVariable Long id) {
+        return invitationService.getInvitationStatus(id);
     }
 }

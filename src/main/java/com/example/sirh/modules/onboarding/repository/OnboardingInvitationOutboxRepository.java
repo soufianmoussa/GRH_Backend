@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface OnboardingInvitationOutboxRepository extends JpaRepository<OnboardingInvitationOutbox, Long> {
+    long countByInvitation_Id(Long invitationId);
 }

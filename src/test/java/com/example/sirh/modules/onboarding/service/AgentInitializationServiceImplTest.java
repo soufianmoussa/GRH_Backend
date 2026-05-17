@@ -118,7 +118,10 @@ class AgentInitializationServiceImplTest {
         assertEquals(OnboardingCompletionMode.SELF_SERVICE, processCaptor.getValue().getCompletionMode());
         assertEquals(OnboardingStatus.PROFILE_INCOMPLETE, processCaptor.getValue().getStatus());
 
-        verify(notificationService).prepareInvitation(eq(processCaptor.getValue()), any(User.class), eq("agent@example.com"));
+        ArgumentCaptor<User> invitedUserCaptor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(invitedUserCaptor.capture());
+        assertFalse(invitedUserCaptor.getValue().isEnabled());
+        verify(notificationService).prepareInvitation(eq(processCaptor.getValue()), eq(invitedUserCaptor.getValue()), eq("agent@example.com"));
         verify(stepRepository, times(3)).save(any());
         verify(documentRepository).save(any());
     }

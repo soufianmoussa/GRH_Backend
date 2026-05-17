@@ -35,6 +35,10 @@ public class OnboardingInvitationOutbox {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "invitation_id")
+    private OnboardingInvitation invitation;
+
     @Column(nullable = false, length = 150)
     private String email;
 
@@ -52,10 +56,19 @@ public class OnboardingInvitationOutbox {
     @Column(name = "last_error", length = 1000)
     private String lastError;
 
+    @Column(length = 255)
+    private String subject;
+
+    @Column(name = "payload_json", columnDefinition = "TEXT")
+    private String payloadJson;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "sent_at")
     private LocalDateTime sentAt;
+
+    @Column(name = "last_sent_at")
+    private LocalDateTime lastSentAt;
 }

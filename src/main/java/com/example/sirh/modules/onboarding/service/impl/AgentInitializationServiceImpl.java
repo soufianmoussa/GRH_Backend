@@ -117,7 +117,7 @@ public class AgentInitializationServiceImpl implements AgentInitializationServic
         invitedUser.setRoles(Set.of(Role.AGENT));
         invitedUser.setAgent(agent);
         invitedUser.setMatricule(agent.getMatricule());
-        invitedUser.setEnabled(true);
+        invitedUser.setEnabled(false);
         invitedUser = userRepository.save(invitedUser);
 
         OnboardingProcess process = OnboardingProcess.builder()

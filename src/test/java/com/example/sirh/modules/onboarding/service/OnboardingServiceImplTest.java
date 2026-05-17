@@ -6,7 +6,6 @@ import com.example.sirh.modules.agent.enums.AgentStatus;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.agent.service.AgentCreationService;
 import com.example.sirh.modules.auth.entity.User;
-import com.example.sirh.modules.auth.repository.UserRepository;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.modules.documents.service.MinioStorageService;
 import com.example.sirh.modules.onboarding.dto.OnboardingDetailDto;
@@ -38,10 +37,8 @@ class OnboardingServiceImplTest {
     @Mock private OnboardingDocumentRepository documentRepository;
     @Mock private StoredFileRepository storedFileRepository;
     @Mock private AgentRepository agentRepository;
-    @Mock private UserRepository userRepository;
     @Mock private AgentCreationService agentCreationService;
     @Mock private MinioStorageService minioStorageService;
-    @Mock private OnboardingNotificationService notificationService;
     @Mock private OnboardingAuditService auditService;
     @Mock private OnboardingDtoAssembler assembler;
 

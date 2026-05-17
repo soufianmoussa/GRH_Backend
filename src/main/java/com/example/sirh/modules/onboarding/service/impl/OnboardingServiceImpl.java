@@ -6,7 +6,6 @@ import com.example.sirh.modules.agent.enums.AgentStatus;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.agent.service.AgentCreationService;
 import com.example.sirh.modules.auth.entity.User;
-import com.example.sirh.modules.auth.repository.UserRepository;
 import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.modules.documents.enums.FileCategory;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
@@ -55,10 +54,8 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final OnboardingDocumentRepository documentRepository;
     private final StoredFileRepository storedFileRepository;
     private final AgentRepository agentRepository;
-    private final UserRepository userRepository;
     private final AgentCreationService agentCreationService;
     private final MinioStorageService minioStorageService;
-    private final OnboardingNotificationService notificationService;
     private final OnboardingAuditService auditService;
     private final OnboardingDtoAssembler assembler;
 
@@ -228,18 +225,6 @@ public class OnboardingServiceImpl implements OnboardingService {
         process.setRejectionReason(reason);
         process.getAgent().setStatus(AgentStatus.REJECTED);
         auditService.log(process, currentUser, "ONBOARDING_REJECT", "{\"reason\":\"" + sanitize(reason) + "\"}");
-        return assembler.toDetail(process);
-    }
-
-    @Override
-    @Transactional
-    public OnboardingDetailDto resendInvitation(Long id, User currentUser) {
-        OnboardingProcess process = findProcess(id);
-        User agentUser = userRepository.findByAgentId(process.getAgent().getId()).stream()
-                .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("Compte agent introuvable pour ce dossier"));
-        notificationService.prepareInvitation(process, agentUser, agentUser.getUsername());
-        auditService.log(process, currentUser, "INVITATION_RESEND_REQUESTED", null);
         return assembler.toDetail(process);
     }
 
