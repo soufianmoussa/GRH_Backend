@@ -33,6 +33,12 @@ public class AgentCreateRequest {
     private String sousDomaine;
     private String categorie;
     private String typeContrat;
+    private Long posteId;
+    private Long gradeId;
+    private Long echelleId;
+    private Long echelonId;
+    private String email;
+    private String telephone;
 
     // --- Identité ---
     @NotBlank(message = "est obligatoire")

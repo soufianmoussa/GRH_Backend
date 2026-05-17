@@ -59,8 +59,12 @@ public class SecurityConfig {
                         .requestMatchers("/api/avancements/**").hasRole("ADMIN")
                         .requestMatchers("/api/mouvements/me").hasAnyRole("AGENT", "ADMIN")
                         .requestMatchers("/api/mouvements/**").hasRole("ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/echelons/**").authenticated()
                         .requestMatchers("/api/echelons/**").hasRole("ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/echelles/**").authenticated()
                         .requestMatchers("/api/echelles/**").hasRole("ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/grades/**").authenticated()
+                        .requestMatchers("/api/grades/**").hasRole("ADMIN")
                         .requestMatchers("/api/primes/**").hasRole("ADMIN")
                         .requestMatchers("/api/matricules/**").hasRole("ADMIN")
                         .requestMatchers("/api/distinctions/**").hasRole("ADMIN")
@@ -131,6 +135,8 @@ public class SecurityConfig {
                         // --- Agent self-edit (adresse, professionnel) ---
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/agents/me/adresses").hasRole("AGENT")
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/agents/me/coordonnees-professionnelles").hasRole("AGENT")
+                        .requestMatchers("/api/me/onboarding/**").hasRole("AGENT")
+                        .requestMatchers("/api/me/onboarding").hasRole("AGENT")
 
                         // --- All authenticated roles ---
                         .requestMatchers("/api/demandes-conges/**").hasAnyRole("AGENT", "RESPONSABLE_UNITE", "ADMIN")

@@ -1,0 +1,361 @@
+package com.example.sirh.modules.onboarding.service.impl;
+
+import com.example.sirh.modules.agent.dto.AgentCreateRequest;
+import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.agent.enums.AgentStatus;
+import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.agent.service.AgentCreationService;
+import com.example.sirh.modules.auth.entity.User;
+import com.example.sirh.modules.auth.repository.UserRepository;
+import com.example.sirh.modules.documents.entity.StoredFile;
+import com.example.sirh.modules.documents.enums.FileCategory;
+import com.example.sirh.modules.documents.repository.StoredFileRepository;
+import com.example.sirh.modules.documents.service.MinioStorageService;
+import com.example.sirh.modules.onboarding.dto.OnboardingDetailDto;
+import com.example.sirh.modules.onboarding.entity.OnboardingDocument;
+import com.example.sirh.modules.onboarding.entity.OnboardingProcess;
+import com.example.sirh.modules.onboarding.enums.OnboardingCompletionMode;
+import com.example.sirh.modules.onboarding.enums.OnboardingDocumentStatus;
+import com.example.sirh.modules.onboarding.enums.OnboardingStatus;
+import com.example.sirh.modules.onboarding.repository.OnboardingDocumentRepository;
+import com.example.sirh.modules.onboarding.repository.OnboardingProcessRepository;
+import com.example.sirh.modules.onboarding.service.OnboardingAuditService;
+import com.example.sirh.modules.onboarding.service.OnboardingNotificationService;
+import com.example.sirh.modules.onboarding.service.OnboardingService;
+import com.example.sirh.shared.exception.BadRequestException;
+import com.example.sirh.shared.exception.ForbiddenScopeException;
+import com.example.sirh.shared.exception.ResourceNotFoundException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.LocalDateTime;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class OnboardingServiceImpl implements OnboardingService {
+
+    private static final Set<String> ALLOWED_TYPES = Set.of(
+            "application/pdf",
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+    );
+    private static final long MAX_SIZE = 10 * 1024 * 1024;
+
+    private final OnboardingProcessRepository processRepository;
+    private final OnboardingDocumentRepository documentRepository;
+    private final StoredFileRepository storedFileRepository;
+    private final AgentRepository agentRepository;
+    private final UserRepository userRepository;
+    private final AgentCreationService agentCreationService;
+    private final MinioStorageService minioStorageService;
+    private final OnboardingNotificationService notificationService;
+    private final OnboardingAuditService auditService;
+    private final OnboardingDtoAssembler assembler;
+
+    @Value("${minio.bucket}")
+    private String bucketName;
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<OnboardingDetailDto> findAll(Pageable pageable) {
+        return processRepository.findAll(pageable).map(assembler::toDetail);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OnboardingDetailDto findById(Long id) {
+        return assembler.toDetail(findProcess(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OnboardingDetailDto findMine(User currentUser) {
+        Long agentId = currentAgentId(currentUser);
+        OnboardingProcess process = processRepository.findByAgent_Id(agentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Onboarding introuvable pour cet agent"));
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto startAssisted(Long id, User currentUser) {
+        OnboardingProcess process = findProcess(id);
+        requireEditable(process);
+        process.setCompletionMode(OnboardingCompletionMode.ASSISTED);
+        if (process.getStatus() == OnboardingStatus.PROFILE_INCOMPLETE) {
+            process.setStatus(OnboardingStatus.IN_PROGRESS);
+        }
+        auditService.log(process, currentUser, "START_ASSISTED", null);
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto updateProfileAssisted(Long id, AgentCreateRequest request, User currentUser) {
+        OnboardingProcess process = findProcess(id);
+        if (process.getCompletionMode() != OnboardingCompletionMode.ASSISTED) {
+            throw new BadRequestException("Le mode assiste doit etre demarre avant la completion RH");
+        }
+        requireEditable(process);
+        agentCreationService.updateFull(process.getAgent().getId(), request);
+        markInProgress(process, currentUser, "ASSISTED_PROFILE_UPDATE");
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto updateMyProfile(AgentCreateRequest request, User currentUser) {
+        OnboardingProcess process = findMyProcess(currentUser);
+        requireEditable(process);
+        agentCreationService.updateFull(process.getAgent().getId(), request);
+        markInProgress(process, currentUser, "SELF_PROFILE_UPDATE");
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto submit(Long id, User currentUser) {
+        OnboardingProcess process = findProcess(id);
+        submitProcess(process, currentUser, "ADMIN_SUBMIT");
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto submitMine(User currentUser) {
+        OnboardingProcess process = findMyProcess(currentUser);
+        submitProcess(process, currentUser, "SELF_SUBMIT");
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto validateDocument(Long onboardingId, Long documentId, User currentUser) {
+        OnboardingProcess process = findProcess(onboardingId);
+        requireSubmittedForReview(process);
+        OnboardingDocument document = findDocument(process, documentId);
+        if (document.getStoredFile() == null) {
+            throw new BadRequestException("Le document ne contient aucun fichier a valider");
+        }
+        document.setStatus(OnboardingDocumentStatus.VALIDATED);
+        document.setReviewedBy(currentUser);
+        document.setReviewedAt(LocalDateTime.now());
+        document.setRejectionReason(null);
+        auditService.log(process, currentUser, "DOCUMENT_VALIDATE", "{\"documentId\":" + documentId + "}");
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto rejectDocument(Long onboardingId, Long documentId, String reason, User currentUser) {
+        OnboardingProcess process = findProcess(onboardingId);
+        requireSubmittedForReview(process);
+        OnboardingDocument document = findDocument(process, documentId);
+        document.setStatus(OnboardingDocumentStatus.REJECTED);
+        document.setReviewedBy(currentUser);
+        document.setReviewedAt(LocalDateTime.now());
+        document.setRejectionReason(reason);
+        auditService.log(process, currentUser, "DOCUMENT_REJECT", "{\"documentId\":" + documentId + "}");
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto uploadDocument(Long onboardingId, Long documentId, MultipartFile file, User currentUser) {
+        OnboardingProcess process = findProcess(onboardingId);
+        OnboardingDocument document = findDocument(process, documentId);
+        uploadFile(document, file, currentUser);
+        auditService.log(process, currentUser, "DOCUMENT_UPLOAD", "{\"documentId\":" + documentId + "}");
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto uploadMyDocument(Long documentId, MultipartFile file, User currentUser) {
+        OnboardingProcess process = findMyProcess(currentUser);
+        requireEditable(process);
+        OnboardingDocument document = findDocument(process, documentId);
+        uploadFile(document, file, currentUser);
+        markInProgress(process, currentUser, "SELF_DOCUMENT_UPLOAD");
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto validateOnboarding(Long id, User currentUser) {
+        OnboardingProcess process = findProcess(id);
+        if (process.getStatus() != OnboardingStatus.PENDING_VALIDATION) {
+            throw new BadRequestException("Le dossier doit etre soumis avant validation");
+        }
+        if (process.getAgent().getStatus() != AgentStatus.PENDING_VALIDATION) {
+            throw new BadRequestException("L'agent doit etre en attente de validation avant activation");
+        }
+        if (documentRepository.existsByProcess_IdAndRequiredTrueAndStatusNot(id, OnboardingDocumentStatus.VALIDATED)) {
+            throw new BadRequestException("Tous les documents obligatoires doivent etre valides");
+        }
+        Agent agent = process.getAgent();
+        agent.setStatus(AgentStatus.ACTIVE);
+        agentRepository.save(agent);
+
+        process.setStatus(OnboardingStatus.VALIDATED);
+        process.setValidatedBy(currentUser);
+        process.setValidatedAt(LocalDateTime.now());
+        process.setRejectionReason(null);
+        auditService.log(process, currentUser, "ONBOARDING_VALIDATE", null);
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto rejectOnboarding(Long id, String reason, User currentUser) {
+        OnboardingProcess process = findProcess(id);
+        if (process.getStatus() != OnboardingStatus.PENDING_VALIDATION) {
+            throw new BadRequestException("Seul un dossier soumis peut etre rejete");
+        }
+        process.setStatus(OnboardingStatus.REJECTED);
+        process.setRejectedBy(currentUser);
+        process.setRejectedAt(LocalDateTime.now());
+        process.setRejectionReason(reason);
+        process.getAgent().setStatus(AgentStatus.REJECTED);
+        auditService.log(process, currentUser, "ONBOARDING_REJECT", "{\"reason\":\"" + sanitize(reason) + "\"}");
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto resendInvitation(Long id, User currentUser) {
+        OnboardingProcess process = findProcess(id);
+        User agentUser = userRepository.findByAgentId(process.getAgent().getId()).stream()
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Compte agent introuvable pour ce dossier"));
+        notificationService.prepareInvitation(process, agentUser, agentUser.getUsername());
+        auditService.log(process, currentUser, "INVITATION_RESEND_REQUESTED", null);
+        return assembler.toDetail(process);
+    }
+
+    private void submitProcess(OnboardingProcess process, User currentUser, String action) {
+        requireEditable(process);
+        if (documentRepository.existsByProcess_IdAndRequiredTrueAndStoredFileIsNull(process.getId())) {
+            throw new BadRequestException("Tous les documents obligatoires doivent etre televerses avant soumission");
+        }
+        process.setStatus(OnboardingStatus.PENDING_VALIDATION);
+        process.setSubmittedBy(currentUser);
+        process.setSubmittedAt(LocalDateTime.now());
+        process.setCurrentStep("VALIDATION");
+        process.getAgent().setStatus(AgentStatus.PENDING_VALIDATION);
+        auditService.log(process, currentUser, action, null);
+    }
+
+    private void requireEditable(OnboardingProcess process) {
+        if (process.getStatus() == OnboardingStatus.PENDING_VALIDATION
+                || process.getStatus() == OnboardingStatus.VALIDATED
+                || process.getStatus() == OnboardingStatus.ACTIVE
+                || process.getStatus() == OnboardingStatus.REJECTED) {
+            throw new BadRequestException("Le dossier onboarding n'est plus modifiable dans son etat actuel");
+        }
+    }
+
+    private void requireSubmittedForReview(OnboardingProcess process) {
+        if (process.getStatus() != OnboardingStatus.PENDING_VALIDATION) {
+            throw new BadRequestException("Le dossier doit etre soumis avant revue des documents");
+        }
+    }
+
+    private void markInProgress(OnboardingProcess process, User currentUser, String action) {
+        if (process.getStatus() == OnboardingStatus.PROFILE_INCOMPLETE) {
+            process.setStatus(OnboardingStatus.IN_PROGRESS);
+        }
+        auditService.log(process, currentUser, action, null);
+    }
+
+    private void uploadFile(OnboardingDocument document, MultipartFile file, User currentUser) {
+        validateFile(file);
+        minioStorageService.createBucketIfNotExists(bucketName);
+        String objectName = "onboarding-documents/" + document.getAgent().getId()
+                + "/" + document.getId() + "/" + UUID.randomUUID() + "_" + file.getOriginalFilename();
+        minioStorageService.uploadFile(bucketName, objectName, file);
+
+        StoredFile oldFile = document.getStoredFile();
+        if (oldFile != null) {
+            try {
+                minioStorageService.deleteFile(oldFile.getBucketName(), oldFile.getObjectName());
+            } catch (Exception ex) {
+                log.warn("Echec suppression ancien fichier onboarding_document id={}", document.getId(), ex);
+            }
+            storedFileRepository.delete(oldFile);
+        }
+
+        StoredFile storedFile = StoredFile.builder()
+                .objectName(objectName)
+                .originalFileName(file.getOriginalFilename())
+                .contentType(file.getContentType())
+                .size(file.getSize())
+                .bucketName(bucketName)
+                .uploadedAt(LocalDateTime.now())
+                .fileCategory(FileCategory.AGENT_DOCUMENT)
+                .agent(document.getAgent())
+                .build();
+        storedFile = storedFileRepository.save(storedFile);
+
+        document.setStoredFile(storedFile);
+        document.setUploadedBy(currentUser);
+        document.setUploadedAt(LocalDateTime.now());
+        document.setStatus(OnboardingDocumentStatus.PENDING_REVIEW);
+        document.setReviewedBy(null);
+        document.setReviewedAt(null);
+        document.setRejectionReason(null);
+    }
+
+    private void validateFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BadRequestException("Le fichier est vide");
+        }
+        if (file.getSize() > MAX_SIZE) {
+            throw new BadRequestException("La taille du fichier depasse la limite de 10 MB");
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_TYPES.contains(contentType)) {
+            throw new BadRequestException("Type de fichier non autorise. Types acceptes : PDF, JPEG, PNG, WebP");
+        }
+    }
+
+    private OnboardingProcess findProcess(Long id) {
+        return processRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Onboarding introuvable id=" + id));
+    }
+
+    private OnboardingProcess findMyProcess(User currentUser) {
+        return processRepository.findByAgent_Id(currentAgentId(currentUser))
+                .orElseThrow(() -> new ResourceNotFoundException("Onboarding introuvable pour cet agent"));
+    }
+
+    private OnboardingDocument findDocument(OnboardingProcess process, Long documentId) {
+        OnboardingDocument document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Document onboarding introuvable id=" + documentId));
+        if (!document.getProcess().getId().equals(process.getId())) {
+            throw new ForbiddenScopeException("Document hors du dossier onboarding");
+        }
+        return document;
+    }
+
+    private Long currentAgentId(User currentUser) {
+        if (currentUser == null || currentUser.getAgent() == null) {
+            throw new ForbiddenScopeException("Aucun agent associe a cet utilisateur");
+        }
+        return currentUser.getAgent().getId();
+    }
+
+    private String sanitize(String value) {
+        return value == null ? "" : value.replace("\"", "'");
+    }
+}

@@ -1,5 +1,9 @@
 package com.example.sirh.modules.agent.entity;
 
+import com.example.sirh.modules.agent.enums.AgentStatus;
+import com.example.sirh.modules.career.entity.EchelleEntity;
+import com.example.sirh.modules.career.entity.EchelonEntity;
+import com.example.sirh.modules.career.entity.GradeEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -59,5 +63,45 @@ public class Agent {
 
     @Column(length = 50)
     private String ville;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private AgentStatus status = AgentStatus.INCOMPLETE;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "grade_id")
+    private GradeEntity grade;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "echelle_id")
+    private EchelleEntity echelle;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "echelon_id")
+    private EchelonEntity echelon;
+
+    public Agent(Long id, String matricule, LocalDate dateTutorat, Integer numEnfant,
+                 String nom, String prenom, String sexe,
+                 com.example.sirh.modules.agent.enums.SituationFamiliale situation,
+                 LocalDate dateNaissance, String nomTuteurAr, String prenomTuteurAr,
+                 String cin, String pprTuteur, String adresse, String codePostal, String ville) {
+        this.id = id;
+        this.matricule = matricule;
+        this.dateTutorat = dateTutorat;
+        this.numEnfant = numEnfant;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.sexe = sexe;
+        this.situation = situation;
+        this.dateNaissance = dateNaissance;
+        this.nomTuteurAr = nomTuteurAr;
+        this.prenomTuteurAr = prenomTuteurAr;
+        this.cin = cin;
+        this.pprTuteur = pprTuteur;
+        this.adresse = adresse;
+        this.codePostal = codePostal;
+        this.ville = ville;
+        this.status = AgentStatus.ACTIVE;
+    }
 
 }
