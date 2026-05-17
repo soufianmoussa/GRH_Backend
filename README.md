@@ -28,12 +28,11 @@ BACKEND_PORT=8080
 POSTGRES_PORT=5432
 MINIO_PORT=9000
 MINIO_CONSOLE_PORT=9001
-JWT_SECRET=
 MINIO_ACCESS_KEY=change_me_access_key
 MINIO_SECRET_KEY=change_me_secret_key
 ```
 
-Generate `JWT_SECRET` before running the stack:
+Generate `JWT_SECRET` before running the stack, then add it to your real `.env` file:
 
 ```bash
 openssl rand -hex 32
