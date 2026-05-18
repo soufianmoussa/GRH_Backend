@@ -1,5 +1,127 @@
 # sirhBackend
 
+## Backend Docker environment
+
+This compose stack runs only the backend dependencies and API:
+
+- PostgreSQL on the `postgres` service name
+- MinIO on the `minio` service name
+- Spring Boot backend on the `docker` profile
+
+Local development remains unchanged. The default `application.properties` still supports local values such as `localhost`; Docker uses `src/main/resources/application-docker.properties`.
+
+### Configure environment
+
+Create a local `.env` file from the example and replace the placeholder secrets:
+
+```bash
+cp .env.example .env
+```
+
+Important Docker values:
+
+```properties
+POSTGRES_DB=sirhv2
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=change_me_strong_password
+BACKEND_PORT=8080
+POSTGRES_PORT=5432
+MINIO_PORT=9000
+MINIO_CONSOLE_PORT=9001
+MINIO_ACCESS_KEY=change_me_access_key
+MINIO_SECRET_KEY=change_me_secret_key
+```
+
+Generate `JWT_SECRET` before running the stack, then add it to your real `.env` file:
+
+```bash
+openssl rand -hex 32
+```
+
+The backend container receives:
+
+```properties
+SPRING_PROFILES_ACTIVE=docker
+SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+MINIO_ENDPOINT=http://minio:9000
+```
+
+Do not use `localhost` for PostgreSQL or MinIO from inside Docker containers. Use the compose service names: `postgres` and `minio`.
+
+### Run
+
+Build and start the backend stack:
+
+```bash
+docker compose up --build
+```
+
+Run in the background:
+
+```bash
+docker compose up --build -d
+```
+
+Follow backend logs:
+
+```bash
+docker compose logs -f backend
+```
+
+Stop containers and keep volumes:
+
+```bash
+docker compose down
+```
+
+Stop containers and delete PostgreSQL/MinIO data volumes:
+
+```bash
+docker compose down -v
+```
+
+### Flyway and schema management
+
+Flyway runs automatically when the backend starts. Existing migrations in `src/main/resources/db/migration` are not modified by Docker.
+
+The Docker Spring profile uses:
+
+```properties
+spring.flyway.enabled=true
+spring.jpa.hibernate.ddl-auto=validate
+```
+
+Do not use `ddl-auto=update` for the Docker profile. Schema changes should be added through new Flyway migrations.
+
+### Common errors
+
+`Connection to localhost:5432 refused` from the backend:
+The backend is using a local datasource URL. Make sure `SPRING_PROFILES_ACTIVE=docker` is set and the Docker datasource URL points to `jdbc:postgresql://postgres:5432/...`.
+
+`MinIO connection refused` from the backend:
+Use `MINIO_ENDPOINT=http://minio:9000` for Docker. `http://localhost:9000` is only for tools running on the host.
+
+`postgres` or `minio` stays unhealthy:
+Check service logs with `docker compose logs postgres` or `docker compose logs minio`. Verify credentials in `.env`; if credentials changed after the first run, recreate volumes with `docker compose down -v`.
+
+`Validate failed: Migration checksum mismatch`:
+An already-applied Flyway migration was edited. Restore the original migration content or repair the database intentionally after coordinating with the team.
+
+`Port is already allocated`:
+Change `BACKEND_PORT`, `POSTGRES_PORT`, `MINIO_PORT`, or `MINIO_CONSOLE_PORT` in `.env`, then run `docker compose up --build` again.
+
+## GitHub Actions pipeline
+
+The backend CI workflow lives in `.github/workflows/backend-ci.yml`.
+
+It runs on pushes and pull requests targeting `develop`, `main`, or `master`, and can also be started manually from GitHub Actions.
+
+The pipeline:
+
+- runs Maven tests on Java 21 with a PostgreSQL CI service
+- validates `docker-compose.yml` with `docker compose config`
+- builds the backend Docker image with `docker compose build backend`
+
 
 
 ## Getting started
