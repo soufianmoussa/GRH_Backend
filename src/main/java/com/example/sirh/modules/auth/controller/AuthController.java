@@ -4,6 +4,7 @@ import com.example.sirh.modules.auth.dto.*;
 import com.example.sirh.modules.auth.entity.Role;
 import com.example.sirh.modules.auth.entity.User;
 import com.example.sirh.modules.auth.service.IAuthService;
+import com.example.sirh.modules.onboarding.repository.OnboardingProcessRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ import java.util.List;
 public class AuthController {
 
     private final IAuthService authService;
+    private final OnboardingProcessRepository onboardingProcessRepository;
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody @Valid LoginRequest request, HttpServletRequest httpRequest) {
@@ -44,7 +46,8 @@ public class AuthController {
                 currentUser.getUsername(),
                 roleNames,
                 currentUser.getMatricule(),
-                currentUser.getAgent() != null ? currentUser.getAgent().getId() : null
+                currentUser.getAgent() != null ? currentUser.getAgent().getId() : null,
+                onboardingStatus(currentUser)
         ));
     }
 
@@ -75,5 +78,14 @@ public class AuthController {
             authService.logout(currentUser.getUsername(), httpRequest);
         }
         return ResponseEntity.ok("Déconnecté avec succès.");
+    }
+
+    private String onboardingStatus(User user) {
+        if (user.getAgent() == null) {
+            return null;
+        }
+        return onboardingProcessRepository.findByAgent_Id(user.getAgent().getId())
+                .map(process -> process.getStatus().name())
+                .orElse(null);
     }
 }

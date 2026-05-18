@@ -18,6 +18,7 @@ import com.example.sirh.shared.exception.InvalidCredentialsException;
 import com.example.sirh.shared.exception.InvalidRefreshTokenException;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.agent.repository.AgentRepository;
+import com.example.sirh.modules.onboarding.repository.OnboardingProcessRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -45,6 +46,7 @@ public class AuthServiceImpl implements IAuthService {
     private final ITokenBlacklistService tokenBlacklistService;
     private final IAuditLogService auditLogService;
     private final PasswordPolicyValidator passwordPolicyValidator;
+    private final OnboardingProcessRepository onboardingProcessRepository;
 
     @Override
     @Transactional
@@ -78,7 +80,7 @@ public class AuthServiceImpl implements IAuthService {
         auditLogService.logAction(user.getUsername(), "LOGIN_SUCCESS", "Connexion réussie", httpRequest);
 
         Long agentId = user.getAgent() != null ? user.getAgent().getId() : null;
-        return new AuthResponse(token, refreshToken.getToken(), user.getUsername(), roleNames, user.getMatricule(), agentId);
+        return new AuthResponse(token, refreshToken.getToken(), user.getUsername(), roleNames, user.getMatricule(), agentId, onboardingStatus(user));
     }
 
     @Override
@@ -136,7 +138,7 @@ public class AuthServiceImpl implements IAuthService {
                     List<String> roleNames = extractRoleNames(user);
                     auditLogService.logAction(user.getUsername(), "REFRESH", "Token rafraîchi", httpRequest);
                     Long agentId = user.getAgent() != null ? user.getAgent().getId() : null;
-                    return new AuthResponse(token, request.refreshToken(), user.getUsername(), roleNames, user.getMatricule(), agentId);
+                    return new AuthResponse(token, request.refreshToken(), user.getUsername(), roleNames, user.getMatricule(), agentId, onboardingStatus(user));
                 })
                 .orElseThrow(() -> new InvalidRefreshTokenException("Token de rafraîchissement invalide."));
     }
@@ -196,5 +198,14 @@ public class AuthServiceImpl implements IAuthService {
         return user.getRoles().stream()
                 .map(Role::name)
                 .toList();
+    }
+
+    private String onboardingStatus(User user) {
+        if (user.getAgent() == null) {
+            return null;
+        }
+        return onboardingProcessRepository.findByAgent_Id(user.getAgent().getId())
+                .map(process -> process.getStatus().name())
+                .orElse(null);
     }
 }

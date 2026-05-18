@@ -1,7 +1,11 @@
 package com.example.sirh.modules.onboarding.service.impl;
 
+import com.example.sirh.modules.auth.dto.AuthResponse;
 import com.example.sirh.modules.auth.entity.User;
+import com.example.sirh.modules.auth.entity.RefreshToken;
 import com.example.sirh.modules.auth.repository.UserRepository;
+import com.example.sirh.modules.auth.security.JwtUtil;
+import com.example.sirh.modules.auth.service.IRefreshTokenService;
 import com.example.sirh.modules.auth.service.PasswordPolicyValidator;
 import com.example.sirh.modules.onboarding.dto.*;
 import com.example.sirh.modules.onboarding.entity.OnboardingInvitation;
@@ -42,6 +46,8 @@ public class OnboardingInvitationServiceImpl implements OnboardingInvitationServ
     private final OnboardingInvitationTokenService tokenService;
     private final PasswordPolicyValidator passwordPolicyValidator;
     private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
+    private final IRefreshTokenService refreshTokenService;
     private final OnboardingAuditService auditService;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -153,7 +159,17 @@ public class OnboardingInvitationServiceImpl implements OnboardingInvitationServ
         invitation.setUsedAt(LocalDateTime.now());
         auditService.log(invitation.getProcess(), user, "INVITATION_ACTIVATION_SUCCESS",
                 "{\"invitationId\":" + invitation.getId() + "}");
-        return new InvitationActivationResponse(true, "Compte active avec succes");
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user.getId());
+        AuthResponse auth = new AuthResponse(
+                jwtUtil.generateToken(user, user.getMatricule()),
+                refreshToken.getToken(),
+                user.getUsername(),
+                user.getRoles().stream().map(Enum::name).toList(),
+                user.getMatricule(),
+                user.getAgent() != null ? user.getAgent().getId() : null,
+                invitation.getProcess().getStatus().name()
+        );
+        return new InvitationActivationResponse(true, "Compte active avec succes", auth);
     }
 
     private OnboardingProcess findProcess(Long onboardingId) {
