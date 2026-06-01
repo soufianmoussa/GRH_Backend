@@ -7,7 +7,7 @@ import com.example.sirh.modules.diplomas.entity.DiplomeEntity;
 import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.modules.documents.enums.FileCategory;
 import com.example.sirh.modules.diplomas.mapper.DiplomeMapper;
-import com.example.sirh.modules.diplomas.repository.*;
+import com.example.sirh.modules.diplomas.repository.DiplomeRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.modules.diplomas.service.DiplomeService;
@@ -38,9 +38,6 @@ public class DiplomeServiceImpl implements DiplomeService {
     private final DiplomeRepository repository;
     private final DiplomeMapper mapper;
 
-    private final NiveauDiplomeRepository niveauDiplomeRepository;
-    private final EtablissementRepository etablissementRepository;
-    private final SpecialiteRepository specialiteRepository;
     private final AgentRepository agentRepository;
     private final StoredFileRepository storedFileRepository;
     private final MinioStorageService minioStorageService;
@@ -86,14 +83,19 @@ public class DiplomeServiceImpl implements DiplomeService {
     @Override
     @Transactional
     public DiplomeDto create(DiplomeCreateUpdateRequest request) {
-        if (repository.existsByAgentIdAndNiveauIdAndSpecialiteId(request.getAgentId(), request.getNiveauId(), request.getSpecialiteId())) {
+        String niveau = normalize(request.getNiveau());
+        String specialite = normalize(request.getSpecialite());
+        if (niveau != null && repository.existsByAgentIdAndNiveauAndSpecialite(request.getAgentId(), niveau, specialite)) {
             throw new ConflictException("Ce diplôme existe déjà pour cet agent");
         }
-        if (request.getMoyenne() != null && (request.getMoyenne().compareTo(new BigDecimal("10")) < 0 || request.getMoyenne().compareTo(new BigDecimal("20")) > 0)) {
-            throw new BadRequestException("La moyenne doit être comprise entre 10 et 20");
-        }
+        validateMoyenne(request.getMoyenne());
+
         DiplomeEntity entity = mapper.toEntity(request);
-        assignAssociations(request, entity);
+        entity.setNiveau(niveau);
+        entity.setSpecialite(specialite);
+        entity.setEtablissement(normalize(request.getEtablissement()));
+        entity.setAgent(agentRepository.findById(request.getAgentId())
+                .orElseThrow(() -> new ResourceNotFoundException("Agent non trouvé avec l'id=" + request.getAgentId())));
         DiplomeEntity saved = repository.save(entity);
         return enrichWithScan(mapper.toDto(saved), saved.getId());
     }
@@ -105,12 +107,12 @@ public class DiplomeServiceImpl implements DiplomeService {
                 .orElseThrow(() -> new ResourceNotFoundException("Diplôme non trouvé avec l'id=" + id));
         securityScopeService.requireOwnershipByMatricule(entity.getAgent().getMatricule());
 
-        if (request.getMoyenne() != null && (request.getMoyenne().compareTo(new BigDecimal("10")) < 0 || request.getMoyenne().compareTo(new BigDecimal("20")) > 0)) {
-            throw new BadRequestException("La moyenne doit être comprise entre 10 et 20");
-        }
+        validateMoyenne(request.getMoyenne());
 
         mapper.updateEntityFromRequest(request, entity);
-        assignAssociations(request, entity);
+        entity.setNiveau(normalize(request.getNiveau()));
+        entity.setSpecialite(normalize(request.getSpecialite()));
+        entity.setEtablissement(normalize(request.getEtablissement()));
         DiplomeEntity saved = repository.save(entity);
         return enrichWithScan(mapper.toDto(saved), saved.getId());
     }
@@ -122,7 +124,6 @@ public class DiplomeServiceImpl implements DiplomeService {
                 .orElseThrow(() -> new ResourceNotFoundException("Diplôme non trouvé avec l'id=" + id));
         securityScopeService.requireOwnershipByMatricule(entity.getAgent().getMatricule());
 
-        // Clean up associated scan file from MinIO
         storedFileRepository.findByDiplomeId(id).ifPresent(file -> {
             minioStorageService.deleteFile(file.getBucketName(), file.getObjectName());
             storedFileRepository.delete(file);
@@ -139,7 +140,6 @@ public class DiplomeServiceImpl implements DiplomeService {
 
         validateFile(file);
 
-        // Delete existing scan if present
         storedFileRepository.findByDiplomeId(diplomeId).ifPresent(existing -> {
             minioStorageService.deleteFile(existing.getBucketName(), existing.getObjectName());
             storedFileRepository.delete(existing);
@@ -180,32 +180,6 @@ public class DiplomeServiceImpl implements DiplomeService {
         storedFileRepository.delete(storedFile);
     }
 
-    private void assignAssociations(DiplomeCreateUpdateRequest request, DiplomeEntity entity) {
-        entity.setAgent(agentRepository.findById(request.getAgentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Agent non trouvé avec l'id=" + request.getAgentId())));
-
-        if (request.getNiveauId() != null) {
-            entity.setNiveau(niveauDiplomeRepository.findById(request.getNiveauId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Niveau de diplôme non trouvé avec l'id=" + request.getNiveauId())));
-        } else {
-            entity.setNiveau(null);
-        }
-
-        if (request.getEtablissementId() != null) {
-            entity.setEtablissement(etablissementRepository.findById(request.getEtablissementId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Établissement non trouvé avec l'id=" + request.getEtablissementId())));
-        } else {
-            entity.setEtablissement(null);
-        }
-
-        if (request.getSpecialiteId() != null) {
-            entity.setSpecialite(specialiteRepository.findById(request.getSpecialiteId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Spécialité non trouvée avec l'id=" + request.getSpecialiteId())));
-        } else {
-            entity.setSpecialite(null);
-        }
-    }
-
     private DiplomeDto enrichWithScan(DiplomeDto dto, Long diplomeId) {
         storedFileRepository.findByDiplomeId(diplomeId).ifPresent(file -> {
             dto.setScanUrl(minioStorageService.getPresignedUrl(file.getBucketName(), file.getObjectName()));
@@ -225,5 +199,18 @@ public class DiplomeServiceImpl implements DiplomeService {
         if (contentType == null || !ALLOWED_TYPES.contains(contentType)) {
             throw new BadRequestException("Type de fichier non autorisé. Types acceptés : PDF, JPEG, PNG");
         }
+    }
+
+    private void validateMoyenne(BigDecimal moyenne) {
+        if (moyenne != null && (moyenne.compareTo(new BigDecimal("10")) < 0 || moyenne.compareTo(new BigDecimal("20")) > 0)) {
+            throw new BadRequestException("La moyenne doit être comprise entre 10 et 20");
+        }
+    }
+
+    /** Trim and collapse to null when empty. Keeps the original casing to preserve display. */
+    private String normalize(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

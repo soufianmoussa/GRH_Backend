@@ -6,7 +6,6 @@ import com.example.sirh.modules.career.dto.EchelleCreateUpdateRequest;
 import com.example.sirh.modules.career.dto.EchelleDto;
 import com.example.sirh.modules.career.entity.EchelleEntity;
 import com.example.sirh.modules.career.mapper.EchelleMapper;
-import com.example.sirh.modules.diplomas.repository.NiveauDiplomeRepository;
 import com.example.sirh.modules.career.repository.EchelleRepository;
 import com.example.sirh.modules.career.service.EchelleService;
 import com.example.sirh.modules.career.specification.EchelleSpecification;
@@ -22,7 +21,6 @@ public class EchelleServiceImpl implements EchelleService {
 
     private final EchelleRepository echelleRepository;
     private final EchelleMapper echelleMapper;
-    private final NiveauDiplomeRepository niveauDiplomeRepository;
 
     @Override
     public Page<EchelleDto> findAll(EchelleCriteria criteria, Pageable pageable) {
@@ -40,10 +38,7 @@ public class EchelleServiceImpl implements EchelleService {
     @Override
     public EchelleDto create(EchelleCreateUpdateRequest request) {
         EchelleEntity entity = echelleMapper.toEntity(request);
-        if (request.getNiveauDiplomeId() != null) {
-            entity.setNiveauDiplome(niveauDiplomeRepository.findById(request.getNiveauDiplomeId())
-                    .orElseThrow(() -> new ResourceNotFoundException("NiveauDiplome not found with id=" + request.getNiveauDiplomeId())));
-        }
+        entity.setNiveauDiplome(normalize(request.getNiveauDiplome()));
         return echelleMapper.toDto(echelleRepository.save(entity));
     }
 
@@ -53,12 +48,7 @@ public class EchelleServiceImpl implements EchelleService {
                 .orElseThrow(() -> new ResourceNotFoundException("Echelle not found with id=" + id));
 
         echelleMapper.updateEntityFromRequest(request, entity);
-        if (request.getNiveauDiplomeId() != null) {
-            entity.setNiveauDiplome(niveauDiplomeRepository.findById(request.getNiveauDiplomeId())
-                    .orElseThrow(() -> new ResourceNotFoundException("NiveauDiplome not found with id=" + request.getNiveauDiplomeId())));
-        } else {
-            entity.setNiveauDiplome(null);
-        }
+        entity.setNiveauDiplome(normalize(request.getNiveauDiplome()));
         return echelleMapper.toDto(echelleRepository.save(entity));
     }
 
@@ -68,5 +58,11 @@ public class EchelleServiceImpl implements EchelleService {
             throw new ResourceNotFoundException("Echelle not found with id=" + id);
         }
         echelleRepository.deleteById(id);
+    }
+
+    private String normalize(String v) {
+        if (v == null) return null;
+        String t = v.trim();
+        return t.isEmpty() ? null : t;
     }
 }

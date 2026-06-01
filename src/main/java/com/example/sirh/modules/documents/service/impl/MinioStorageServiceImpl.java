@@ -3,8 +3,8 @@ package com.example.sirh.modules.documents.service.impl;
 import com.example.sirh.modules.documents.service.MinioStorageService;
 import io.minio.*;
 import io.minio.http.Method;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -12,11 +12,19 @@ import java.io.InputStream;
 import java.util.concurrent.TimeUnit;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class MinioStorageServiceImpl implements MinioStorageService {
 
+    /** Used for all backend-to-MinIO I/O (uploads, deletes, bucket admin). */
     private final MinioClient minioClient;
+    /** Used ONLY to generate presigned URLs the browser will fetch. */
+    private final MinioClient presignClient;
+
+    public MinioStorageServiceImpl(MinioClient minioClient,
+                                   @Qualifier("minioPresignClient") MinioClient presignClient) {
+        this.minioClient = minioClient;
+        this.presignClient = presignClient;
+    }
 
     @Override
     public void createBucketIfNotExists(String bucketName) {
@@ -71,7 +79,10 @@ public class MinioStorageServiceImpl implements MinioStorageService {
     @Override
     public String getPresignedUrl(String bucketName, String objectName) {
         try {
-            return minioClient.getPresignedObjectUrl(
+            // Signed against the PUBLIC endpoint so the signature matches the
+            // host header the browser will send. Using the internal client
+            // here would produce SignatureDoesNotMatch in Docker setups.
+            return presignClient.getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .method(Method.GET)
                             .bucket(bucketName)

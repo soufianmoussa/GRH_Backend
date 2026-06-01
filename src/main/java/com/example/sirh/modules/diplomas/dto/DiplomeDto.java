@@ -19,9 +19,9 @@ public class DiplomeDto {
 
     private LocalDate dateObtention;
 
-    private NiveauDiplomeDto niveau;
-    private EtablissementDto etablissement;
-    private SpecialiteDto specialite;
+    private String niveau;
+    private String etablissement;
+    private String specialite;
     private String codePays;
     private String mention;
     private BigDecimal moyenne;

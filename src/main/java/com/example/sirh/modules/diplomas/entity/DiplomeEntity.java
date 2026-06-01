@@ -26,17 +26,14 @@ public class DiplomeEntity {
 
     private LocalDate dateObtention;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "niveau_id")
-    private NiveauDiplomeEntity niveau;
+    @Column(length = 100)
+    private String niveau;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "etablissement_id")
-    private EtablissementEntity etablissement;
+    @Column(length = 200)
+    private String etablissement;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "specialite_id")
-    private SpecialiteEntity specialite;
+    @Column(length = 200)
+    private String specialite;
 
     private String codePays;
 

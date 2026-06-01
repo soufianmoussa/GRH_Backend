@@ -72,6 +72,16 @@ public class AgentController {
     // Workflow wizard : création/édition/lecture complète à partir d'un matricule
     // =========================================================================
 
+    /**
+     * @deprecated Direct agent creation is being phased out. New agents must go through
+     * {@code POST /api/admin/onboardings/initialize}, which allocates the matricule, creates
+     * the agent + user account, and issues the activation invitation atomically.
+     * <p>
+     * TODO(post-release): the dossier-agent wizard is the last frontend caller. Remove this
+     * endpoint and {@code AgentCreationService.createFull(...)} once that wizard migrates
+     * to the onboarding initialize flow.
+     */
+    @Deprecated
     @PostMapping("/full")
     public ResponseEntity<AgentFullDto> createFull(@Valid @RequestBody AgentCreateRequest request) {
         return ResponseEntity.ok(agentCreationService.createFull(request));

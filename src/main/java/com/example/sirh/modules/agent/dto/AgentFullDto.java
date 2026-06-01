@@ -1,6 +1,10 @@
 package com.example.sirh.modules.agent.dto;
 
 import com.example.sirh.modules.agent.dto.MatriculeDto;
+import com.example.sirh.modules.agent.enums.AgentStatus;
+import com.example.sirh.modules.career.dto.EchelleDto;
+import com.example.sirh.modules.career.dto.EchelonDto;
+import com.example.sirh.modules.career.dto.GradeDto;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -18,6 +22,10 @@ public class AgentFullDto {
     private Long id;
 
     private MatriculeDto matricule;
+    private AgentStatus status;
+    private GradeDto grade;
+    private EchelleDto echelle;
+    private EchelonDto echelon;
 
     private String nom;
     private String prenom;

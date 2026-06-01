@@ -1,6 +1,5 @@
 package com.example.sirh.modules.career.entity;
 
-import com.example.sirh.modules.diplomas.entity.NiveauDiplomeEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,7 +22,6 @@ public class EchelleEntity {
     @Column(length = 300)
     private String description;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "niveau_diplome_id")
-    private NiveauDiplomeEntity niveauDiplome;
+    @Column(name = "niveau_diplome", length = 100)
+    private String niveauDiplome;
 }

@@ -12,8 +12,6 @@ public class DiplomeCriteria {
     private Set<String> allowedMatricules;
     private LocalDate dateObtention;
 
-    private String typeEtab;
-    private String formationInitiale;
     private String niveau;
     private String etablissement;
     private String codePays;

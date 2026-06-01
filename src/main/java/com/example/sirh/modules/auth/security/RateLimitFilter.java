@@ -31,7 +31,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     private static final Set<String> RATE_LIMITED_PATHS = Set.of(
             "/api/auth/login",
-            "/api/auth/refresh"
+            "/api/auth/refresh",
+            "/api/onboarding-invitations/validate",
+            "/api/onboarding-invitations/activate"
     );
 
     private final LoadingCache<String, AtomicInteger> requestCounts = CacheBuilder.newBuilder()

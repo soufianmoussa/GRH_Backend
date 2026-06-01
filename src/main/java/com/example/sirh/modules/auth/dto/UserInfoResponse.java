@@ -7,5 +7,6 @@ public record UserInfoResponse(
         String username,
         List<String> roles,
         String matricule,
-        Long agentId
+        Long agentId,
+        String onboardingStatus
 ) {}

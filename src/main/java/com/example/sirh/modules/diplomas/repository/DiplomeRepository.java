@@ -11,7 +11,9 @@ import java.util.List;
 @Repository
 public interface DiplomeRepository extends JpaRepository<DiplomeEntity, Long>, JpaSpecificationExecutor<DiplomeEntity> {
 
-    boolean existsByAgentIdAndNiveauIdAndSpecialiteId(Long agentId, Long niveauId, Long specialiteId);
+    boolean existsByAgentIdAndNiveauAndSpecialite(Long agentId, String niveau, String specialite);
 
     List<DiplomeEntity> findByAgent_MatriculeOrderByDateObtentionDesc(String matricule);
+
+    long countByAgent_Id(Long agentId);
 }

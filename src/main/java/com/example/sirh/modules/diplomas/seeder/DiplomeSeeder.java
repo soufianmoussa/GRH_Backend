@@ -1,14 +1,8 @@
 package com.example.sirh.modules.diplomas.seeder;
 
 import com.example.sirh.modules.diplomas.entity.DiplomeEntity;
-import com.example.sirh.modules.diplomas.entity.EtablissementEntity;
-import com.example.sirh.modules.diplomas.entity.NiveauDiplomeEntity;
-import com.example.sirh.modules.diplomas.entity.SpecialiteEntity;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.diplomas.repository.DiplomeRepository;
-import com.example.sirh.modules.diplomas.repository.EtablissementRepository;
-import com.example.sirh.modules.diplomas.repository.NiveauDiplomeRepository;
-import com.example.sirh.modules.diplomas.repository.SpecialiteRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.shared.seeder.DataSeeder;
 import lombok.RequiredArgsConstructor;
@@ -24,9 +18,6 @@ public class DiplomeSeeder implements DataSeeder {
 
     private final DiplomeRepository diplomeRepository;
     private final AgentRepository agentRepository;
-    private final NiveauDiplomeRepository niveauDiplomeRepository;
-    private final EtablissementRepository etablissementRepository;
-    private final SpecialiteRepository specialiteRepository;
 
     @Override
     public String getComponentName() {
@@ -36,120 +27,45 @@ public class DiplomeSeeder implements DataSeeder {
     @Override
     public void seed() {
         List<Agent> agents = agentRepository.findAll();
-        List<NiveauDiplomeEntity> niveaux = niveauDiplomeRepository.findAll();
-        List<EtablissementEntity> etabs = etablissementRepository.findAll();
-        List<SpecialiteEntity> specialites = specialiteRepository.findAll();
 
-        if (agents.size() < 10 || niveaux.isEmpty() || etabs.isEmpty() || specialites.isEmpty()) {
+        if (agents.size() < 10) {
             System.err.println("Required dependencies are missing to seed Diplomes. Make sure you have at least 10 agents.");
             return;
         }
 
+        String[] niveaux = {"Licence", "Master", "Doctorat", "Diplôme d'Ingénieur d'État"};
+        String[] etablissements = {"Université Mohammed V", "ENSIAS", "EMI", "INPT"};
+        String[] specialites = {"Informatique", "Génie Logiciel", "Réseaux et Télécommunications", "Cybersécurité"};
+
         List<DiplomeEntity> diplomes = List.of(
-                DiplomeEntity.builder()
-                        .agent(agents.get(0))
-                        .niveau(niveaux.get(0))
-                        .etablissement(etabs.get(0))
-                        .specialite(specialites.get(0))
-                        .dateObtention(LocalDate.of(2015, 6, 15))
-                        .mention("Bien")
-                        .moyenne(new BigDecimal("14.50"))
-                        .codePays("MA")
-                        .build(),
-                DiplomeEntity.builder()
-                        .agent(agents.get(1))
-                        .niveau(niveaux.get(1))
-                        .etablissement(etabs.get(1))
-                        .specialite(specialites.get(1))
-                        .dateObtention(LocalDate.of(2016, 7, 20))
-                        .mention("Très Bien")
-                        .moyenne(new BigDecimal("16.00"))
-                        .codePays("MA")
-                        .build(),
-                DiplomeEntity.builder()
-                        .agent(agents.get(2))
-                        .niveau(niveaux.get(2))
-                        .etablissement(etabs.get(2))
-                        .specialite(specialites.get(2))
-                        .dateObtention(LocalDate.of(2012, 6, 10))
-                        .mention("Assez Bien")
-                        .moyenne(new BigDecimal("12.50"))
-                        .codePays("MA")
-                        .build(),
-                DiplomeEntity.builder()
-                        .agent(agents.get(3))
-                        .niveau(niveaux.get(3))
-                        .etablissement(etabs.get(3))
-                        .specialite(specialites.get(3))
-                        .dateObtention(LocalDate.of(2018, 5, 25))
-                        .mention("Bien")
-                        .moyenne(new BigDecimal("15.20"))
-                        .codePays("MA")
-                        .build(),
-                DiplomeEntity.builder()
-                        .agent(agents.get(4))
-                        .niveau(niveaux.get(0))
-                        .etablissement(etabs.get(1))
-                        .specialite(specialites.get(2))
-                        .dateObtention(LocalDate.of(2020, 6, 30))
-                        .mention("Passable")
-                        .moyenne(new BigDecimal("10.50"))
-                        .codePays("MA")
-                        .build(),
-                DiplomeEntity.builder()
-                        .agent(agents.get(5))
-                        .niveau(niveaux.get(1))
-                        .etablissement(etabs.get(2))
-                        .specialite(specialites.get(3))
-                        .dateObtention(LocalDate.of(2014, 7, 10))
-                        .mention("Très Bien")
-                        .moyenne(new BigDecimal("17.00"))
-                        .codePays("MA")
-                        .build(),
-                DiplomeEntity.builder()
-                        .agent(agents.get(6))
-                        .niveau(niveaux.get(2))
-                        .etablissement(etabs.get(3))
-                        .specialite(specialites.get(0))
-                        .dateObtention(LocalDate.of(2013, 8, 15))
-                        .mention("Bien")
-                        .moyenne(new BigDecimal("14.00"))
-                        .codePays("MA")
-                        .build(),
-                DiplomeEntity.builder()
-                        .agent(agents.get(7))
-                        .niveau(niveaux.get(3))
-                        .etablissement(etabs.get(0))
-                        .specialite(specialites.get(1))
-                        .dateObtention(LocalDate.of(2011, 6, 12))
-                        .mention("Assez Bien")
-                        .moyenne(new BigDecimal("13.00"))
-                        .codePays("MA")
-                        .build(),
-                DiplomeEntity.builder()
-                        .agent(agents.get(8))
-                        .niveau(niveaux.get(0))
-                        .etablissement(etabs.get(1))
-                        .specialite(specialites.get(2))
-                        .dateObtention(LocalDate.of(2019, 7, 22))
-                        .mention("Bien")
-                        .moyenne(new BigDecimal("15.80"))
-                        .codePays("MA")
-                        .build(),
-                DiplomeEntity.builder()
-                        .agent(agents.get(9))
-                        .niveau(niveaux.get(1))
-                        .etablissement(etabs.get(2))
-                        .specialite(specialites.get(3))
-                        .dateObtention(LocalDate.of(2021, 6, 5))
-                        .mention("Très Bien")
-                        .moyenne(new BigDecimal("16.50"))
-                        .codePays("MA")
-                        .build()
+                buildDiplome(agents.get(0), niveaux[0], etablissements[0], specialites[0], 2015, 6, 15, "Bien", "14.50"),
+                buildDiplome(agents.get(1), niveaux[1], etablissements[1], specialites[1], 2016, 7, 20, "Très Bien", "16.00"),
+                buildDiplome(agents.get(2), niveaux[2], etablissements[2], specialites[2], 2012, 6, 10, "Assez Bien", "12.50"),
+                buildDiplome(agents.get(3), niveaux[3], etablissements[3], specialites[3], 2018, 5, 25, "Bien", "15.20"),
+                buildDiplome(agents.get(4), niveaux[0], etablissements[1], specialites[2], 2020, 6, 30, "Passable", "10.50"),
+                buildDiplome(agents.get(5), niveaux[1], etablissements[2], specialites[3], 2014, 7, 10, "Très Bien", "17.00"),
+                buildDiplome(agents.get(6), niveaux[2], etablissements[3], specialites[0], 2013, 8, 15, "Bien", "14.00"),
+                buildDiplome(agents.get(7), niveaux[3], etablissements[0], specialites[1], 2011, 6, 12, "Assez Bien", "13.00"),
+                buildDiplome(agents.get(8), niveaux[0], etablissements[1], specialites[2], 2019, 7, 22, "Bien", "15.80"),
+                buildDiplome(agents.get(9), niveaux[1], etablissements[2], specialites[3], 2021, 6, 5, "Très Bien", "16.50")
         );
 
         diplomeRepository.saveAll(diplomes);
         System.out.println("Seeded " + diplomes.size() + " Diplomes successfully.");
+    }
+
+    private DiplomeEntity buildDiplome(Agent agent, String niveau, String etablissement, String specialite,
+                                       int year, int month, int day, String mention, String moyenne) {
+        return DiplomeEntity.builder()
+                .agent(agent)
+                .niveau(niveau)
+                .etablissement(etablissement)
+                .specialite(specialite)
+                .dateObtention(LocalDate.of(year, month, day))
+                .mention(mention)
+                .moyenne(new BigDecimal(moyenne))
+                .codePays("MA")
+                .build();
     }
 
     @Override

@@ -85,8 +85,8 @@ public class DashboardServiceImpl implements DashboardService {
     @Override
     public List<DashboardDto.ChartDataDto> getEchellesChartData() {
         Map<String, Long> diplomesBySpecialite = diplomeRepository.findAll().stream()
-                .collect(Collectors.groupingBy(d -> 
-                    d.getSpecialite() != null ? d.getSpecialite().getLibelle() : "Non spécifiée", 
+                .collect(Collectors.groupingBy(d ->
+                    d.getSpecialite() != null && !d.getSpecialite().isBlank() ? d.getSpecialite() : "Non spécifiée",
                     Collectors.counting()));
 
         return diplomesBySpecialite.entrySet().stream()

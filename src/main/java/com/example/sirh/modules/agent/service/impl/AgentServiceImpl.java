@@ -8,6 +8,7 @@ import com.example.sirh.modules.agent.dto.AgentDTO;
 import com.example.sirh.modules.agent.dto.AgentTravailDto;
 import com.example.sirh.modules.agent.entity.Adresse;
 import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.agent.enums.AgentStatus;
 import com.example.sirh.modules.agent.enums.TypeAdresse;
 import com.example.sirh.modules.organization.entity.AffectationAgentPosteEntity;
 import com.example.sirh.modules.organization.entity.PosteEntity;
@@ -79,7 +80,9 @@ public class AgentServiceImpl implements AgentService {
         if (agentRepository.existsByCin(dto.cin())) {
             throw new BadRequestException("Ce CIN existe deja");
         }
-        Agent saved = agentRepository.save(agentMapper.toEntity(dto));
+        Agent entity = agentMapper.toEntity(dto);
+        entity.setStatus(AgentStatus.INCOMPLETE);
+        Agent saved = agentRepository.save(entity);
 
         // Initialisation automatique des soldes de congé pour l'année courante.
         // On encapsule pour qu'une erreur d'init ne casse pas la création de l'agent.
@@ -114,7 +117,6 @@ public class AgentServiceImpl implements AgentService {
         agent.setAdresse(dto.adresse());
         agent.setCodePostal(dto.codePostal());
         agent.setVille(dto.ville());
-
         return agentMapper.toDto(agentRepository.save(agent));
     }
 
@@ -183,7 +185,8 @@ public class AgentServiceImpl implements AgentService {
                             dto.id(), dto.matricule(), dto.dateTutorat(), dto.numEnfant(),
                             dto.nom(), dto.prenom(), dto.sexe(), dto.dateNaissance(),
                             dto.nomTuteurAr(), dto.prenomTuteurAr(), dto.cin(), dto.pprTuteur(),
-                            dto.adresse(), dto.codePostal(), resolved);
+                            dto.adresse(), dto.codePostal(), resolved, dto.status(), dto.grade(),
+                            dto.echelle(), dto.echelon());
                 })
                 .toList();
     }

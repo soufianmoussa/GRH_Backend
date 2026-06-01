@@ -5,6 +5,16 @@ import com.example.sirh.modules.agent.dto.AdresseDto;
 import com.example.sirh.modules.agent.dto.AgentCreateRequest;
 import com.example.sirh.modules.agent.dto.AgentFullDto;
 import com.example.sirh.modules.agent.dto.EnfantDto;
+import com.example.sirh.modules.agent.enums.AgentStatus;
+import com.example.sirh.modules.career.entity.EchelleEntity;
+import com.example.sirh.modules.career.entity.EchelonEntity;
+import com.example.sirh.modules.career.entity.GradeEntity;
+import com.example.sirh.modules.career.mapper.EchelleMapper;
+import com.example.sirh.modules.career.mapper.EchelonMapper;
+import com.example.sirh.modules.career.mapper.GradeMapper;
+import com.example.sirh.modules.career.repository.EchelleRepository;
+import com.example.sirh.modules.career.repository.EchelonRepository;
+import com.example.sirh.modules.career.repository.GradeRepository;
 import com.example.sirh.modules.agent.entity.MatriculeEntity;
 import com.example.sirh.modules.agent.entity.*;
 import com.example.sirh.modules.agent.enums.MatriculeStatus;
@@ -55,6 +65,13 @@ public class AgentCreationServiceImpl implements AgentCreationService {
 
     private final AgentSubEntitiesMapper subMapper;
     private final MatriculeMapper matriculeMapper;
+    private final GradeMapper gradeMapper;
+    private final EchelleMapper echelleMapper;
+    private final EchelonMapper echelonMapper;
+
+    private final GradeRepository gradeRepository;
+    private final EchelleRepository echelleRepository;
+    private final EchelonRepository echelonRepository;
 
     private final SoldeCongeInitializationService soldeInitializationService;
     private final ISecurityScopeService scopeService;
@@ -89,6 +106,7 @@ public class AgentCreationServiceImpl implements AgentCreationService {
         validateConjointRule(req.getSituation(), req);
 
         Agent agent = buildAgentFromRequest(new Agent(), matricule, req);
+        agent.setStatus(AgentStatus.INCOMPLETE);
         Agent saved = agentRepository.save(agent);
 
         persistSubEntities(saved, req, false);
@@ -173,7 +191,26 @@ public class AgentCreationServiceImpl implements AgentCreationService {
         agent.setDateTutorat(req.getDateTutorat());
         agent.setNumEnfant(req.getNumEnfant());
         agent.setSituation(req.getSituation());
+        applyClassification(agent, req);
         return agent;
+    }
+
+    private void applyClassification(Agent agent, AgentCreateRequest req) {
+        if (req.getGradeId() != null) {
+            GradeEntity grade = gradeRepository.findById(req.getGradeId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Grade introuvable id=" + req.getGradeId()));
+            agent.setGrade(grade);
+        }
+        if (req.getEchelleId() != null) {
+            EchelleEntity echelle = echelleRepository.findById(req.getEchelleId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Echelle introuvable id=" + req.getEchelleId()));
+            agent.setEchelle(echelle);
+        }
+        if (req.getEchelonId() != null) {
+            EchelonEntity echelon = echelonRepository.findById(req.getEchelonId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Echelon introuvable id=" + req.getEchelonId()));
+            agent.setEchelon(echelon);
+        }
     }
 
     private void persistSubEntities(Agent agent, AgentCreateRequest req, boolean upsert) {
@@ -231,6 +268,10 @@ public class AgentCreationServiceImpl implements AgentCreationService {
         return AgentFullDto.builder()
                 .id(agent.getId())
                 .matricule(matricule != null ? matriculeMapper.toDto(matricule) : null)
+                .status(agent.getStatus())
+                .grade(agent.getGrade() != null ? gradeMapper.toDto(agent.getGrade()) : null)
+                .echelle(agent.getEchelle() != null ? echelleMapper.toDto(agent.getEchelle()) : null)
+                .echelon(agent.getEchelon() != null ? echelonMapper.toDto(agent.getEchelon()) : null)
                 .nom(agent.getNom())
                 .prenom(agent.getPrenom())
                 .cin(agent.getCin())

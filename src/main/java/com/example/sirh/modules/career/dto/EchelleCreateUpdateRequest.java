@@ -15,6 +15,6 @@ public class EchelleCreateUpdateRequest {
 
     private String description;
 
-    private Long niveauDiplomeId;
+    private String niveauDiplome;
 
 }

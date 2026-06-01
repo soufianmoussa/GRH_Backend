@@ -1,6 +1,5 @@
 package com.example.sirh.modules.career.dto;
 
-import com.example.sirh.modules.diplomas.dto.NiveauDiplomeDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,6 +17,6 @@ public class EchelleDto {
 
     private String description;
 
-    private NiveauDiplomeDto niveauDiplome;
+    private String niveauDiplome;
 
 }

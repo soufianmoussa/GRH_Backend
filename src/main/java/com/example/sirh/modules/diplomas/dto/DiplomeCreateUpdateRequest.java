@@ -1,6 +1,5 @@
 package com.example.sirh.modules.diplomas.dto;
 
-import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -17,9 +16,11 @@ public class DiplomeCreateUpdateRequest {
 
     private LocalDate dateObtention;
 
-    private Long niveauId;
-    private Long etablissementId;
-    private Long specialiteId;
+    @jakarta.validation.constraints.NotBlank(message = "Le niveau est obligatoire")
+    private String niveau;
+
+    private String etablissement;
+    private String specialite;
     private String codePays;
     private String mention;
     private BigDecimal moyenne;
