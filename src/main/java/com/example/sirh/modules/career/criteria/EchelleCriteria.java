@@ -11,6 +11,6 @@ public class EchelleCriteria {
 
     private String description;
 
-    private Long niveauDiplomeId;
+    private String niveauDiplome;
 
 }

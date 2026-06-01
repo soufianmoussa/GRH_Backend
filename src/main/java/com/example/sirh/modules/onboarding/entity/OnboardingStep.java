@@ -1,7 +1,8 @@
 package com.example.sirh.modules.onboarding.entity;
 
 import com.example.sirh.modules.auth.entity.User;
-import com.example.sirh.modules.onboarding.enums.OnboardingStatus;
+import com.example.sirh.modules.onboarding.enums.OnboardingStepStatus;
+import com.example.sirh.modules.onboarding.enums.OnboardingStepType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -28,13 +29,14 @@ public class OnboardingStep {
     @JoinColumn(name = "process_id", nullable = false)
     private OnboardingProcess process;
 
-    @Column(name = "step_key", nullable = false, length = 80)
-    private String stepKey;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "step_key", nullable = false, length = 40)
+    private OnboardingStepType stepType;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     @Builder.Default
-    private OnboardingStatus status = OnboardingStatus.PROFILE_INCOMPLETE;
+    private OnboardingStepStatus status = OnboardingStepStatus.PENDING;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "completed_by_id")

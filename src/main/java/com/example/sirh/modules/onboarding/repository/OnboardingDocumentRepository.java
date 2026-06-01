@@ -12,4 +12,5 @@ public interface OnboardingDocumentRepository extends JpaRepository<OnboardingDo
     List<OnboardingDocument> findByProcess_IdOrderByIdAsc(Long processId);
     boolean existsByProcess_IdAndRequiredTrueAndStoredFileIsNull(Long processId);
     boolean existsByProcess_IdAndRequiredTrueAndStatusNot(Long processId, OnboardingDocumentStatus status);
+    boolean existsByProcess_IdAndRequiredTrueAndStatus(Long processId, OnboardingDocumentStatus status);
 }

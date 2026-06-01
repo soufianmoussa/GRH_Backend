@@ -4,6 +4,7 @@ import com.example.sirh.modules.agent.dto.AgentFullDto;
 import com.example.sirh.modules.agent.dto.MatriculeDto;
 import com.example.sirh.modules.onboarding.enums.OnboardingCompletionMode;
 import com.example.sirh.modules.onboarding.enums.OnboardingStatus;
+import com.example.sirh.modules.onboarding.enums.OnboardingStepType;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -19,7 +20,8 @@ public class OnboardingDetailDto {
     private MatriculeDto matricule;
     private OnboardingCompletionMode completionMode;
     private OnboardingStatus status;
-    private String currentStep;
+    private OnboardingStepType currentStep;
+    private int progressPercent;
     private LocalDateTime startedAt;
     private LocalDateTime submittedAt;
     private LocalDateTime validatedAt;

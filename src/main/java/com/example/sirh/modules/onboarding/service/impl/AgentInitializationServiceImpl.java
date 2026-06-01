@@ -25,6 +25,8 @@ import com.example.sirh.modules.onboarding.entity.OnboardingProcess;
 import com.example.sirh.modules.onboarding.entity.OnboardingStep;
 import com.example.sirh.modules.onboarding.enums.OnboardingCompletionMode;
 import com.example.sirh.modules.onboarding.enums.OnboardingStatus;
+import com.example.sirh.modules.onboarding.enums.OnboardingStepStatus;
+import com.example.sirh.modules.onboarding.enums.OnboardingStepType;
 import com.example.sirh.modules.onboarding.repository.OnboardingDocumentRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingProcessRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingStepRepository;
@@ -125,7 +127,7 @@ public class AgentInitializationServiceImpl implements AgentInitializationServic
                 .matricule(matricule)
                 .completionMode(OnboardingCompletionMode.SELF_SERVICE)
                 .status(OnboardingStatus.PROFILE_INCOMPLETE)
-                .currentStep("PROFILE")
+                .currentStep(OnboardingStepType.ACCOUNT_ACTIVATION)
                 .createdBy(currentUser)
                 .build();
         process = processRepository.save(process);
@@ -169,21 +171,30 @@ public class AgentInitializationServiceImpl implements AgentInitializationServic
     }
 
     private void createInitialSteps(OnboardingProcess process) {
+        // MATRICULE_ALLOCATION is completed by the time we get here (matricule has just been affected).
         stepRepository.save(OnboardingStep.builder()
                 .process(process)
-                .stepKey("PROFILE")
-                .status(OnboardingStatus.PROFILE_INCOMPLETE)
+                .stepType(OnboardingStepType.MATRICULE_ALLOCATION)
+                .status(OnboardingStepStatus.COMPLETED)
+                .completedAt(java.time.LocalDateTime.now())
                 .build());
+        // ACCOUNT_ACTIVATION is the next thing the agent must do (set password via invitation link).
         stepRepository.save(OnboardingStep.builder()
                 .process(process)
-                .stepKey("DOCUMENTS")
-                .status(OnboardingStatus.PROFILE_INCOMPLETE)
+                .stepType(OnboardingStepType.ACCOUNT_ACTIVATION)
+                .status(OnboardingStepStatus.IN_PROGRESS)
                 .build());
-        stepRepository.save(OnboardingStep.builder()
-                .process(process)
-                .stepKey("VALIDATION")
-                .status(OnboardingStatus.PROFILE_INCOMPLETE)
-                .build());
+        for (OnboardingStepType type : new OnboardingStepType[]{
+                OnboardingStepType.PROFILE,
+                OnboardingStepType.DOCUMENTS,
+                OnboardingStepType.REVIEW,
+                OnboardingStepType.VALIDATION}) {
+            stepRepository.save(OnboardingStep.builder()
+                    .process(process)
+                    .stepType(type)
+                    .status(OnboardingStepStatus.PENDING)
+                    .build());
+        }
     }
 
     private void createInitialDocuments(OnboardingProcess process, Agent agent) {

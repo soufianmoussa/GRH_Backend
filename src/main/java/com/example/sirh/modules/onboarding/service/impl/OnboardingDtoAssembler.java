@@ -8,6 +8,7 @@ import com.example.sirh.modules.onboarding.entity.*;
 import com.example.sirh.modules.onboarding.repository.OnboardingActionLogRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingDocumentRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingStepRepository;
+import com.example.sirh.modules.onboarding.service.OnboardingStepService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -21,6 +22,7 @@ public class OnboardingDtoAssembler {
     private final OnboardingDocumentRepository documentRepository;
     private final OnboardingActionLogRepository actionLogRepository;
     private final MinioStorageService minioStorageService;
+    private final OnboardingStepService onboardingStepService;
 
     public OnboardingDetailDto toDetail(OnboardingProcess process) {
         return OnboardingDetailDto.builder()
@@ -30,6 +32,7 @@ public class OnboardingDtoAssembler {
                 .completionMode(process.getCompletionMode())
                 .status(process.getStatus())
                 .currentStep(process.getCurrentStep())
+                .progressPercent(onboardingStepService.computeProgressPercent(process.getId()))
                 .startedAt(process.getStartedAt())
                 .submittedAt(process.getSubmittedAt())
                 .validatedAt(process.getValidatedAt())
@@ -48,7 +51,7 @@ public class OnboardingDtoAssembler {
     private OnboardingStepDto toStepDto(OnboardingStep step) {
         return OnboardingStepDto.builder()
                 .id(step.getId())
-                .stepKey(step.getStepKey())
+                .stepType(step.getStepType())
                 .status(step.getStatus())
                 .completedById(step.getCompletedBy() != null ? step.getCompletedBy().getId() : null)
                 .completedAt(step.getCompletedAt())

@@ -8,6 +8,7 @@ import com.example.sirh.modules.agent.service.AgentCreationService;
 import com.example.sirh.modules.auth.entity.User;
 import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.modules.documents.enums.FileCategory;
+import com.example.sirh.modules.diplomas.repository.DiplomeRepository;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.modules.documents.service.MinioStorageService;
 import com.example.sirh.modules.onboarding.dto.OnboardingDetailDto;
@@ -16,11 +17,13 @@ import com.example.sirh.modules.onboarding.entity.OnboardingProcess;
 import com.example.sirh.modules.onboarding.enums.OnboardingCompletionMode;
 import com.example.sirh.modules.onboarding.enums.OnboardingDocumentStatus;
 import com.example.sirh.modules.onboarding.enums.OnboardingStatus;
+import com.example.sirh.modules.onboarding.enums.OnboardingStepType;
 import com.example.sirh.modules.onboarding.repository.OnboardingDocumentRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingProcessRepository;
 import com.example.sirh.modules.onboarding.service.OnboardingAuditService;
 import com.example.sirh.modules.onboarding.service.OnboardingNotificationService;
 import com.example.sirh.modules.onboarding.service.OnboardingService;
+import com.example.sirh.modules.onboarding.service.OnboardingStepService;
 import com.example.sirh.shared.exception.BadRequestException;
 import com.example.sirh.shared.exception.ForbiddenScopeException;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
@@ -53,11 +56,13 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final OnboardingProcessRepository processRepository;
     private final OnboardingDocumentRepository documentRepository;
     private final StoredFileRepository storedFileRepository;
+    private final DiplomeRepository diplomeRepository;
     private final AgentRepository agentRepository;
     private final AgentCreationService agentCreationService;
     private final MinioStorageService minioStorageService;
     private final OnboardingAuditService auditService;
     private final OnboardingDtoAssembler assembler;
+    private final OnboardingStepService stepService;
 
     @Value("${minio.bucket}")
     private String bucketName;
@@ -106,6 +111,8 @@ public class OnboardingServiceImpl implements OnboardingService {
         requireEditable(process);
         agentCreationService.updateFull(process.getAgent().getId(), request);
         markInProgress(process, currentUser, "ASSISTED_PROFILE_UPDATE");
+        stepService.markCompleted(process, OnboardingStepType.PROFILE, currentUser);
+        stepService.markInProgress(process, OnboardingStepType.DOCUMENTS);
         return assembler.toDetail(process);
     }
 
@@ -116,6 +123,8 @@ public class OnboardingServiceImpl implements OnboardingService {
         requireEditable(process);
         agentCreationService.updateFull(process.getAgent().getId(), request);
         markInProgress(process, currentUser, "SELF_PROFILE_UPDATE");
+        stepService.markCompleted(process, OnboardingStepType.PROFILE, currentUser);
+        stepService.markInProgress(process, OnboardingStepType.DOCUMENTS);
         return assembler.toDetail(process);
     }
 
@@ -184,6 +193,7 @@ public class OnboardingServiceImpl implements OnboardingService {
         OnboardingDocument document = findDocument(process, documentId);
         uploadFile(document, file, currentUser);
         markInProgress(process, currentUser, "SELF_DOCUMENT_UPLOAD");
+        stepService.markInProgress(process, OnboardingStepType.DOCUMENTS);
         return assembler.toDetail(process);
     }
 
@@ -208,6 +218,7 @@ public class OnboardingServiceImpl implements OnboardingService {
         process.setValidatedBy(currentUser);
         process.setValidatedAt(LocalDateTime.now());
         process.setRejectionReason(null);
+        stepService.markCompleted(process, OnboardingStepType.VALIDATION, currentUser);
         auditService.log(process, currentUser, "ONBOARDING_VALIDATE", null);
         return assembler.toDetail(process);
     }
@@ -224,6 +235,8 @@ public class OnboardingServiceImpl implements OnboardingService {
         process.setRejectedAt(LocalDateTime.now());
         process.setRejectionReason(reason);
         process.getAgent().setStatus(AgentStatus.REJECTED);
+        // The REVIEW step is no longer complete: the agent must address feedback and resubmit.
+        process.setCurrentStep(OnboardingStepType.DOCUMENTS);
         auditService.log(process, currentUser, "ONBOARDING_REJECT", "{\"reason\":\"" + sanitize(reason) + "\"}");
         return assembler.toDetail(process);
     }
@@ -233,11 +246,21 @@ public class OnboardingServiceImpl implements OnboardingService {
         if (documentRepository.existsByProcess_IdAndRequiredTrueAndStoredFileIsNull(process.getId())) {
             throw new BadRequestException("Tous les documents obligatoires doivent etre televerses avant soumission");
         }
+        if (diplomeRepository.countByAgent_Id(process.getAgent().getId()) == 0) {
+            throw new BadRequestException("Au moins un diplome doit etre enregistre avant soumission");
+        }
+        // A required document that was rejected by the admin must be re-uploaded before re-submission.
+        if (documentRepository.existsByProcess_IdAndRequiredTrueAndStatus(
+                process.getId(), OnboardingDocumentStatus.REJECTED)) {
+            throw new BadRequestException("Certains documents obligatoires ont ete rejetes et doivent etre remplaces avant soumission");
+        }
         process.setStatus(OnboardingStatus.PENDING_VALIDATION);
         process.setSubmittedBy(currentUser);
         process.setSubmittedAt(LocalDateTime.now());
-        process.setCurrentStep("VALIDATION");
         process.getAgent().setStatus(AgentStatus.PENDING_VALIDATION);
+        stepService.markCompleted(process, OnboardingStepType.DOCUMENTS, currentUser);
+        stepService.markCompleted(process, OnboardingStepType.REVIEW, currentUser);
+        stepService.markInProgress(process, OnboardingStepType.VALIDATION);
         auditService.log(process, currentUser, action, null);
     }
 

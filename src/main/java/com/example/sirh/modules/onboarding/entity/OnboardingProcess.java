@@ -5,6 +5,7 @@ import com.example.sirh.modules.agent.entity.MatriculeEntity;
 import com.example.sirh.modules.auth.entity.User;
 import com.example.sirh.modules.onboarding.enums.OnboardingCompletionMode;
 import com.example.sirh.modules.onboarding.enums.OnboardingStatus;
+import com.example.sirh.modules.onboarding.enums.OnboardingStepType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -43,8 +44,9 @@ public class OnboardingProcess {
     @Builder.Default
     private OnboardingStatus status = OnboardingStatus.PROFILE_INCOMPLETE;
 
-    @Column(name = "current_step", length = 80)
-    private String currentStep;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "current_step", length = 40)
+    private OnboardingStepType currentStep;
 
     @Column(name = "started_at", nullable = false)
     @Builder.Default

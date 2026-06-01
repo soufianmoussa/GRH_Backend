@@ -16,9 +16,11 @@ import com.example.sirh.modules.onboarding.event.OnboardingInvitationEmailQueued
 import com.example.sirh.modules.onboarding.repository.OnboardingInvitationOutboxRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingInvitationRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingProcessRepository;
+import com.example.sirh.modules.onboarding.enums.OnboardingStepType;
 import com.example.sirh.modules.onboarding.service.OnboardingAuditService;
 import com.example.sirh.modules.onboarding.service.OnboardingInvitationService;
 import com.example.sirh.modules.onboarding.service.OnboardingInvitationTokenService;
+import com.example.sirh.modules.onboarding.service.OnboardingStepService;
 import com.example.sirh.modules.onboarding.service.model.OnboardingInvitationDispatch;
 import com.example.sirh.shared.exception.BadRequestException;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
@@ -49,6 +51,7 @@ public class OnboardingInvitationServiceImpl implements OnboardingInvitationServ
     private final JwtUtil jwtUtil;
     private final IRefreshTokenService refreshTokenService;
     private final OnboardingAuditService auditService;
+    private final OnboardingStepService stepService;
     private final ApplicationEventPublisher eventPublisher;
 
     @Value("${onboarding.invitation.expiration-hours:48}")
@@ -157,6 +160,8 @@ public class OnboardingInvitationServiceImpl implements OnboardingInvitationServ
 
         invitation.setStatus(OnboardingInvitationStatus.USED);
         invitation.setUsedAt(LocalDateTime.now());
+        stepService.markCompleted(invitation.getProcess(), OnboardingStepType.ACCOUNT_ACTIVATION, user);
+        stepService.markInProgress(invitation.getProcess(), OnboardingStepType.PROFILE);
         auditService.log(invitation.getProcess(), user, "INVITATION_ACTIVATION_SUCCESS",
                 "{\"invitationId\":" + invitation.getId() + "}");
         RefreshToken refreshToken = refreshTokenService.createRefreshToken(user.getId());

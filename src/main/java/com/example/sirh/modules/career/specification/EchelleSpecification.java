@@ -16,7 +16,8 @@ public class EchelleSpecification {
                 String g = "%" + c.getGlobal().toLowerCase() + "%";
                 predicates = cb.and(predicates, cb.or(
                         cb.like(cb.lower(root.get("echelle")), g),
-                        cb.like(cb.lower(root.get("description")), g)
+                        cb.like(cb.lower(root.get("description")), g),
+                        cb.like(cb.lower(root.get("niveauDiplome")), g)
                 ));
             }
 
@@ -32,8 +33,10 @@ public class EchelleSpecification {
                                 "%" + c.getDescription().toLowerCase() + "%"));
             }
 
-            if (c.getNiveauDiplomeId() != null) {
-                predicates = cb.and(predicates, cb.equal(root.get("niveauDiplome").get("id"), c.getNiveauDiplomeId()));
+            if (c.getNiveauDiplome() != null && !c.getNiveauDiplome().isBlank()) {
+                predicates = cb.and(predicates,
+                        cb.like(cb.lower(root.get("niveauDiplome")),
+                                "%" + c.getNiveauDiplome().toLowerCase() + "%"));
             }
 
             return predicates;

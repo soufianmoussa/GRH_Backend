@@ -11,17 +11,14 @@ public class DiplomeSpecification {
             var predicates = cb.conjunction();
             if (c == null) return predicates;
 
-
             if (c.getGlobal() != null && !c.getGlobal().isBlank()) {
                 String g = "%" + c.getGlobal().toLowerCase() + "%";
                 predicates = cb.and(predicates, cb.or(
                         cb.like(cb.lower(root.join("agent").get("matricule")), g),
                         cb.like(cb.lower(root.get("mention")), g),
-                        cb.like(cb.lower(root.join("etablissement").join("typeEtab").get("libelle")), g),
-                        cb.like(cb.lower(root.join("specialite").join("formationInitiale").get("libelle")), g),
-                        cb.like(cb.lower(root.join("niveau").get("libelle")), g),
-                        cb.like(cb.lower(root.join("etablissement").get("libelle")), g),
-                        cb.like(cb.lower(root.join("specialite").get("libelle")), g)
+                        cb.like(cb.lower(root.get("niveau")), g),
+                        cb.like(cb.lower(root.get("etablissement")), g),
+                        cb.like(cb.lower(root.get("specialite")), g)
                 ));
             }
 
@@ -35,23 +32,18 @@ public class DiplomeSpecification {
             }
 
             if (c.getNiveau() != null && !c.getNiveau().isBlank()) {
-                predicates = cb.and(predicates, cb.equal(root.join("niveau").get("code"), c.getNiveau()));
+                predicates = cb.and(predicates,
+                        cb.like(cb.lower(root.get("niveau")), "%" + c.getNiveau().toLowerCase() + "%"));
             }
 
             if (c.getSpecialite() != null && !c.getSpecialite().isBlank()) {
-                predicates = cb.and(predicates, cb.equal(root.join("specialite").get("code"), c.getSpecialite()));
+                predicates = cb.and(predicates,
+                        cb.like(cb.lower(root.get("specialite")), "%" + c.getSpecialite().toLowerCase() + "%"));
             }
 
             if (c.getEtablissement() != null && !c.getEtablissement().isBlank()) {
-                predicates = cb.and(predicates, cb.equal(root.join("etablissement").get("code"), c.getEtablissement()));
-            }
-
-            if (c.getTypeEtab() != null && !c.getTypeEtab().isBlank()) {
-                predicates = cb.and(predicates, cb.equal(root.join("etablissement").join("typeEtab").get("code"), c.getTypeEtab()));
-            }
-
-            if (c.getFormationInitiale() != null && !c.getFormationInitiale().isBlank()) {
-                predicates = cb.and(predicates, cb.equal(root.join("specialite").join("formationInitiale").get("code"), c.getFormationInitiale()));
+                predicates = cb.and(predicates,
+                        cb.like(cb.lower(root.get("etablissement")), "%" + c.getEtablissement().toLowerCase() + "%"));
             }
 
             if (c.getCodePays() != null && !c.getCodePays().isBlank()) {

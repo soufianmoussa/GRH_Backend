@@ -1,6 +1,7 @@
 package com.example.sirh.modules.documents.service.impl;
 
 import com.example.sirh.modules.documents.service.MinioStorageService;
+import com.example.sirh.shared.config.MinioConfig.MinioPublicEndpoint;
 import io.minio.*;
 import io.minio.http.Method;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import java.util.concurrent.TimeUnit;
 public class MinioStorageServiceImpl implements MinioStorageService {
 
     private final MinioClient minioClient;
+    private final MinioPublicEndpoint publicEndpoint;
 
     @Override
     public void createBucketIfNotExists(String bucketName) {
@@ -71,7 +73,7 @@ public class MinioStorageServiceImpl implements MinioStorageService {
     @Override
     public String getPresignedUrl(String bucketName, String objectName) {
         try {
-            return minioClient.getPresignedObjectUrl(
+            String signed = minioClient.getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .method(Method.GET)
                             .bucket(bucketName)
@@ -79,6 +81,10 @@ public class MinioStorageServiceImpl implements MinioStorageService {
                             .expiry(1, TimeUnit.HOURS)
                             .build()
             );
+            // Rewrite the host from the internal Docker hostname (e.g. http://minio:9000)
+            // to a hostname the browser can resolve (e.g. http://localhost:9000) so that
+            // the link works when clicked from the frontend.
+            return publicEndpoint.toPublic(signed);
         } catch (Exception e) {
             throw new RuntimeException("Error generating presigned URL for: " + objectName, e);
         }
