@@ -1,11 +1,10 @@
 package com.example.sirh.modules.documents.service.impl;
 
 import com.example.sirh.modules.documents.service.MinioStorageService;
-import com.example.sirh.shared.config.MinioConfig.MinioPublicEndpoint;
 import io.minio.*;
 import io.minio.http.Method;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -13,12 +12,19 @@ import java.io.InputStream;
 import java.util.concurrent.TimeUnit;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class MinioStorageServiceImpl implements MinioStorageService {
 
+    /** Used for all backend-to-MinIO I/O (uploads, deletes, bucket admin). */
     private final MinioClient minioClient;
-    private final MinioPublicEndpoint publicEndpoint;
+    /** Used ONLY to generate presigned URLs the browser will fetch. */
+    private final MinioClient presignClient;
+
+    public MinioStorageServiceImpl(MinioClient minioClient,
+                                   @Qualifier("minioPresignClient") MinioClient presignClient) {
+        this.minioClient = minioClient;
+        this.presignClient = presignClient;
+    }
 
     @Override
     public void createBucketIfNotExists(String bucketName) {
@@ -73,7 +79,10 @@ public class MinioStorageServiceImpl implements MinioStorageService {
     @Override
     public String getPresignedUrl(String bucketName, String objectName) {
         try {
-            String signed = minioClient.getPresignedObjectUrl(
+            // Signed against the PUBLIC endpoint so the signature matches the
+            // host header the browser will send. Using the internal client
+            // here would produce SignatureDoesNotMatch in Docker setups.
+            return presignClient.getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .method(Method.GET)
                             .bucket(bucketName)
@@ -81,10 +90,6 @@ public class MinioStorageServiceImpl implements MinioStorageService {
                             .expiry(1, TimeUnit.HOURS)
                             .build()
             );
-            // Rewrite the host from the internal Docker hostname (e.g. http://minio:9000)
-            // to a hostname the browser can resolve (e.g. http://localhost:9000) so that
-            // the link works when clicked from the frontend.
-            return publicEndpoint.toPublic(signed);
         } catch (Exception e) {
             throw new RuntimeException("Error generating presigned URL for: " + objectName, e);
         }

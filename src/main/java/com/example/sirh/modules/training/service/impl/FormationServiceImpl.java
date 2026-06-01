@@ -83,7 +83,7 @@ public class FormationServiceImpl implements FormationService {
     @Override
     @Transactional
     public FormationDto create(FormationCreateUpdateRequest request) {
-        Agent agent = resolveCurrentAgent();
+        Agent agent = resolveTargetAgent(request.getAgentId());
         FormationEntity entity = mapper.toEntity(request);
         entity.setAgent(agent);
         FormationEntity saved = repository.save(entity);
@@ -171,6 +171,23 @@ public class FormationServiceImpl implements FormationService {
         Long agentId = securityScopeService.currentAgentId();
         return agentRepository.findById(agentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Agent non trouvé avec l'id=" + agentId));
+    }
+
+    /**
+     * Resolves the agent that should own a new formation:
+     *  - If the request carries an explicit {@code agentId}, use it (with a
+     *    scope check — admins always pass, regular users only for their own
+     *    agent or those within their perimeter).
+     *  - Otherwise fall back to the currently authenticated user's agent
+     *    (self-service path used by /me/onboarding).
+     */
+    private Agent resolveTargetAgent(Long requestedAgentId) {
+        if (requestedAgentId != null) {
+            securityScopeService.requireOwnershipByAgentId(requestedAgentId);
+            return agentRepository.findById(requestedAgentId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Agent non trouvé avec l'id=" + requestedAgentId));
+        }
+        return resolveCurrentAgent();
     }
 
     private FormationDto enrichWithCertificate(FormationDto dto, Long formationId) {
