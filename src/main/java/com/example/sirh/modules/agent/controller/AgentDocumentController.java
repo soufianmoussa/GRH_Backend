@@ -2,11 +2,14 @@ package com.example.sirh.modules.agent.controller;
 
 import com.example.sirh.modules.agent.dto.AgentDocumentCreateUpdateRequest;
 import com.example.sirh.modules.agent.dto.AgentDocumentDto;
+import com.example.sirh.modules.agent.dto.AgentDocumentRejectRequest;
 import com.example.sirh.modules.agent.service.AgentDocumentService;
+import com.example.sirh.modules.auth.entity.User;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -56,5 +59,21 @@ public class AgentDocumentController {
     public ResponseEntity<Void> deleteFile(@PathVariable Long id) {
         service.deleteFile(id);
         return ResponseEntity.noContent().build();
+    }
+
+    /** Approve a document after manual review. */
+    @PostMapping("/{id}/validate")
+    public AgentDocumentDto validate(@PathVariable Long id,
+                                     @AuthenticationPrincipal User currentUser) {
+        return service.validate(id, currentUser != null ? currentUser.getUsername() : null);
+    }
+
+    /** Reject a document with a mandatory reason for the agent to see. */
+    @PostMapping("/{id}/reject")
+    public AgentDocumentDto reject(@PathVariable Long id,
+                                   @Valid @RequestBody AgentDocumentRejectRequest request,
+                                   @AuthenticationPrincipal User currentUser) {
+        return service.reject(id, request.getReason(),
+                currentUser != null ? currentUser.getUsername() : null);
     }
 }
