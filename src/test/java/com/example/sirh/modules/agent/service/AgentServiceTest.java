@@ -98,6 +98,8 @@ public class AgentServiceTest {
     void shouldFindByIdSuccessfully() {
         when(agentRepository.findById(1L)).thenReturn(Optional.of(entity));
         when(agentMapper.toDto(entity)).thenReturn(dto);
+        when(adresseRepository.findAllByAgent_IdInOrderByAgent_IdAscTypeAscIdAsc(List.of(1L)))
+                .thenReturn(Collections.emptyList());
         doNothing().when(scopeService).requireOwnershipByAgentId(1L);
 
         AgentDTO result = service.findById(1L);

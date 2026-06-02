@@ -8,6 +8,7 @@ import com.example.sirh.modules.agent.service.AgentCreationService;
 import com.example.sirh.modules.auth.entity.User;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.modules.documents.service.MinioStorageService;
+import com.example.sirh.modules.diplomas.repository.DiplomeRepository;
 import com.example.sirh.modules.onboarding.dto.OnboardingDetailDto;
 import com.example.sirh.modules.onboarding.entity.OnboardingProcess;
 import com.example.sirh.modules.onboarding.enums.OnboardingCompletionMode;
@@ -36,11 +37,13 @@ class OnboardingServiceImplTest {
     @Mock private OnboardingProcessRepository processRepository;
     @Mock private OnboardingDocumentRepository documentRepository;
     @Mock private StoredFileRepository storedFileRepository;
+    @Mock private DiplomeRepository diplomeRepository;
     @Mock private AgentRepository agentRepository;
     @Mock private AgentCreationService agentCreationService;
     @Mock private MinioStorageService minioStorageService;
     @Mock private OnboardingAuditService auditService;
     @Mock private OnboardingDtoAssembler assembler;
+    @Mock private OnboardingStepService stepService;
 
     @InjectMocks
     private OnboardingServiceImpl service;
@@ -89,6 +92,7 @@ class OnboardingServiceImplTest {
         process.setStatus(OnboardingStatus.IN_PROGRESS);
         when(processRepository.findById(200L)).thenReturn(Optional.of(process));
         when(documentRepository.existsByProcess_IdAndRequiredTrueAndStoredFileIsNull(200L)).thenReturn(false);
+        when(diplomeRepository.countByAgent_Id(100L)).thenReturn(1L);
         when(assembler.toDetail(process)).thenReturn(OnboardingDetailDto.builder().id(200L).build());
 
         service.submit(200L, admin);

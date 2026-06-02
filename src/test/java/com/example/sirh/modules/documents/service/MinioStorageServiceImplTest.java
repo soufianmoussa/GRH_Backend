@@ -2,9 +2,9 @@ package com.example.sirh.modules.documents.service;
 import com.example.sirh.modules.documents.service.impl.*;
 
 import io.minio.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
@@ -19,8 +19,15 @@ class MinioStorageServiceImplTest {
     @Mock
     private MinioClient minioClient;
 
-    @InjectMocks
+    @Mock
+    private MinioClient minioPresignClient;
+
     private MinioStorageServiceImpl minioStorageService;
+
+    @BeforeEach
+    void setUp() {
+        minioStorageService = new MinioStorageServiceImpl(minioClient, minioPresignClient);
+    }
 
     @Test
     void createBucketIfNotExists_CreatesBucket() throws Exception {
@@ -50,10 +57,12 @@ class MinioStorageServiceImplTest {
 
     @Test
     void getPresignedUrl_Success() throws Exception {
-        when(minioClient.getPresignedObjectUrl(any(GetPresignedObjectUrlArgs.class))).thenReturn("http://presigned-url");
+        when(minioPresignClient.getPresignedObjectUrl(any(GetPresignedObjectUrlArgs.class))).thenReturn("http://presigned-url");
 
         String result = minioStorageService.getPresignedUrl("test-bucket", "test-obj");
 
         assertEquals("http://presigned-url", result);
+        verify(minioPresignClient).getPresignedObjectUrl(any(GetPresignedObjectUrlArgs.class));
+        verifyNoInteractions(minioClient);
     }
 }
