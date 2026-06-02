@@ -1,5 +1,6 @@
 package com.example.sirh.modules.onboarding.service.impl;
 
+import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.onboarding.entity.OnboardingInvitation;
 import com.example.sirh.modules.onboarding.entity.OnboardingInvitationOutbox;
 import com.example.sirh.modules.onboarding.event.OnboardingInvitationEmailQueuedEvent;
@@ -43,8 +44,10 @@ public class OnboardingInvitationEmailDispatcher {
         outbox.setAttempts(outbox.getAttempts() + 1);
         try {
             String activationLink = activationUrlPrefix + event.activationToken();
+            String recipientName = resolveRecipientName(invitation);
             emailSender.send(new OnboardingInvitationEmailMessage(
                     event.email(),
+                    recipientName,
                     activationLink,
                     event.expiresAt(),
                     "Contactez votre service RH si vous n'etes pas a l'origine de cette invitation."
@@ -66,6 +69,17 @@ public class OnboardingInvitationEmailDispatcher {
                     outbox.getId(), outbox.getLastError());
             log.debug("Onboarding invitation email dispatch failure details", ex);
         }
+    }
+
+    private String resolveRecipientName(OnboardingInvitation invitation) {
+        Agent agent = invitation.getProcess() == null ? null : invitation.getProcess().getAgent();
+        if (agent == null) {
+            return null;
+        }
+        String prenom = agent.getPrenom() == null ? "" : agent.getPrenom().trim();
+        String nom = agent.getNom() == null ? "" : agent.getNom().trim();
+        String full = (prenom + " " + nom).trim();
+        return full.isEmpty() ? null : full;
     }
 
     private String sanitizeError(String message) {

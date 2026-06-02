@@ -62,6 +62,13 @@ services:
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
       MINIO_BUCKET: ${MINIO_BUCKET:-sirh-documents}
+      # --- Email (Resend) ---
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-log}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-onboarding@resend.dev}
+      RESEND_FROM_NAME: ${RESEND_FROM_NAME:-Service RH SIRH}
+      RESEND_BASE_URL: ${RESEND_BASE_URL:-https://api.resend.com}
+      ONBOARDING_ACTIVATION_URL: ${ONBOARDING_ACTIVATION_URL:-http://localhost:4200/onboarding/activate?token=}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     networks:
