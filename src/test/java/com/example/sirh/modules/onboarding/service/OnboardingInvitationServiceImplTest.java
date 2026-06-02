@@ -1,8 +1,11 @@
 package com.example.sirh.modules.onboarding.service;
 
 import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.auth.entity.RefreshToken;
 import com.example.sirh.modules.auth.entity.User;
 import com.example.sirh.modules.auth.repository.UserRepository;
+import com.example.sirh.modules.auth.security.JwtUtil;
+import com.example.sirh.modules.auth.service.IRefreshTokenService;
 import com.example.sirh.modules.auth.service.PasswordPolicyValidator;
 import com.example.sirh.modules.onboarding.dto.InvitationActivationRequest;
 import com.example.sirh.modules.onboarding.dto.InvitationValidationRequest;
@@ -11,6 +14,7 @@ import com.example.sirh.modules.onboarding.entity.OnboardingInvitationOutbox;
 import com.example.sirh.modules.onboarding.entity.OnboardingProcess;
 import com.example.sirh.modules.onboarding.enums.OnboardingInvitationStatus;
 import com.example.sirh.modules.onboarding.enums.OnboardingStatus;
+import com.example.sirh.modules.onboarding.enums.OnboardingStepType;
 import com.example.sirh.modules.onboarding.event.OnboardingInvitationEmailQueuedEvent;
 import com.example.sirh.modules.onboarding.repository.OnboardingInvitationOutboxRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingInvitationRepository;
@@ -46,7 +50,10 @@ class OnboardingInvitationServiceImplTest {
     @Mock private OnboardingInvitationTokenService tokenService;
     @Mock private PasswordPolicyValidator passwordPolicyValidator;
     @Mock private PasswordEncoder passwordEncoder;
+    @Mock private JwtUtil jwtUtil;
+    @Mock private IRefreshTokenService refreshTokenService;
     @Mock private OnboardingAuditService auditService;
+    @Mock private OnboardingStepService stepService;
     @Mock private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
@@ -126,6 +133,8 @@ class OnboardingInvitationServiceImplTest {
         when(tokenService.hashToken("valid")).thenReturn("valid-hash");
         when(invitationRepository.findByTokenHash("valid-hash")).thenReturn(Optional.of(invitation));
         when(passwordEncoder.encode("Password123!")).thenReturn("encoded");
+        when(refreshTokenService.createRefreshToken(30L)).thenReturn(RefreshToken.builder().token("refresh-token").user(user).build());
+        when(jwtUtil.generateToken(user, user.getMatricule())).thenReturn("jwt-token");
 
         var response = service.activate(new InvitationActivationRequest("valid", "Password123!", "Password123!"));
 
@@ -136,6 +145,8 @@ class OnboardingInvitationServiceImplTest {
         assertNotNull(invitation.getUsedAt());
         verify(passwordPolicyValidator).validate("Password123!", "agent@example.com");
         verify(userRepository).save(user);
+        verify(stepService).markCompleted(process, OnboardingStepType.ACCOUNT_ACTIVATION, user);
+        verify(stepService).markInProgress(process, OnboardingStepType.PROFILE);
     }
 
     @Test
