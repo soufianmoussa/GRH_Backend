@@ -21,6 +21,7 @@ import com.example.sirh.modules.onboarding.enums.OnboardingStepType;
 import com.example.sirh.modules.onboarding.repository.OnboardingDocumentRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingProcessRepository;
 import com.example.sirh.modules.onboarding.service.OnboardingAuditService;
+import com.example.sirh.modules.onboarding.service.OnboardingInvitationService;
 import com.example.sirh.modules.onboarding.service.OnboardingNotificationService;
 import com.example.sirh.modules.onboarding.service.OnboardingService;
 import com.example.sirh.modules.onboarding.service.OnboardingStepService;
@@ -63,6 +64,7 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final OnboardingAuditService auditService;
     private final OnboardingDtoAssembler assembler;
     private final OnboardingStepService stepService;
+    private final OnboardingInvitationService invitationService;
 
     @Value("${minio.bucket}")
     private String bucketName;
@@ -262,6 +264,16 @@ public class OnboardingServiceImpl implements OnboardingService {
         stepService.markCompleted(process, OnboardingStepType.REVIEW, currentUser);
         stepService.markInProgress(process, OnboardingStepType.VALIDATION);
         auditService.log(process, currentUser, action, null);
+        // In assisted mode the admin filled the form on the agent's behalf; the initial invitation
+        // may have expired by the time submission happens. Issue a fresh one so the agent can set
+        // their password and reach the account.
+        if (process.getCompletionMode() == OnboardingCompletionMode.ASSISTED) {
+            try {
+                invitationService.resendInvitation(process.getId(), currentUser);
+            } catch (Exception ex) {
+                log.warn("Echec envoi invitation post-submit pour onboarding id={}", process.getId(), ex);
+            }
+        }
     }
 
     private void requireEditable(OnboardingProcess process) {

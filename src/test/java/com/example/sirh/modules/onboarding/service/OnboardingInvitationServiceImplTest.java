@@ -1,8 +1,11 @@
 package com.example.sirh.modules.onboarding.service;
 
 import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.auth.entity.RefreshToken;
 import com.example.sirh.modules.auth.entity.User;
 import com.example.sirh.modules.auth.repository.UserRepository;
+import com.example.sirh.modules.auth.security.JwtUtil;
+import com.example.sirh.modules.auth.service.IRefreshTokenService;
 import com.example.sirh.modules.auth.service.PasswordPolicyValidator;
 import com.example.sirh.modules.onboarding.dto.InvitationActivationRequest;
 import com.example.sirh.modules.onboarding.dto.InvitationValidationRequest;
@@ -46,7 +49,10 @@ class OnboardingInvitationServiceImplTest {
     @Mock private OnboardingInvitationTokenService tokenService;
     @Mock private PasswordPolicyValidator passwordPolicyValidator;
     @Mock private PasswordEncoder passwordEncoder;
+    @Mock private JwtUtil jwtUtil;
+    @Mock private IRefreshTokenService refreshTokenService;
     @Mock private OnboardingAuditService auditService;
+    @Mock private OnboardingStepService stepService;
     @Mock private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
@@ -126,6 +132,7 @@ class OnboardingInvitationServiceImplTest {
         when(tokenService.hashToken("valid")).thenReturn("valid-hash");
         when(invitationRepository.findByTokenHash("valid-hash")).thenReturn(Optional.of(invitation));
         when(passwordEncoder.encode("Password123!")).thenReturn("encoded");
+        when(refreshTokenService.createRefreshToken(anyLong())).thenReturn(mock(RefreshToken.class));
 
         var response = service.activate(new InvitationActivationRequest("valid", "Password123!", "Password123!"));
 

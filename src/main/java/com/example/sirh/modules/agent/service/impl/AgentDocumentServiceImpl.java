@@ -4,6 +4,7 @@ import com.example.sirh.modules.agent.dto.AgentDocumentCreateUpdateRequest;
 import com.example.sirh.modules.agent.dto.AgentDocumentDto;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.agent.entity.AgentDocumentEntity;
+import com.example.sirh.modules.agent.enums.AgentDocumentStatus;
 import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.modules.documents.enums.FileCategory;
 import com.example.sirh.shared.exception.BadRequestException;
@@ -148,6 +149,42 @@ public class AgentDocumentServiceImpl implements AgentDocumentService {
 
         storedFileRepository.save(storedFile);
 
+        // Replacing the file invalidates any previous review decision.
+        entity.setStatus(AgentDocumentStatus.PENDING_REVIEW);
+        entity.setReviewedBy(null);
+        entity.setReviewedAt(null);
+        entity.setRejectionReason(null);
+
+        return toDtoWithFile(entity);
+    }
+
+    @Override
+    @Transactional
+    public AgentDocumentDto validate(Long id, String reviewerUsername) {
+        AgentDocumentEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Document non trouvé avec l'id=" + id));
+        if (storedFileRepository.findByAgentDocumentId(id).isEmpty()) {
+            throw new BadRequestException("Le document ne contient aucun fichier à valider");
+        }
+        entity.setStatus(AgentDocumentStatus.VALIDATED);
+        entity.setReviewedBy(reviewerUsername);
+        entity.setReviewedAt(LocalDateTime.now());
+        entity.setRejectionReason(null);
+        return toDtoWithFile(entity);
+    }
+
+    @Override
+    @Transactional
+    public AgentDocumentDto reject(Long id, String reason, String reviewerUsername) {
+        if (reason == null || reason.isBlank()) {
+            throw new BadRequestException("Le motif du rejet est obligatoire");
+        }
+        AgentDocumentEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Document non trouvé avec l'id=" + id));
+        entity.setStatus(AgentDocumentStatus.REJECTED);
+        entity.setReviewedBy(reviewerUsername);
+        entity.setReviewedAt(LocalDateTime.now());
+        entity.setRejectionReason(reason);
         return toDtoWithFile(entity);
     }
 

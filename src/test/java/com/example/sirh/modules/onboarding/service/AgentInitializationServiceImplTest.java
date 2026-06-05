@@ -122,7 +122,7 @@ class AgentInitializationServiceImplTest {
         verify(userRepository).save(invitedUserCaptor.capture());
         assertFalse(invitedUserCaptor.getValue().isEnabled());
         verify(notificationService).prepareInvitation(eq(processCaptor.getValue()), eq(invitedUserCaptor.getValue()), eq("agent@example.com"));
-        verify(stepRepository, times(3)).save(any());
+        verify(stepRepository, times(6)).save(any());
         verify(documentRepository).save(any());
     }
 }

@@ -1,5 +1,6 @@
 package com.example.sirh.modules.agent.dto;
 
+import com.example.sirh.modules.agent.enums.AgentDocumentStatus;
 import com.example.sirh.modules.agent.enums.AgentDocumentType;
 import lombok.*;
 
@@ -21,15 +22,17 @@ public class AgentDocumentDto {
     private LocalDate issuedAt;
     private LocalDate expiresAt;
 
+    /** Review lifecycle exposed to the front. */
+    private AgentDocumentStatus status;
+    private String reviewedBy;
+    private LocalDateTime reviewedAt;
+    private String rejectionReason;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    /** Name of the uploaded file, if any. */
     private String fileName;
-    /** Content-type of the uploaded file, if any. */
     private String fileContentType;
-    /** Size of the uploaded file in bytes, if any. */
     private Long fileSize;
-    /** Pre-signed URL to download/preview the file. */
     private String fileUrl;
 }

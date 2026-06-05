@@ -1,5 +1,6 @@
 package com.example.sirh.modules.agent.entity;
 
+import com.example.sirh.modules.agent.enums.AgentDocumentStatus;
 import com.example.sirh.modules.agent.enums.AgentDocumentType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -46,6 +47,22 @@ public class AgentDocumentEntity {
 
     @Column(name = "expires_at")
     private LocalDate expiresAt;
+
+    /** Review lifecycle — defaults to PENDING_REVIEW on creation. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 30, nullable = false)
+    @Builder.Default
+    private AgentDocumentStatus status = AgentDocumentStatus.PENDING_REVIEW;
+
+    /** Username of the admin who validated/rejected the document. Free text — avoids coupling to User entity. */
+    @Column(name = "reviewed_by", length = 150)
+    private String reviewedBy;
+
+    @Column(name = "reviewed_at")
+    private LocalDateTime reviewedAt;
+
+    @Column(name = "rejection_reason", length = 500)
+    private String rejectionReason;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

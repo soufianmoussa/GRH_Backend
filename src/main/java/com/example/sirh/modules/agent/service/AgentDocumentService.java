@@ -21,4 +21,10 @@ public interface AgentDocumentService {
     AgentDocumentDto uploadFile(Long id, MultipartFile file);
 
     void deleteFile(Long id);
+
+    /** Approve the document after manual review. */
+    AgentDocumentDto validate(Long id, String reviewerUsername);
+
+    /** Reject the document with a mandatory reason for the agent to see. */
+    AgentDocumentDto reject(Long id, String reason, String reviewerUsername);
 }
