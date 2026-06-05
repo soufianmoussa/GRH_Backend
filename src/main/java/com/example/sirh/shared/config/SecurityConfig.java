@@ -71,7 +71,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/distinctions/**").hasRole("ADMIN")
                         .requestMatchers("/api/caisses/**").hasRole("ADMIN")
                         .requestMatchers("/api/diplomes/**").hasAnyRole("AGENT", "ADMIN")
-                        .requestMatchers("/api/agent-documents/**").hasRole("ADMIN")
+                        // Agents can read/create/upload their own documents; admin can manage all.
+                        // Ownership and ADMIN-only operations (validate/reject) are enforced at the
+                        // service layer via AgentDocumentScopeGuard.
+                        .requestMatchers("/api/agent-documents/**").hasAnyRole("AGENT", "ADMIN")
                         // Référentiels diplômes : lecture pour Agent, écriture pour Admin
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/types-etablissement/**").hasAnyRole("AGENT", "ADMIN")
                         .requestMatchers("/api/types-etablissement/**").hasRole("ADMIN")
@@ -138,6 +141,9 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/agents/me/coordonnees-professionnelles").hasRole("AGENT")
                         .requestMatchers("/api/me/onboarding/**").hasRole("AGENT")
                         .requestMatchers("/api/me/onboarding").hasRole("AGENT")
+
+                        // --- AI assistant: any authenticated role ---
+                        .requestMatchers("/api/assistant/**").hasAnyRole("AGENT", "RESPONSABLE_UNITE", "ADMIN")
 
                         // --- All authenticated roles ---
                         .requestMatchers("/api/demandes-conges/**").hasAnyRole("AGENT", "RESPONSABLE_UNITE", "ADMIN")
