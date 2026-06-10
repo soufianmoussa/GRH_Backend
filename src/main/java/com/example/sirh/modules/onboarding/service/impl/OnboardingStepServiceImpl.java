@@ -57,6 +57,20 @@ public class OnboardingStepServiceImpl implements OnboardingStepService {
 
     @Override
     @Transactional
+    public void markPending(OnboardingProcess process, OnboardingStepType stepType) {
+        OnboardingStep step = stepRepository.findByProcess_IdAndStepType(process.getId(), stepType)
+                .orElseGet(() -> stepRepository.save(OnboardingStep.builder()
+                        .process(process)
+                        .stepType(stepType)
+                        .status(OnboardingStepStatus.PENDING)
+                        .build()));
+        step.setStatus(OnboardingStepStatus.PENDING);
+        step.setCompletedBy(null);
+        step.setCompletedAt(null);
+    }
+
+    @Override
+    @Transactional
     public void refreshCurrentStep(OnboardingProcess process) {
         OnboardingStepType next = OnboardingStepType.ordered().stream()
                 .filter(type -> stepRepository.findByProcess_IdAndStepType(process.getId(), type)

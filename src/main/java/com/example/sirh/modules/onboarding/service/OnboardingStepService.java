@@ -19,6 +19,9 @@ public interface OnboardingStepService {
     /** Mark a step as COMPLETED and stamp the actor / timestamp. */
     void markCompleted(OnboardingProcess process, OnboardingStepType stepType, User actor);
 
+    /** Reset a step back to PENDING (used on rejection so progress reflects the remaining work). */
+    void markPending(OnboardingProcess process, OnboardingStepType stepType);
+
     /** Recompute {@code process.currentStep} as the first non-completed step (or VALIDATION when all done). */
     void refreshCurrentStep(OnboardingProcess process);
 

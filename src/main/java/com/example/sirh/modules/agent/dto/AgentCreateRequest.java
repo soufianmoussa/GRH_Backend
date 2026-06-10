@@ -41,12 +41,15 @@ public class AgentCreateRequest {
     private String telephone;
 
     // --- Identité ---
+    // Les longueurs max correspondent EXACTEMENT aux colonnes en base (cf. entités JPA) afin
+    // qu'une saisie trop longue produise un message précis par champ plutôt qu'une erreur
+    // générique de troncature SQL.
     @NotBlank(message = "est obligatoire")
-    @Size(max = 100, message = "ne doit pas dépasser 100 caractères")
+    @Size(max = 50, message = "maximum 50 caractères autorisés")
     private String nom;
 
     @NotBlank(message = "est obligatoire")
-    @Size(max = 100, message = "ne doit pas dépasser 100 caractères")
+    @Size(max = 50, message = "maximum 50 caractères autorisés")
     private String prenom;
 
     @NotBlank(message = "est obligatoire")
@@ -61,9 +64,15 @@ public class AgentCreateRequest {
     @Past(message = "ne peut pas être dans le futur")
     private LocalDate dateNaissance;
 
+    @Size(max = 50, message = "maximum 50 caractères autorisés")
     private String nomTuteurAr;
+
+    @Size(max = 50, message = "maximum 50 caractères autorisés")
     private String prenomTuteurAr;
+
+    @Size(max = 20, message = "maximum 20 caractères autorisés")
     private String pprTuteur;
+
     private LocalDate dateTutorat;
     private Integer numEnfant;
 

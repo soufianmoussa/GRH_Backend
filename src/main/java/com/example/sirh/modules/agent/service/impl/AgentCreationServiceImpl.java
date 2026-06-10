@@ -148,7 +148,12 @@ public class AgentCreationServiceImpl implements AgentCreationService {
             throw new BadRequestException("Ce CIN existe déjà");
         }
 
-        validateConjointRule(req.getSituation(), req);
+        // NB : pas de validateConjointRule ici. Cette mise à jour porte le parcours d'onboarding
+        // qui enregistre les informations de façon incrémentale (la situation familiale est choisie
+        // à l'étape « Identité », le conjoint à l'étape « Coordonnées »). Exiger le conjoint dès la
+        // sauvegarde bloquerait l'agent (et imposait au frontend de différer l'envoi de situation=M).
+        // La complétude « marié(e) ⇒ conjoint » est désormais contrôlée à la SOUMISSION du dossier
+        // (OnboardingServiceImpl.submitProcess). La création directe d'un agent garde la règle stricte.
 
         applyMatriculeEditableFields(matricule, req);
 
@@ -318,9 +323,21 @@ public class AgentCreationServiceImpl implements AgentCreationService {
         Map<Long, Adresse> byId = new HashMap<>();
         for (Adresse a : existing) byId.put(a.getId(), a);
 
+        // Le wizard agent enregistre son adresse sans renvoyer l'id persisté. Une PRINCIPALE
+        // entrante doit donc être réconciliée par type avec la PRINCIPALE existante : sinon on
+        // INSÈRE une seconde PRINCIPALE, ce qui viole l'index unique partiel
+        // uk_agent_adresse_principale (une seule PRINCIPALE par agent) et remonte en HTTP 409.
+        Adresse existingPrincipale = existing.stream()
+                .filter(a -> a.getType() == TypeAdresse.PRINCIPALE)
+                .findFirst()
+                .orElse(null);
+
         Set<Long> keptIds = new HashSet<>();
         for (AdresseDto dto : incoming) {
             Adresse entity = dto.getId() != null ? byId.get(dto.getId()) : null;
+            if (entity == null && dto.getType() == TypeAdresse.PRINCIPALE) {
+                entity = existingPrincipale;
+            }
             if (entity == null) entity = new Adresse();
             subMapper.update(dto, entity);
             entity.setAgent(agent);
