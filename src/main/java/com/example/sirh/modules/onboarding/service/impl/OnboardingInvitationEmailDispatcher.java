@@ -30,7 +30,8 @@ public class OnboardingInvitationEmailDispatcher {
     private final OnboardingInvitationEmailSender emailSender;
     private final OnboardingAuditService auditService;
 
-    @Value("${onboarding.invitation.frontend-activation-url:http://localhost:4200/onboarding/activate?token=}")
+    // URL canonique de la page d'activation (évite le saut de redirection /onboarding/activate -> /activation, Issue #3).
+    @Value("${onboarding.invitation.frontend-activation-url:http://localhost:4200/activation?token=}")
     private String activationUrlPrefix;
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)

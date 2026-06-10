@@ -37,28 +37,48 @@ public class ResendEmailService implements EmailService {
                 .build();
     }
 
+    /** Logs the effective sender configuration once at startup and flags non-production domains. */
+    @jakarta.annotation.PostConstruct
+    void logSenderConfiguration() {
+        log.info("Resend email provider active — from='{}' (domain={}, verifiedDomain={})",
+                properties.formattedFromHeader(), properties.fromDomain(), properties.verifiedDomain());
+        if (properties.usesResendTestDomain()) {
+            log.error("Resend sender '{}' still uses the shared test domain. Emails to EXTERNAL recipients "
+                    + "(Gmail/Outlook/Yahoo) will be REJECTED. Set RESEND_FROM to an address on the verified "
+                    + "domain '{}'.", properties.from(), properties.verifiedDomain());
+        } else if (!properties.usesVerifiedDomain()) {
+            log.warn("Resend sender domain '{}' does not match the verified domain '{}'. Delivery may fail "
+                    + "until this domain is verified in Resend.", properties.fromDomain(), properties.verifiedDomain());
+        }
+    }
+
     @Override
-    public void send(EmailRequest request) {
+    public EmailSendResult send(EmailRequest request) {
         Map<String, Object> payload = buildPayload(request);
         try {
-            Map<?, ?> response = restClient.post()
+            org.springframework.http.ResponseEntity<Map> entity = restClient.post()
                     .uri("/emails")
                     .body(payload)
                     .retrieve()
-                    .body(Map.class);
-            Object id = response == null ? null : response.get("id");
-            log.info("Resend accepted email to={} subject='{}' id={}",
-                    maskRecipient(request.to()), request.subject(), id);
+                    .toEntity(Map.class);
+            int status = entity.getStatusCode().value();
+            Map<?, ?> body = entity.getBody();
+            Object id = body == null ? null : body.get("id");
+            log.info("Resend accepted email from={} to={} subject='{}' status={} id={}",
+                    properties.from(), maskRecipient(request.to()), request.subject(), status, id);
+            return new EmailSendResult(id == null ? null : id.toString(), status, properties.from());
         } catch (HttpStatusCodeException ex) {
             HttpStatusCode status = ex.getStatusCode();
             String body = ex.getResponseBodyAsString();
-            log.warn("Resend rejected email to={} status={} body={}",
-                    maskRecipient(request.to()), status.value(), body);
+            log.warn("Resend rejected email from={} to={} status={} body={}",
+                    properties.from(), maskRecipient(request.to()), status.value(), body);
             throw new EmailDeliveryException(
                     "Resend rejected the request (" + status.value() + "): " + extractMessage(body), ex);
         } catch (ResourceAccessException ex) {
+            log.warn("Resend unreachable while sending to={}: {}", maskRecipient(request.to()), ex.getMessage());
             throw new EmailDeliveryException("Resend is unreachable: " + ex.getMessage(), ex);
         } catch (RuntimeException ex) {
+            log.warn("Unexpected error contacting Resend for to={}: {}", maskRecipient(request.to()), ex.getMessage());
             throw new EmailDeliveryException("Unexpected error while contacting Resend", ex);
         }
     }
