@@ -86,23 +86,50 @@ public class AgentDocumentServiceImpl implements AgentDocumentService {
 
         validateDates(request);
 
-        // Idempotence pour les types uniques : on réutilise le document existant plutôt que d'en créer
-        // un doublon. Le fichier éventuel sera remplacé proprement via uploadFile (qui purge l'ancien objet).
-        if (request.getDocumentType() != null && UNIQUE_PER_AGENT_TYPES.contains(request.getDocumentType())) {
-            AgentDocumentEntity existing = repository.findByAgent_IdOrderByCreatedAtDesc(agent.getId()).stream()
-                    .filter(d -> d.getDocumentType() == request.getDocumentType())
-                    .findFirst()
-                    .orElse(null);
-            if (existing != null) {
-                mapper.updateEntityFromRequest(request, existing);
-                return toDtoWithFile(repository.save(existing));
-            }
+        // Idempotence anti-doublon : on réutilise un document existant plutôt que d'en créer un nouveau.
+        // Le fichier éventuel sera remplacé proprement via uploadFile (qui purge l'ancien objet MinIO).
+        //  - Types uniques par agent (CIN, photo, RIB, acte de mariage) : identité = (agent, type).
+        //  - Acte de naissance (un par enfant) : identité = (agent, type, description) où la description
+        //    porte la clé de l'enfant (CIN ou "prénom nom"). Description vide => pas de dédup (cas générique).
+        AgentDocumentEntity existing = findReusableDocument(agent.getId(), request);
+        if (existing != null) {
+            mapper.updateEntityFromRequest(request, existing);
+            return toDtoWithFile(repository.save(existing));
         }
 
         AgentDocumentEntity entity = mapper.toEntity(request);
         entity.setAgent(agent);
         AgentDocumentEntity saved = repository.save(entity);
         return toDtoWithFile(saved);
+    }
+
+    /**
+     * Finds an existing document of the agent that the incoming create request should reuse
+     * (anti-duplication), or {@code null} when a brand-new row is legitimate.
+     */
+    private AgentDocumentEntity findReusableDocument(Long agentId, AgentDocumentCreateUpdateRequest request) {
+        var type = request.getDocumentType();
+        if (type == null) {
+            return null;
+        }
+        var candidates = repository.findByAgent_IdOrderByCreatedAtDesc(agentId).stream()
+                .filter(d -> d.getDocumentType() == type);
+
+        if (UNIQUE_PER_AGENT_TYPES.contains(type)) {
+            return candidates.findFirst().orElse(null);
+        }
+        // Acte de naissance : dédup par enfant via la description (clé CIN ou "prénom nom").
+        if (type == com.example.sirh.modules.agent.enums.AgentDocumentType.ACTE_NAISSANCE) {
+            String key = request.getDescription() == null ? "" : request.getDescription().trim();
+            if (key.isEmpty()) {
+                return null; // pas de clé fiable -> on laisse créer (comportement générique)
+            }
+            return candidates
+                    .filter(d -> key.equalsIgnoreCase(d.getDescription() == null ? "" : d.getDescription().trim()))
+                    .findFirst()
+                    .orElse(null);
+        }
+        return null;
     }
 
     @Override
