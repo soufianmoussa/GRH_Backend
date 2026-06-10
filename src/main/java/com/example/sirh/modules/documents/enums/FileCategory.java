@@ -18,5 +18,8 @@ public enum FileCategory {
 
     FORMATION_CERTIFICATE,
 
-    AGENT_DOCUMENT
+    AGENT_DOCUMENT,
+
+    /** Décision (PDF) attachée à un acte administratif. */
+    DECISION_ACTE
 }

@@ -24,5 +24,6 @@ public class StoredFileDto {
     private Long diplomeId;
     private Long formationId;
     private Long agentDocumentId;
+    private Long administrativeActId;
     private String url;
 }

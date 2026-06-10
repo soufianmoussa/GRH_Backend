@@ -14,6 +14,7 @@ public interface StoredFileMapper {
     @Mapping(source = "diplome.id", target = "diplomeId")
     @Mapping(source = "formation.id", target = "formationId")
     @Mapping(source = "agentDocument.id", target = "agentDocumentId")
+    @Mapping(source = "administrativeAct.id", target = "administrativeActId")
     @Mapping(target = "url", ignore = true)
     StoredFileDto toDto(StoredFile entity);
 }

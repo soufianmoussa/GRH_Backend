@@ -60,6 +60,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/avancements/**").hasRole("ADMIN")
                         .requestMatchers("/api/mouvements/me").hasAnyRole("AGENT", "ADMIN")
                         .requestMatchers("/api/mouvements/**").hasRole("ADMIN")
+                        // Actes administratifs (refonte) : l'agent lit ses propres actes + référentiels,
+                        // toute écriture/transition est réservée à l'ADMIN (ownership vérifiée au service).
+                        .requestMatchers("/api/actes/sanctions/me").hasAnyRole("AGENT", "ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/actes/**").hasAnyRole("AGENT", "ADMIN")
+                        .requestMatchers("/api/actes/**").hasRole("ADMIN")
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/echelons/**").authenticated()
                         .requestMatchers("/api/echelons/**").hasRole("ADMIN")
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/echelles/**").authenticated()

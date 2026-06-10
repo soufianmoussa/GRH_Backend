@@ -1,5 +1,6 @@
 package com.example.sirh.modules.documents.entity;
 
+import com.example.sirh.modules.career.entity.AdministrativeAct;
 import com.example.sirh.modules.diplomas.entity.DiplomeEntity;
 import com.example.sirh.modules.training.entity.FormationEntity;
 import com.example.sirh.modules.agent.entity.Agent;
@@ -20,7 +21,8 @@ import java.time.LocalDateTime;
         @Index(name = "idx_stored_file_agent", columnList = "agent_id"),
         @Index(name = "idx_stored_file_category", columnList = "file_category"),
         @Index(name = "idx_stored_file_demande_conge", columnList = "demande_conge_id"),
-        @Index(name = "idx_stored_file_agent_document", columnList = "agent_document_id")
+        @Index(name = "idx_stored_file_agent_document", columnList = "agent_document_id"),
+        @Index(name = "idx_stored_file_administrative_act", columnList = "administrative_act_id")
 })
 @Data
 @NoArgsConstructor
@@ -77,4 +79,8 @@ public class StoredFile {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "agent_document_id")
     private AgentDocumentEntity agentDocument;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "administrative_act_id")
+    private AdministrativeAct administrativeAct;
 }
