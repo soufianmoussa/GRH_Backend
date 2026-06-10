@@ -65,6 +65,19 @@ public class AgentDocumentServiceImpl implements AgentDocumentService {
         return toDtoWithFile(entity);
     }
 
+    /**
+     * Types métiers dont un agent ne possède qu'UN exemplaire. Pour ceux-ci, {@link #create}
+     * est idempotent : si un document du même type existe déjà, on le réutilise au lieu d'insérer
+     * une nouvelle ligne. Cela évite la duplication des documents (et des objets MinIO) lorsque la
+     * couche appelante redéclenche une création (ex. carte d'état du composant d'upload périmé).
+     */
+    private static final Set<com.example.sirh.modules.agent.enums.AgentDocumentType> UNIQUE_PER_AGENT_TYPES = Set.of(
+            com.example.sirh.modules.agent.enums.AgentDocumentType.CARTE_NATIONALE,
+            com.example.sirh.modules.agent.enums.AgentDocumentType.PHOTO_PROFIL,
+            com.example.sirh.modules.agent.enums.AgentDocumentType.ATTESTATION_RIB,
+            com.example.sirh.modules.agent.enums.AgentDocumentType.ACTE_MARIAGE
+    );
+
     @Override
     @Transactional
     public AgentDocumentDto create(AgentDocumentCreateUpdateRequest request) {
@@ -72,6 +85,19 @@ public class AgentDocumentServiceImpl implements AgentDocumentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Agent non trouvé avec l'id=" + request.getAgentId()));
 
         validateDates(request);
+
+        // Idempotence pour les types uniques : on réutilise le document existant plutôt que d'en créer
+        // un doublon. Le fichier éventuel sera remplacé proprement via uploadFile (qui purge l'ancien objet).
+        if (request.getDocumentType() != null && UNIQUE_PER_AGENT_TYPES.contains(request.getDocumentType())) {
+            AgentDocumentEntity existing = repository.findByAgent_IdOrderByCreatedAtDesc(agent.getId()).stream()
+                    .filter(d -> d.getDocumentType() == request.getDocumentType())
+                    .findFirst()
+                    .orElse(null);
+            if (existing != null) {
+                mapper.updateEntityFromRequest(request, existing);
+                return toDtoWithFile(repository.save(existing));
+            }
+        }
 
         AgentDocumentEntity entity = mapper.toEntity(request);
         entity.setAgent(agent);
