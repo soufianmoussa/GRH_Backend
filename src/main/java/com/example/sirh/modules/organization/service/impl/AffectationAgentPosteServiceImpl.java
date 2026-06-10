@@ -7,6 +7,7 @@ import com.example.sirh.modules.organization.dto.AffectationAgentPosteDto;
 import com.example.sirh.modules.organization.dto.AffectationAgentPosteUpdateRequest;
 import com.example.sirh.modules.organization.dto.CloseAffectationRequest;
 import com.example.sirh.modules.organization.dto.PosteDto;
+import com.example.sirh.modules.organization.dto.TransferAffectationRequest;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.organization.entity.AffectationAgentPosteEntity;
 import com.example.sirh.modules.organization.entity.PosteEntity;
@@ -25,12 +26,22 @@ import com.example.sirh.modules.organization.service.HistoriqueAffectationGenera
 import com.example.sirh.modules.organization.specification.AffectationAgentPosteSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -139,6 +150,56 @@ public class AffectationAgentPosteServiceImpl implements AffectationAgentPosteSe
 
     @Override
     @Transactional
+    public AffectationAgentPosteDto transfer(TransferAffectationRequest request) {
+        if (request.getFromPosteId().equals(request.getToPosteId())) {
+            throw new BadRequestException("Le poste de destination doit être différent du poste d'origine.");
+        }
+
+        AffectationAgentPosteEntity current = repository
+                .findByAgentIdAndPosteIdAndStatut(request.getAgentId(), request.getFromPosteId(), StatutAffectation.ACTIVE)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Aucune affectation active de cet agent sur le poste d'origine."));
+
+        PosteEntity toPoste = posteRepository.findById(request.getToPosteId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Poste introuvable, id=" + request.getToPosteId()));
+
+        LocalDate transferDate = request.getDateTransfert();
+        if (!transferDate.isAfter(current.getDateDebut())) {
+            throw new BadRequestException(
+                    "La date de transfert (" + transferDate + ") doit être postérieure au début de l'affectation actuelle ("
+                            + current.getDateDebut() + ").");
+        }
+
+        // 1) Clôture de l'affectation courante la veille du transfert.
+        current.setDateFin(transferDate.minusDays(1));
+        current.setStatut(StatutAffectation.CLOTUREE);
+        if (request.getMotif() != null) {
+            current.setMotif(request.getMotif());
+        }
+        AffectationAgentPosteEntity closed = repository.save(current);
+
+        // 2) Nouvelle affectation (ouverte) sur le poste de destination.
+        validateNoOverlapForAgent(request.getAgentId(), transferDate, null, 0L);
+        validateNoOverlapForPoste(request.getToPosteId(), transferDate, null, 0L);
+
+        AffectationAgentPosteEntity created = AffectationAgentPosteEntity.builder()
+                .agent(closed.getAgent())
+                .poste(toPoste)
+                .dateDebut(transferDate)
+                .statut(StatutAffectation.ACTIVE)
+                .motif(request.getMotif())
+                .build();
+        AffectationAgentPosteEntity savedNew = repository.save(created);
+
+        // 3) Single TRANSFERT audit row capturing the before/after state.
+        historiqueGenerator.recordTransfer(closed, savedNew, request.getMotif());
+
+        return enrichDto(mapper.toDto(savedNew), savedNew);
+    }
+
+    @Override
+    @Transactional
     public AffectationAgentPosteDto findById(Long id) {
         autoClotureExpired();
         AffectationAgentPosteEntity entity = repository.findById(id)
@@ -222,6 +283,70 @@ public class AffectationAgentPosteServiceImpl implements AffectationAgentPosteSe
     @Transactional
     public void clotureExpiredAffectations() {
         autoClotureExpired();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public byte[] exportExcel(AffectationAgentPosteCriteria criteria) {
+        List<AffectationAgentPosteEntity> rows = repository.findAll(
+                AffectationAgentPosteSpecification.build(criteria), Sort.by("dateDebut").descending());
+
+        String[] headers = {
+                "Matricule", "Nom", "Prénom", "Poste", "Code court", "Unité",
+                "Date début", "Date fin", "Statut", "Motif"
+        };
+        DateTimeFormatter df = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        try (Workbook workbook = new XSSFWorkbook();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+
+            Sheet sheet = workbook.createSheet("Historique affectations");
+
+            CellStyle headerStyle = workbook.createCellStyle();
+            Font headerFont = workbook.createFont();
+            headerFont.setBold(true);
+            headerStyle.setFont(headerFont);
+
+            Row headerRow = sheet.createRow(0);
+            for (int i = 0; i < headers.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(headers[i]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            int r = 1;
+            for (AffectationAgentPosteEntity a : rows) {
+                Agent agent = a.getAgent();
+                PosteEntity poste = a.getPoste();
+                String unite = (poste != null && poste.getUniteStructurelle() != null)
+                        ? poste.getUniteStructurelle().getLibelle() : "";
+
+                Row row = sheet.createRow(r++);
+                row.createCell(0).setCellValue(agent != null ? nullSafe(agent.getMatricule()) : "");
+                row.createCell(1).setCellValue(agent != null ? nullSafe(agent.getNom()) : "");
+                row.createCell(2).setCellValue(agent != null ? nullSafe(agent.getPrenom()) : "");
+                row.createCell(3).setCellValue(poste != null ? nullSafe(poste.getLibelleDuPoste()) : "");
+                row.createCell(4).setCellValue(poste != null ? nullSafe(poste.getCodeCourt()) : "");
+                row.createCell(5).setCellValue(nullSafe(unite));
+                row.createCell(6).setCellValue(a.getDateDebut() != null ? a.getDateDebut().format(df) : "");
+                row.createCell(7).setCellValue(a.getDateFin() != null ? a.getDateFin().format(df) : "");
+                row.createCell(8).setCellValue(a.getStatut() != null ? a.getStatut().name() : "");
+                row.createCell(9).setCellValue(nullSafe(a.getMotif()));
+            }
+
+            for (int i = 0; i < headers.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (Exception ex) {
+            throw new RuntimeException("Échec de la génération du fichier Excel des affectations", ex);
+        }
+    }
+
+    private static String nullSafe(String s) {
+        return s == null ? "" : s;
     }
 
     // -------------------------------------------------------------------------

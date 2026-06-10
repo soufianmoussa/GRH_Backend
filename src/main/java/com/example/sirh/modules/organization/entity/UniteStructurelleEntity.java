@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+
 @Entity
 @Data
 @Table(name = "unites_structurelles")
@@ -33,4 +35,8 @@ public class UniteStructurelleEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
     private UniteStructurelleEntity parent;
+
+    /** Date d'archivage ; {@code null} = unité active. */
+    @Column(name = "date_archive")
+    private LocalDate dateArchive;
 }

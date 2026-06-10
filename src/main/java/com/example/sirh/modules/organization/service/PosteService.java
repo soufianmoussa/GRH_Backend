@@ -15,4 +15,10 @@ public interface PosteService {
     PosteDto update(Long id, PosteCreateUpdateRequest request);
     void delete(Long id);
     List<PosteDto> findAllNoPagination();
+
+    /** Archive (soft-delete) le poste : pose sa date d'archivage. */
+    PosteDto archive(Long id);
+
+    /** Réactive un poste archivé. */
+    PosteDto restore(Long id);
 }

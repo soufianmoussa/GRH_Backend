@@ -5,6 +5,7 @@ import com.example.sirh.modules.organization.dto.AffectationAgentPosteCreateRequ
 import com.example.sirh.modules.organization.dto.AffectationAgentPosteDto;
 import com.example.sirh.modules.organization.dto.AffectationAgentPosteUpdateRequest;
 import com.example.sirh.modules.organization.dto.CloseAffectationRequest;
+import com.example.sirh.modules.organization.dto.TransferAffectationRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -21,6 +22,9 @@ public interface AffectationAgentPosteService {
     AffectationAgentPosteDto update(Long id, AffectationAgentPosteUpdateRequest request);
 
     AffectationAgentPosteDto close(Long id, CloseAffectationRequest request);
+
+    /** Transfère atomiquement un agent d'un poste vers un autre (clôture + nouvelle affectation). */
+    AffectationAgentPosteDto transfer(TransferAffectationRequest request);
 
     AffectationAgentPosteDto findById(Long id);
 
@@ -39,4 +43,7 @@ public interface AffectationAgentPosteService {
     List<AgentDTO> findAvailableAgents();
 
     List<PosteDto> findAvailablePostes();
+
+    /** Génère un classeur Excel (xlsx) des affectations filtrées par les mêmes critères que {@link #findAll}. */
+    byte[] exportExcel(AffectationAgentPosteCriteria criteria);
 }

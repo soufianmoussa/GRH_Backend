@@ -7,12 +7,16 @@ import com.example.sirh.modules.organization.dto.AffectationAgentPosteDto;
 import com.example.sirh.modules.organization.dto.AffectationAgentPosteUpdateRequest;
 import com.example.sirh.modules.organization.dto.CloseAffectationRequest;
 import com.example.sirh.modules.organization.dto.PosteDto;
+import com.example.sirh.modules.organization.dto.TransferAffectationRequest;
 import com.example.sirh.modules.organization.service.AffectationAgentPosteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,6 +37,16 @@ public class AffectationAgentPosteController {
     @GetMapping("/stats")
     public Map<String, Long> getStats() {
         return service.getStats();
+    }
+
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> export(AffectationAgentPosteCriteria criteria) {
+        byte[] body = service.exportExcel(criteria);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"historique-affectations.xlsx\"")
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(body);
     }
 
     @GetMapping("/available-agents")
@@ -76,6 +90,11 @@ public class AffectationAgentPosteController {
     public AffectationAgentPosteDto close(@PathVariable Long id,
                                           @Valid @RequestBody CloseAffectationRequest request) {
         return service.close(id, request);
+    }
+
+    @PostMapping("/transfer")
+    public AffectationAgentPosteDto transfer(@Valid @RequestBody TransferAffectationRequest request) {
+        return service.transfer(request);
     }
 
     @DeleteMapping("/{id}")

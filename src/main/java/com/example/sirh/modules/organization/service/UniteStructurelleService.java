@@ -17,4 +17,10 @@ public interface UniteStructurelleService {
     UniteStructurelleDto update(Long id, UniteStructurelleCreateUpdateRequest request);
 
     void delete(Long id);
+
+    /** Archive (soft-delete) l'unité : pose sa date d'archivage. */
+    UniteStructurelleDto archive(Long id);
+
+    /** Réactive une unité archivée (retire sa date d'archivage). */
+    UniteStructurelleDto restore(Long id);
 }

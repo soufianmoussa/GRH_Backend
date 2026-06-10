@@ -6,7 +6,9 @@ import com.example.sirh.modules.organization.dto.UniteStructurelleDto;
 import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
 import com.example.sirh.shared.exception.BadRequestException;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
+import com.example.sirh.modules.organization.enums.StatutAffectation;
 import com.example.sirh.modules.organization.mapper.UniteStructurelleMapper;
+import com.example.sirh.modules.organization.repository.AffectationAgentPosteRepository;
 import com.example.sirh.modules.organization.repository.UniteStructurelleRepository;
 import com.example.sirh.modules.organization.service.UniteStructurelleService;
 import com.example.sirh.modules.organization.specification.UniteStructurelleSpecification;
@@ -15,11 +17,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+
 @Service
 @RequiredArgsConstructor
 public class UniteStructurelleServiceImpl implements UniteStructurelleService {
 
     private final UniteStructurelleRepository repository;
+    private final AffectationAgentPosteRepository affectationRepository;
     private final UniteStructurelleMapper mapper;
 
     @Override
@@ -71,6 +76,33 @@ public class UniteStructurelleServiceImpl implements UniteStructurelleService {
         }
         // Note: You might want to handle what happens to children units when a parent is deleted.
         repository.deleteById(id);
+    }
+
+    @Override
+    public UniteStructurelleDto archive(Long id) {
+        UniteStructurelleEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Unité Structurelle introuvable avec l'id=" + id));
+
+        if (entity.getDateArchive() != null) {
+            throw new BadRequestException("Cette unité est déjà archivée.");
+        }
+        if (repository.existsByParentIdAndDateArchiveIsNull(id)) {
+            throw new BadRequestException("Impossible d'archiver : cette unité possède des sous-unités actives.");
+        }
+        if (affectationRepository.existsByPoste_UniteStructurelle_IdAndStatut(id, StatutAffectation.ACTIVE)) {
+            throw new BadRequestException("Impossible d'archiver : des postes de cette unité sont encore occupés.");
+        }
+
+        entity.setDateArchive(LocalDate.now());
+        return mapper.toDto(repository.save(entity));
+    }
+
+    @Override
+    public UniteStructurelleDto restore(Long id) {
+        UniteStructurelleEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Unité Structurelle introuvable avec l'id=" + id));
+        entity.setDateArchive(null);
+        return mapper.toDto(repository.save(entity));
     }
 
     private void assignParentIfExists(UniteStructurelleEntity entity, Long parentId) {

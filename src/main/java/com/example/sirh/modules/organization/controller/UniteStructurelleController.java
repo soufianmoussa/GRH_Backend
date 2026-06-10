@@ -48,6 +48,16 @@ public class UniteStructurelleController {
         return service.update(id, request);
     }
 
+    @PatchMapping("/{id}/archive")
+    public UniteStructurelleDto archive(@PathVariable Long id) {
+        return service.archive(id);
+    }
+
+    @PatchMapping("/{id}/restore")
+    public UniteStructurelleDto restore(@PathVariable Long id) {
+        return service.restore(id);
+    }
+
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         service.delete(id);

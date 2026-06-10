@@ -1,95 +1,146 @@
 package com.example.sirh.modules.organization.service;
 
+import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.organization.entity.AffectationAgentPosteEntity;
 import com.example.sirh.modules.organization.entity.HistoriqueAffectationEntity;
+import com.example.sirh.modules.organization.entity.PosteEntity;
+import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
+import com.example.sirh.modules.organization.enums.MouvementType;
+import com.example.sirh.modules.organization.enums.StatutAffectation;
 import com.example.sirh.modules.organization.repository.HistoriqueAffectationRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 
 /**
- * Generates historique rows automatically when an affectation
- * is created or closed. Called from AffectationAgentPosteServiceImpl.
+ * Generates historique rows automatically when an affectation is created,
+ * transferred, or closed. Called from AffectationAgentPosteServiceImpl.
  *
- * Business rules:
- * - On CREATE: records the new assignment (ancienne = empty, nouvelle = new poste/unite)
- * - On CLOSE:  records the departure  (ancienne = old poste/unite, nouvelle = empty)
+ * Each row records the explicit movement type, the resulting status, FKs to
+ * agent / poste / unite (before and after), the actor who performed the action
+ * (Spring Security principal, falls back to "system"), and the motif when
+ * available — alongside legacy text snapshots kept for back-compat.
  */
 @Service
 @RequiredArgsConstructor
 public class HistoriqueAffectationGenerator {
 
+    private static final String SYSTEM_ACTOR = "system";
+
     private final HistoriqueAffectationRepository historiqueRepository;
 
-    /**
-     * Called when a new affectation is created.
-     * Records: "agent X was assigned to poste Y in unite Z on dateDebut".
-     */
     public void recordCreation(AffectationAgentPosteEntity affectation) {
-        String matricule = affectation.getAgent().getMatricule();
-        String nouvelleLocalite = buildLocalite(affectation);
-        String nouvelleImpBudg = affectation.getPoste().getCodeCourt();
+        recordCreation(affectation, affectation.getMotif());
+    }
 
-        HistoriqueAffectationEntity historique = HistoriqueAffectationEntity.builder()
-                .matricule(matricule)
+    public void recordCreation(AffectationAgentPosteEntity affectation, String motif) {
+        Agent agent = affectation.getAgent();
+        PosteEntity poste = affectation.getPoste();
+        UniteStructurelleEntity unite = poste != null ? poste.getUniteStructurelle() : null;
+
+        HistoriqueAffectationEntity historique = baseRow(agent)
+                .type(MouvementType.CREATION)
+                .statut(StatutAffectation.ACTIVE)
                 .dateEffet(affectation.getDateDebut())
-                .ancienneImpBudg(null)
-                .ancienneLocalite(null)
-                .nouvelleImpBudg(nouvelleImpBudg)
-                .nouvelleLocalite(nouvelleLocalite)
+                .nouveauPoste(poste)
+                .nouvelleUnite(unite)
+                .nouvelleImpBudg(poste != null ? poste.getCodeCourt() : null)
+                .nouvelleLocalite(buildLocalite(affectation))
+                .motif(motif)
+                .performedBy(currentActor())
                 .build();
 
         historiqueRepository.save(historique);
     }
 
-    /**
-     * Called when an affectation is closed.
-     * Records: "agent X left poste Y in unite Z on dateFin".
-     */
     public void recordClosure(AffectationAgentPosteEntity affectation) {
-        String matricule = affectation.getAgent().getMatricule();
-        String ancienneLocalite = buildLocalite(affectation);
-        String ancienneImpBudg = affectation.getPoste().getCodeCourt();
+        recordClosure(affectation, affectation.getMotif());
+    }
 
-        HistoriqueAffectationEntity historique = HistoriqueAffectationEntity.builder()
-                .matricule(matricule)
+    public void recordClosure(AffectationAgentPosteEntity affectation, String motif) {
+        Agent agent = affectation.getAgent();
+        PosteEntity poste = affectation.getPoste();
+        UniteStructurelleEntity unite = poste != null ? poste.getUniteStructurelle() : null;
+
+        HistoriqueAffectationEntity historique = baseRow(agent)
+                .type(MouvementType.CLOTURE)
+                .statut(StatutAffectation.CLOTUREE)
                 .dateEffet(affectation.getDateFin() != null ? affectation.getDateFin() : LocalDate.now())
-                .ancienneImpBudg(ancienneImpBudg)
-                .ancienneLocalite(ancienneLocalite)
-                .nouvelleImpBudg(null)
-                .nouvelleLocalite(null)
+                .ancienPoste(poste)
+                .ancienneUnite(unite)
+                .ancienneImpBudg(poste != null ? poste.getCodeCourt() : null)
+                .ancienneLocalite(buildLocalite(affectation))
+                .motif(motif)
+                .performedBy(currentActor())
                 .build();
 
         historiqueRepository.save(historique);
     }
 
-    /**
-     * Called when an agent moves from one affectation to another
-     * (close old + create new in a single operation).
-     */
     public void recordTransfer(AffectationAgentPosteEntity oldAffectation,
                                AffectationAgentPosteEntity newAffectation) {
-        String matricule = oldAffectation.getAgent().getMatricule();
+        recordTransfer(oldAffectation, newAffectation, newAffectation.getMotif());
+    }
 
-        HistoriqueAffectationEntity historique = HistoriqueAffectationEntity.builder()
-                .matricule(matricule)
+    public void recordTransfer(AffectationAgentPosteEntity oldAffectation,
+                               AffectationAgentPosteEntity newAffectation,
+                               String motif) {
+        Agent agent = oldAffectation.getAgent();
+        PosteEntity oldPoste = oldAffectation.getPoste();
+        PosteEntity newPoste = newAffectation.getPoste();
+        UniteStructurelleEntity oldUnite = oldPoste != null ? oldPoste.getUniteStructurelle() : null;
+        UniteStructurelleEntity newUnite = newPoste != null ? newPoste.getUniteStructurelle() : null;
+
+        HistoriqueAffectationEntity historique = baseRow(agent)
+                .type(MouvementType.TRANSFERT)
+                .statut(StatutAffectation.ACTIVE)
                 .dateEffet(newAffectation.getDateDebut())
-                .ancienneImpBudg(oldAffectation.getPoste().getCodeCourt())
+                .ancienPoste(oldPoste)
+                .ancienneUnite(oldUnite)
+                .ancienneImpBudg(oldPoste != null ? oldPoste.getCodeCourt() : null)
                 .ancienneLocalite(buildLocalite(oldAffectation))
-                .nouvelleImpBudg(newAffectation.getPoste().getCodeCourt())
+                .nouveauPoste(newPoste)
+                .nouvelleUnite(newUnite)
+                .nouvelleImpBudg(newPoste != null ? newPoste.getCodeCourt() : null)
                 .nouvelleLocalite(buildLocalite(newAffectation))
+                .motif(motif)
+                .performedBy(currentActor())
                 .build();
 
         historiqueRepository.save(historique);
+    }
+
+    // -------------------------------------------------------------------------
+    // helpers
+    // -------------------------------------------------------------------------
+
+    private HistoriqueAffectationEntity.HistoriqueAffectationEntityBuilder baseRow(Agent agent) {
+        return HistoriqueAffectationEntity.builder()
+                .agent(agent)
+                .matricule(agent != null ? agent.getMatricule() : null)
+                .agentNomSnapshot(agent != null ? agent.getNom() : null)
+                .agentPrenomSnapshot(agent != null ? agent.getPrenom() : null);
     }
 
     private String buildLocalite(AffectationAgentPosteEntity affectation) {
+        if (affectation == null || affectation.getPoste() == null) return null;
         String posteLabel = affectation.getPoste().getLibelleDuPoste();
-        var unite = affectation.getPoste().getUniteStructurelle();
+        UniteStructurelleEntity unite = affectation.getPoste().getUniteStructurelle();
         if (unite != null) {
             return posteLabel + " — " + unite.getLibelle();
         }
         return posteLabel;
+    }
+
+    private String currentActor() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return SYSTEM_ACTOR;
+        }
+        String name = auth.getName();
+        return (name == null || name.isBlank() || "anonymousUser".equals(name)) ? SYSTEM_ACTOR : name;
     }
 }

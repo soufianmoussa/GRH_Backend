@@ -15,8 +15,38 @@ public class HistoriqueAffectationSpecification {
             List<Predicate> predicates = new ArrayList<>();
             if (c == null) return cb.conjunction();
 
+            if (c.getAgentId() != null) {
+                predicates.add(cb.equal(root.get("agent").get("id"), c.getAgentId()));
+            }
+
             if (hasText(c.getMatricule())) {
                 predicates.add(cb.like(cb.lower(root.get("matricule")), like(c.getMatricule())));
+            }
+
+            if (c.getType() != null) {
+                predicates.add(cb.equal(root.get("type"), c.getType()));
+            }
+
+            if (c.getStatut() != null) {
+                predicates.add(cb.equal(root.get("statut"), c.getStatut()));
+            }
+
+            if (hasText(c.getPerformedBy())) {
+                predicates.add(cb.like(cb.lower(root.get("performedBy")), like(c.getPerformedBy())));
+            }
+
+            if (c.getPosteId() != null) {
+                predicates.add(cb.or(
+                        cb.equal(root.get("ancienPoste").get("id"), c.getPosteId()),
+                        cb.equal(root.get("nouveauPoste").get("id"), c.getPosteId())
+                ));
+            }
+
+            if (c.getUniteId() != null) {
+                predicates.add(cb.or(
+                        cb.equal(root.get("ancienneUnite").get("id"), c.getUniteId()),
+                        cb.equal(root.get("nouvelleUnite").get("id"), c.getUniteId())
+                ));
             }
 
             if (c.getDateEffetFrom() != null) {
@@ -26,6 +56,7 @@ public class HistoriqueAffectationSpecification {
                 predicates.add(cb.lessThanOrEqualTo(root.get("dateEffet"), c.getDateEffetTo()));
             }
 
+            // legacy text filters (back-compat)
             if (hasText(c.getAncienneImpBudg())) {
                 predicates.add(cb.like(cb.lower(root.get("ancienneImpBudg")), like(c.getAncienneImpBudg())));
             }
@@ -43,10 +74,14 @@ public class HistoriqueAffectationSpecification {
                 String g = like(c.getGlobal());
                 predicates.add(cb.or(
                         cb.like(cb.lower(root.get("matricule")), g),
-                        cb.like(cb.lower(root.get("ancienneImpBudg")), g),
-                        cb.like(cb.lower(root.get("ancienneLocalite")), g),
-                        cb.like(cb.lower(root.get("nouvelleImpBudg")), g),
-                        cb.like(cb.lower(root.get("nouvelleLocalite")), g)
+                        cb.like(cb.lower(cb.coalesce(root.get("agentNomSnapshot"), "")), g),
+                        cb.like(cb.lower(cb.coalesce(root.get("agentPrenomSnapshot"), "")), g),
+                        cb.like(cb.lower(cb.coalesce(root.get("performedBy"), "")), g),
+                        cb.like(cb.lower(cb.coalesce(root.get("motif"), "")), g),
+                        cb.like(cb.lower(cb.coalesce(root.get("ancienneImpBudg"), "")), g),
+                        cb.like(cb.lower(cb.coalesce(root.get("ancienneLocalite"), "")), g),
+                        cb.like(cb.lower(cb.coalesce(root.get("nouvelleImpBudg"), "")), g),
+                        cb.like(cb.lower(cb.coalesce(root.get("nouvelleLocalite"), "")), g)
                 ));
             }
 

@@ -19,6 +19,11 @@ public interface AffectationAgentPosteRepository
 
     Optional<AffectationAgentPosteEntity> findByPosteIdAndStatut(Long posteId, StatutAffectation statut);
 
+    Optional<AffectationAgentPosteEntity> findByAgentIdAndPosteIdAndStatut(Long agentId, Long posteId, StatutAffectation statut);
+
+    /** Vrai s'il existe au moins une affectation dans un statut donné pour un poste rattaché à l'unité. */
+    boolean existsByPoste_UniteStructurelle_IdAndStatut(Long uniteId, StatutAffectation statut);
+
     List<AffectationAgentPosteEntity> findByAgentIdOrderByDateDebutDesc(Long agentId);
 
     List<AffectationAgentPosteEntity> findByPosteIdOrderByDateDebutDesc(Long posteId);
@@ -139,6 +144,21 @@ public interface AffectationAgentPosteRepository
     boolean existsByPosteId(Long posteId);
 
     long countByStatut(StatutAffectation statut);
+
+    /**
+     * Counts active (non-archived) postes that currently have no ACTIVE affectation.
+     * Used by the audit center "Postes libérés" KPI.
+     */
+    @Query("""
+            SELECT COUNT(p) FROM PosteEntity p
+            WHERE p.dateArchive IS NULL
+              AND NOT EXISTS (
+                SELECT 1 FROM AffectationAgentPosteEntity a
+                WHERE a.poste.id = p.id
+                  AND a.statut = 'ACTIVE'
+              )
+            """)
+    long countPostesWithoutActiveAffectation();
 
     List<AffectationAgentPosteEntity> findAllByStatutAndDateFinBefore(StatutAffectation statut, LocalDate date);
 

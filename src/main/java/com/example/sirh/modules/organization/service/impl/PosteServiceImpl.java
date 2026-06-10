@@ -7,7 +7,9 @@ import com.example.sirh.modules.organization.entity.PosteTravail;
 import com.example.sirh.modules.organization.entity.FonctionEntity;
 import com.example.sirh.modules.organization.entity.PosteEntity;
 import com.example.sirh.modules.organization.entity.UniteStructurelleEntity;
+import com.example.sirh.modules.organization.enums.StatutAffectation;
 import com.example.sirh.modules.organization.mapper.PosteMapper;
+import com.example.sirh.modules.organization.repository.AffectationAgentPosteRepository;
 import com.example.sirh.modules.organization.repository.PosteTravailRepository;
 import com.example.sirh.modules.organization.repository.FonctionRepository;
 import com.example.sirh.modules.organization.repository.PosteRepository;
@@ -21,6 +23,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -32,6 +35,7 @@ public class PosteServiceImpl implements PosteService {
     private final UniteStructurelleRepository uniteStructurelleRepository;
     private final FonctionRepository fonctionRepository;
     private final PosteTravailRepository posteTravailRepository;
+    private final AffectationAgentPosteRepository affectationRepository;
     private final PosteMapper mapper;
 
     @Override
@@ -78,8 +82,31 @@ public class PosteServiceImpl implements PosteService {
     }
 
     @Override
+    public PosteDto archive(Long id) {
+        PosteEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Poste introuvable, id=" + id));
+        if (entity.getDateArchive() != null) {
+            throw new BadRequestException("Ce poste est déjà archivé.");
+        }
+        if (affectationRepository.findByPosteIdAndStatut(id, StatutAffectation.ACTIVE).isPresent()) {
+            throw new BadRequestException("Impossible d'archiver : ce poste est actuellement occupé.");
+        }
+        entity.setDateArchive(LocalDate.now());
+        return mapper.toDto(repository.save(entity));
+    }
+
+    @Override
+    public PosteDto restore(Long id) {
+        PosteEntity entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Poste introuvable, id=" + id));
+        entity.setDateArchive(null);
+        return mapper.toDto(repository.save(entity));
+    }
+
+    @Override
     public List<PosteDto> findAllNoPagination() {
         return repository.findAll().stream()
+                .filter(p -> p.getDateArchive() == null)
                 .map(mapper::toDto)
                 .collect(Collectors.toList());
     }
