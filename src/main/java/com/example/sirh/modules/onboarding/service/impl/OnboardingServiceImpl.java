@@ -8,7 +8,6 @@ import com.example.sirh.modules.agent.service.AgentCreationService;
 import com.example.sirh.modules.auth.entity.User;
 import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.modules.documents.enums.FileCategory;
-import com.example.sirh.modules.diplomas.repository.DiplomeRepository;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.modules.documents.service.MinioStorageService;
 import com.example.sirh.modules.onboarding.dto.OnboardingDetailDto;
@@ -57,7 +56,6 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final OnboardingProcessRepository processRepository;
     private final OnboardingDocumentRepository documentRepository;
     private final StoredFileRepository storedFileRepository;
-    private final DiplomeRepository diplomeRepository;
     private final AgentRepository agentRepository;
     private final AgentCreationService agentCreationService;
     private final MinioStorageService minioStorageService;
@@ -65,6 +63,7 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final OnboardingDtoAssembler assembler;
     private final OnboardingStepService stepService;
     private final OnboardingInvitationService invitationService;
+    private final OnboardingSubmissionValidator submissionValidator;
 
     @Value("${minio.bucket}")
     private String bucketName;
@@ -237,20 +236,25 @@ public class OnboardingServiceImpl implements OnboardingService {
         process.setRejectedAt(LocalDateTime.now());
         process.setRejectionReason(reason);
         process.getAgent().setStatus(AgentStatus.REJECTED);
-        // The REVIEW step is no longer complete: the agent must address feedback and resubmit.
-        process.setCurrentStep(OnboardingStepType.DOCUMENTS);
+        // The DOCUMENTS/REVIEW/VALIDATION steps are no longer complete: the agent must address feedback
+        // and resubmit. Reset them and recompute currentStep so progressPercent reflects reality.
+        stepService.markPending(process, OnboardingStepType.DOCUMENTS);
+        stepService.markPending(process, OnboardingStepType.REVIEW);
+        stepService.markPending(process, OnboardingStepType.VALIDATION);
+        stepService.markInProgress(process, OnboardingStepType.DOCUMENTS);
+        stepService.refreshCurrentStep(process);
         auditService.log(process, currentUser, "ONBOARDING_REJECT", "{\"reason\":\"" + sanitize(reason) + "\"}");
         return assembler.toDetail(process);
     }
 
     private void submitProcess(OnboardingProcess process, User currentUser, String action) {
         requireEditable(process);
-        if (documentRepository.existsByProcess_IdAndRequiredTrueAndStoredFileIsNull(process.getId())) {
-            throw new BadRequestException("Tous les documents obligatoires doivent etre televerses avant soumission");
-        }
-        if (diplomeRepository.countByAgent_Id(process.getAgent().getId()) == 0) {
-            throw new BadRequestException("Au moins un diplome doit etre enregistre avant soumission");
-        }
+        // Source de vérité unique de complétude (photo, scan CIN, RIB, diplôme avec scan, conjoint +
+        // acte de mariage si marié, un acte de naissance par enfant). Lève une erreur listant les manques.
+        submissionValidator.validate(process);
+        // Le dossier est complet : on reflète les fichiers AgentDocument dans des lignes OnboardingDocument
+        // afin que la revue admin (validateOnboarding) porte sur les vrais fichiers, pas seulement le CIN.
+        submissionValidator.syncOnboardingDocuments(process, currentUser);
         // A required document that was rejected by the admin must be re-uploaded before re-submission.
         if (documentRepository.existsByProcess_IdAndRequiredTrueAndStatus(
                 process.getId(), OnboardingDocumentStatus.REJECTED)) {

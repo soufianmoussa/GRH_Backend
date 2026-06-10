@@ -38,4 +38,8 @@ public class PosteEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "poste_travail_id")
     private PosteTravail posteTravail;
+
+    /** Date d'archivage ; {@code null} = poste actif. */
+    @Column(name = "date_archive")
+    private LocalDate dateArchive;
 }

@@ -63,12 +63,20 @@ public class GeminiClient {
      *                                     API is unreachable / errors / returns nothing.
      */
     public String generate(String userMessage, List<ChatMessageDto> history) {
+        return generate(userMessage, history, null);
+    }
+
+    /**
+     * Generate a reply, augmenting the static system instruction with a per-request
+     * {@code dynamicContext} block (live user role, current screen, accessible screens).
+     */
+    public String generate(String userMessage, List<ChatMessageDto> history, String dynamicContext) {
         if (!isConfigured()) {
             throw new ServiceUnavailableException(
                     "L'assistant n'est pas configuré (clé API manquante). Contactez l'administrateur.");
         }
 
-        GeminiRequest payload = buildPayload(userMessage, history);
+        GeminiRequest payload = buildPayload(userMessage, history, dynamicContext);
         String uri = "/models/" + properties.model() + ":generateContent";
 
         try {
@@ -115,14 +123,18 @@ public class GeminiClient {
         return properties.model();
     }
 
-    private GeminiRequest buildPayload(String userMessage, List<ChatMessageDto> history) {
+    private GeminiRequest buildPayload(String userMessage, List<ChatMessageDto> history, String dynamicContext) {
         List<Content> contents = new ArrayList<>();
         for (ChatMessageDto msg : history) {
             contents.add(new Content(msg.role(), List.of(new Part(msg.content()))));
         }
         contents.add(new Content("user", List.of(new Part(userMessage))));
 
-        Content systemInstruction = new Content(null, List.of(new Part(properties.systemInstruction())));
+        String instruction = properties.systemInstruction();
+        if (dynamicContext != null && !dynamicContext.isBlank()) {
+            instruction = instruction + dynamicContext;
+        }
+        Content systemInstruction = new Content(null, List.of(new Part(instruction)));
         GenerationConfig generationConfig =
                 new GenerationConfig(properties.maxOutputTokens(), properties.temperature());
 

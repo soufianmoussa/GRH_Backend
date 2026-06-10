@@ -15,7 +15,8 @@ public interface PosteRepository extends JpaRepository<PosteEntity, Long>,
 
     @Query("""
             SELECT p FROM PosteEntity p
-            WHERE p.id NOT IN (
+            WHERE p.dateArchive IS NULL
+              AND p.id NOT IN (
                 SELECT aap.poste.id FROM AffectationAgentPosteEntity aap
                 WHERE aap.statut = com.example.sirh.modules.organization.enums.StatutAffectation.ACTIVE
             )

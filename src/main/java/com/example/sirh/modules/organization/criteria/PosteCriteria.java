@@ -11,4 +11,7 @@ public class PosteCriteria {
     private Long uniteStructurelleId;
     private Long fonctionId;
     private Long posteTravailId;
+
+    /** Inclure les postes archivés dans les résultats (défaut : false). */
+    private Boolean includeArchived;
 }

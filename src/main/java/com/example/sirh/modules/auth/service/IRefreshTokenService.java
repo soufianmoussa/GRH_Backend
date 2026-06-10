@@ -12,5 +12,8 @@ public interface IRefreshTokenService {
 
     Optional<RefreshToken> findByToken(String token);
 
+    /** Supprime un refresh token (rotation à usage unique). */
+    void deleteToken(RefreshToken token);
+
     void revokeAllUserTokens(Long userId);
 }

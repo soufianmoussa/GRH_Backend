@@ -9,6 +9,12 @@ public class PosteSpecification {
     public static Specification<PosteEntity> build(PosteCriteria c) {
         return (root, query, cb) -> {
             var p = cb.conjunction();
+
+            // Exclure les postes archivés par défaut (sauf includeArchived=true).
+            if (c == null || !Boolean.TRUE.equals(c.getIncludeArchived())) {
+                p = cb.and(p, cb.isNull(root.get("dateArchive")));
+            }
+
             if (c == null) return p;
 
             if (c.getGlobal() != null && !c.getGlobal().isBlank()) {

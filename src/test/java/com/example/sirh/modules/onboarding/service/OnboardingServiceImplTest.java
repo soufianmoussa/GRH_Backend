@@ -45,6 +45,7 @@ class OnboardingServiceImplTest {
     @Mock private OnboardingDtoAssembler assembler;
     @Mock private OnboardingStepService stepService;
     @Mock private OnboardingInvitationService invitationService;
+    @Mock private com.example.sirh.modules.onboarding.service.impl.OnboardingSubmissionValidator submissionValidator;
 
     @InjectMocks
     private OnboardingServiceImpl service;
@@ -92,11 +93,13 @@ class OnboardingServiceImplTest {
     void submitMovesAgentAndOnboardingToPendingValidation() {
         process.setStatus(OnboardingStatus.IN_PROGRESS);
         when(processRepository.findById(200L)).thenReturn(Optional.of(process));
-        when(documentRepository.existsByProcess_IdAndRequiredTrueAndStoredFileIsNull(200L)).thenReturn(false);
-        when(diplomeRepository.countByAgent_Id(anyLong())).thenReturn(1L);
+        // La complétude est désormais déléguée à OnboardingSubmissionValidator (mocké : dossier complet).
         when(assembler.toDetail(process)).thenReturn(OnboardingDetailDto.builder().id(200L).build());
 
         service.submit(200L, admin);
+
+        verify(submissionValidator).validate(process);
+        verify(submissionValidator).syncOnboardingDocuments(process, admin);
 
         assertEquals(OnboardingStatus.PENDING_VALIDATION, process.getStatus());
         assertEquals(AgentStatus.PENDING_VALIDATION, agent.getStatus());

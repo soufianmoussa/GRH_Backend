@@ -33,7 +33,7 @@ public class CoordonneesBancaires {
     @Column(length = 34)
     private String iban;
 
-    @Column(length = 20)
+    @Column(length = 24)
     private String rib;
 
     private LocalDate dateOuverture;

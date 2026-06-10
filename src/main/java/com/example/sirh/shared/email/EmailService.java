@@ -12,7 +12,8 @@ public interface EmailService {
      * Sends a transactional HTML email synchronously.
      *
      * @param request payload describing recipient, subject and body
+     * @return delivery metadata (provider message id, HTTP status, sender used)
      * @throws EmailDeliveryException if the provider rejects the request or is unreachable
      */
-    void send(EmailRequest request);
+    EmailSendResult send(EmailRequest request);
 }

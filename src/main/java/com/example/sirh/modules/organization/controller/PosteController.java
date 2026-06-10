@@ -45,6 +45,16 @@ public class PosteController {
         return service.update(id, request);
     }
 
+    @PatchMapping("/{id}/archive")
+    public PosteDto archive(@PathVariable Long id) {
+        return service.archive(id);
+    }
+
+    @PatchMapping("/{id}/restore")
+    public PosteDto restore(@PathVariable Long id) {
+        return service.restore(id);
+    }
+
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         service.delete(id);

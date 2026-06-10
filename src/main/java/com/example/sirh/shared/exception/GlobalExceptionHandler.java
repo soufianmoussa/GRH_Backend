@@ -249,6 +249,14 @@ public class GlobalExceptionHandler {
         }
 
         if (lower.contains("too long") || lower.contains("value too long") || lower.contains("data truncation")) {
+            // PostgreSQL : "value too long for type character varying(N)" (la colonne n'est pas nommée).
+            // On expose au moins la limite N pour guider l'utilisateur. En temps normal cette erreur ne
+            // doit plus survenir : les DTO portent désormais des @Size alignés sur les colonnes (message par champ).
+            String max = extractVarcharLimit(rootCause);
+            if (max != null) {
+                return "Opération impossible : un champ dépasse la taille maximale autorisée (maximum "
+                        + max + " caractères). Veuillez raccourcir la valeur saisie.";
+            }
             return "Opération impossible : la valeur saisie dépasse la taille maximale autorisée.";
         }
 
@@ -265,6 +273,14 @@ public class GlobalExceptionHandler {
     private String extractConstraintName(String message) {
         Matcher matcher = Pattern
                 .compile("check constraint\\s*[\"'`]([^\"'`]+)[\"'`]", Pattern.CASE_INSENSITIVE)
+                .matcher(message);
+        return matcher.find() ? matcher.group(1) : null;
+    }
+
+    /** Extrait la limite N d'un message de troncature ("character varying(N)" / "varchar(N)"). */
+    private String extractVarcharLimit(String message) {
+        Matcher matcher = Pattern
+                .compile("(?:character varying|varchar)\\s*\\((\\d+)\\)", Pattern.CASE_INSENSITIVE)
                 .matcher(message);
         return matcher.find() ? matcher.group(1) : null;
     }

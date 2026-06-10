@@ -37,8 +37,12 @@ public class OrganigrammeServiceImpl implements OrganigrammeService {
     @Override
     @Transactional(readOnly = true)
     public List<OrganigrammeNodeDto> getOrganigramme() {
-        List<UniteStructurelleEntity> unites = uniteRepository.findAll();
-        List<PosteEntity> postes = posteRepository.findAll();
+        List<UniteStructurelleEntity> unites = uniteRepository.findAll().stream()
+                .filter(u -> u.getDateArchive() == null)
+                .toList();
+        List<PosteEntity> postes = posteRepository.findAll().stream()
+                .filter(p -> p.getDateArchive() == null)
+                .toList();
         List<AffectationAgentPosteEntity> activeAffectations =
                 affectationRepository.findAll().stream()
                         .filter(a -> a.getStatut() == StatutAffectation.ACTIVE)

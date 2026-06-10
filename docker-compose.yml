@@ -53,7 +53,7 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
-      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-900000}
       JWT_REFRESH_EXPIRATION_MS: ${JWT_REFRESH_EXPIRATION_MS:-604800000}
       MINIO_ENDPOINT: http://minio:9000
       # Public URL the browser uses to download files via presigned links.
@@ -65,10 +65,11 @@ services:
       # --- Email (Resend) ---
       EMAIL_PROVIDER: ${EMAIL_PROVIDER:-log}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
-      RESEND_FROM: ${RESEND_FROM:-onboarding@resend.dev}
+      RESEND_FROM: ${RESEND_FROM:-onboarding@soufiane.codes}
       RESEND_FROM_NAME: ${RESEND_FROM_NAME:-Service RH SIRH}
       RESEND_BASE_URL: ${RESEND_BASE_URL:-https://api.resend.com}
-      ONBOARDING_ACTIVATION_URL: ${ONBOARDING_ACTIVATION_URL:-http://localhost:4200/onboarding/activate?token=}
+      RESEND_VERIFIED_DOMAIN: ${RESEND_VERIFIED_DOMAIN:-soufiane.codes}
+      ONBOARDING_ACTIVATION_URL: ${ONBOARDING_ACTIVATION_URL:-http://localhost:4200/activation?token=}
       # --- AI assistant (Google Gemini) ---
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}

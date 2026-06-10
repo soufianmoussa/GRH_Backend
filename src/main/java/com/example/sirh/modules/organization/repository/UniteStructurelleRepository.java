@@ -11,4 +11,7 @@ public interface UniteStructurelleRepository extends JpaRepository<UniteStructur
 
     boolean existsByCode(String code);
     boolean existsByCodeAndIdNot(String code, Long id);
+
+    /** Vrai si l'unité possède au moins une sous-unité non archivée. */
+    boolean existsByParentIdAndDateArchiveIsNull(Long parentId);
 }

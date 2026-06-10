@@ -9,6 +9,12 @@ public class UniteStructurelleSpecification {
     public static Specification<UniteStructurelleEntity> build(UniteStructurelleCriteria c) {
         return (root, query, cb) -> {
             var predicates = cb.conjunction();
+
+            // Exclure les unités archivées par défaut (sauf includeArchived=true).
+            if (c == null || !Boolean.TRUE.equals(c.getIncludeArchived())) {
+                predicates = cb.and(predicates, cb.isNull(root.get("dateArchive")));
+            }
+
             if (c == null) return predicates;
 
             if (c.getGlobal() != null && !c.getGlobal().isBlank()) {

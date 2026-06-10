@@ -14,4 +14,7 @@ public class UniteStructurelleCriteria {
     private String libelle;
     private TypeUniteStructurelle type;
     private Long parentId;
+
+    /** Inclure les unités archivées dans les résultats (défaut : false). */
+    private Boolean includeArchived;
 }

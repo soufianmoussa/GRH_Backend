@@ -34,4 +34,6 @@ public interface StoredFileRepository extends JpaRepository<StoredFile, Long> {
     Optional<StoredFile> findByAgentDocumentId(Long agentDocumentId);
 
     void deleteAllByAgentDocumentId(Long agentDocumentId);
+
+    List<StoredFile> findByAdministrativeActId(Long administrativeActId);
 }
