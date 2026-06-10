@@ -130,17 +130,22 @@ public class AuthServiceImpl implements IAuthService {
     @Override
     @Transactional
     public AuthResponse refreshToken(RefreshTokenRequest request, HttpServletRequest httpRequest) {
-        return refreshTokenService.findByToken(request.refreshToken())
+        // Le refresh token est à usage unique : on vérifie l'ancien, on le supprime, puis on en
+        // émet un nouveau (rotation). Cela limite la fenêtre de rejeu et permet, à terme, la
+        // détection de vol (un token déjà tourné devient introuvable -> 401).
+        RefreshToken current = refreshTokenService.findByToken(request.refreshToken())
                 .map(refreshTokenService::verifyExpiration)
-                .map(RefreshToken::getUser)
-                .map(user -> {
-                    String token = jwtUtil.generateToken(user, user.getMatricule());
-                    List<String> roleNames = extractRoleNames(user);
-                    auditLogService.logAction(user.getUsername(), "REFRESH", "Token rafraîchi", httpRequest);
-                    Long agentId = user.getAgent() != null ? user.getAgent().getId() : null;
-                    return new AuthResponse(token, request.refreshToken(), user.getUsername(), roleNames, user.getMatricule(), agentId, onboardingStatus(user));
-                })
                 .orElseThrow(() -> new InvalidRefreshTokenException("Token de rafraîchissement invalide."));
+
+        User user = current.getUser();
+        refreshTokenService.deleteToken(current);
+        RefreshToken rotated = refreshTokenService.createRefreshToken(user.getId());
+
+        String token = jwtUtil.generateToken(user, user.getMatricule());
+        List<String> roleNames = extractRoleNames(user);
+        auditLogService.logAction(user.getUsername(), "REFRESH", "Token rafraîchi", httpRequest);
+        Long agentId = user.getAgent() != null ? user.getAgent().getId() : null;
+        return new AuthResponse(token, rotated.getToken(), user.getUsername(), roleNames, user.getMatricule(), agentId, onboardingStatus(user));
     }
 
     @Override

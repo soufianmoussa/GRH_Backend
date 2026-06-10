@@ -58,6 +58,12 @@ public class RefreshTokenServiceImpl implements IRefreshTokenService {
 
     @Override
     @Transactional
+    public void deleteToken(RefreshToken token) {
+        refreshTokenRepository.delete(token);
+    }
+
+    @Override
+    @Transactional
     public void revokeAllUserTokens(Long userId) {
         userRepository.findById(userId).ifPresent(user ->
                 refreshTokenRepository.deleteByUser(user)
