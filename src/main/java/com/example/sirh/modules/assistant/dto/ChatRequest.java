@@ -20,7 +20,11 @@ public record ChatRequest(
 
         @Valid
         @Size(max = 20, message = "L'historique de conversation est limité à 20 messages.")
-        List<ChatMessageDto> history
+        List<ChatMessageDto> history,
+
+        /** Navigation context (current role/screen, accessible screens). Optional. */
+        @Valid
+        AssistantContextDto context
 ) {
     public List<ChatMessageDto> safeHistory() {
         return history == null ? List.of() : history;
