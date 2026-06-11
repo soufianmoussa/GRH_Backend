@@ -64,6 +64,8 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final OnboardingStepService stepService;
     private final OnboardingInvitationService invitationService;
     private final OnboardingSubmissionValidator submissionValidator;
+    private final OnboardingConfirmationEmailSender confirmationEmailSender;
+    private final com.example.sirh.modules.onboarding.repository.OnboardingInvitationRepository invitationRepository;
 
     @Value("${minio.bucket}")
     private String bucketName;
@@ -221,7 +223,21 @@ public class OnboardingServiceImpl implements OnboardingService {
         process.setRejectionReason(null);
         stepService.markCompleted(process, OnboardingStepType.VALIDATION, currentUser);
         auditService.log(process, currentUser, "ONBOARDING_VALIDATE", null);
+        // Validation réussie : on prévient l'agent que son espace est prêt. Best-effort (n'annule jamais
+        // la validation). Les re-validations sont impossibles (garde PENDING_VALIDATION ci-dessus) -> pas de doublon.
+        notifyAgentAccountReady(process);
         return assembler.toDetail(process);
+    }
+
+    /** Resolves the agent's email (account username) and sends the "account ready" confirmation. */
+    private void notifyAgentAccountReady(OnboardingProcess process) {
+        String email = invitationRepository.findFirstByProcess_IdOrderByCreatedAtDesc(process.getId())
+                .map(inv -> inv.getUser() != null ? inv.getUser().getUsername() : null)
+                .orElse(null);
+        Agent agent = process.getAgent();
+        String agentName = ((agent.getPrenom() == null ? "" : agent.getPrenom()) + " "
+                + (agent.getNom() == null ? "" : agent.getNom())).trim();
+        confirmationEmailSender.sendAccountReady(email, agentName);
     }
 
     @Override
