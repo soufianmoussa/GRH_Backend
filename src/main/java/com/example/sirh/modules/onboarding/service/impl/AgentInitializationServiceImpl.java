@@ -91,8 +91,10 @@ public class AgentInitializationServiceImpl implements AgentInitializationServic
         if (echelon.getEchelle() != null && !echelon.getEchelle().getId().equals(echelle.getId())) {
             throw new BadRequestException("L'echelon ne correspond pas a l'echelle selectionnee");
         }
-        if (request.getPosteId() != null && !posteRepository.existsById(request.getPosteId())) {
-            throw new ResourceNotFoundException("Poste introuvable id=" + request.getPosteId());
+        com.example.sirh.modules.organization.entity.PosteEntity poste = null;
+        if (request.getPosteId() != null) {
+            poste = posteRepository.findById(request.getPosteId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Poste introuvable id=" + request.getPosteId()));
         }
 
         Agent agent = new Agent();
@@ -125,6 +127,7 @@ public class AgentInitializationServiceImpl implements AgentInitializationServic
         OnboardingProcess process = OnboardingProcess.builder()
                 .agent(agent)
                 .matricule(matricule)
+                .poste(poste)
                 .completionMode(OnboardingCompletionMode.SELF_SERVICE)
                 .status(OnboardingStatus.PROFILE_INCOMPLETE)
                 .currentStep(OnboardingStepType.ACCOUNT_ACTIVATION)

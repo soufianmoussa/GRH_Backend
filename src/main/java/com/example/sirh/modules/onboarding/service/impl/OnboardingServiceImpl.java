@@ -66,6 +66,8 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final OnboardingSubmissionValidator submissionValidator;
     private final OnboardingConfirmationEmailSender confirmationEmailSender;
     private final com.example.sirh.modules.onboarding.repository.OnboardingInvitationRepository invitationRepository;
+    private final com.example.sirh.modules.organization.service.AffectationAgentPosteService affectationService;
+    private final com.example.sirh.modules.organization.repository.PosteRepository posteRepository;
 
     @Value("${minio.bucket}")
     private String bucketName;
@@ -214,6 +216,10 @@ public class OnboardingServiceImpl implements OnboardingService {
             throw new BadRequestException("Tous les documents obligatoires doivent etre valides");
         }
         Agent agent = process.getAgent();
+        // Affectation automatique au poste choisi à l'invitation. En cas de problème (poste supprimé,
+        // archivé ou déjà occupé), on lève une erreur : la transaction est annulée -> la validation est
+        // bloquée tant que l'Admin n'a pas corrigé le poste. (À placer avant les mutations d'état.)
+        assignInitialPoste(process, agent, currentUser);
         agent.setStatus(AgentStatus.ACTIVE);
         agentRepository.save(agent);
 
@@ -227,6 +233,36 @@ public class OnboardingServiceImpl implements OnboardingService {
         // la validation). Les re-validations sont impossibles (garde PENDING_VALIDATION ci-dessus) -> pas de doublon.
         notifyAgentAccountReady(process);
         return assembler.toDetail(process);
+    }
+
+    /**
+     * Crée l'affectation de l'agent au poste prévu lors de l'invitation (poste + unité via le poste,
+     * + entrée d'historique). Lève une erreur explicite si le poste a été supprimé, archivé ou est
+     * déjà occupé, afin de bloquer la validation et inviter l'Admin à choisir un autre poste.
+     */
+    private void assignInitialPoste(OnboardingProcess process, Agent agent, User actor) {
+        if (process.getPoste() == null) {
+            return; // Aucun poste prévu à l'invitation : rien à affecter (flux historique).
+        }
+        Long posteId = process.getPoste().getId();
+        var poste = posteRepository.findById(posteId)
+                .orElseThrow(() -> new BadRequestException(
+                        "Le poste prevu pour cet agent n'existe plus. Veuillez selectionner un nouveau poste avant de valider."));
+        if (poste.getDateArchive() != null) {
+            throw new BadRequestException(
+                    "Le poste prevu (" + poste.getLibelleDuPoste() + ") est archive/inactif. "
+                            + "Veuillez selectionner un autre poste avant de valider.");
+        }
+        // Délègue au service d'affectation : gère l'historique et refuse un poste déjà occupé
+        // (ConflictException sur chevauchement) -> la validation est alors bloquée.
+        affectationService.create(com.example.sirh.modules.organization.dto.AffectationAgentPosteCreateRequest.builder()
+                .agentId(agent.getId())
+                .posteId(posteId)
+                .dateDebut(java.time.LocalDate.now())
+                .motif("Affectation initiale (onboarding)")
+                .build());
+        auditService.log(process, actor, "ONBOARDING_POSTE_ASSIGNED",
+                "{\"posteId\":" + posteId + "}");
     }
 
     /** Resolves the agent's email (account username) and sends the "account ready" confirmation. */

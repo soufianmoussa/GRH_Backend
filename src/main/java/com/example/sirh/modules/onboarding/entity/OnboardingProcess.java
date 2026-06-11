@@ -3,6 +3,7 @@ package com.example.sirh.modules.onboarding.entity;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.agent.entity.MatriculeEntity;
 import com.example.sirh.modules.auth.entity.User;
+import com.example.sirh.modules.organization.entity.PosteEntity;
 import com.example.sirh.modules.onboarding.enums.OnboardingCompletionMode;
 import com.example.sirh.modules.onboarding.enums.OnboardingStatus;
 import com.example.sirh.modules.onboarding.enums.OnboardingStepType;
@@ -33,6 +34,12 @@ public class OnboardingProcess {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "matricule_id", nullable = false)
     private MatriculeEntity matricule;
+
+    /** Poste prévu pour l'agent, choisi par l'Admin à l'invitation ; l'affectation réelle est
+     *  créée automatiquement à la validation finale du dossier. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "poste_id")
+    private PosteEntity poste;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "completion_mode", nullable = false, length = 30)

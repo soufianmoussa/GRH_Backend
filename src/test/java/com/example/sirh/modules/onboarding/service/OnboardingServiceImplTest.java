@@ -48,6 +48,8 @@ class OnboardingServiceImplTest {
     @Mock private com.example.sirh.modules.onboarding.service.impl.OnboardingSubmissionValidator submissionValidator;
     @Mock private com.example.sirh.modules.onboarding.service.impl.OnboardingConfirmationEmailSender confirmationEmailSender;
     @Mock private com.example.sirh.modules.onboarding.repository.OnboardingInvitationRepository invitationRepository;
+    @Mock private com.example.sirh.modules.organization.service.AffectationAgentPosteService affectationService;
+    @Mock private com.example.sirh.modules.organization.repository.PosteRepository posteRepository;
 
     @InjectMocks
     private OnboardingServiceImpl service;
