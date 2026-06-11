@@ -5,6 +5,7 @@ import com.example.sirh.modules.auth.entity.User;
 import com.example.sirh.modules.onboarding.dto.InvitationStatusDto;
 import com.example.sirh.modules.onboarding.dto.OnboardingDetailDto;
 import com.example.sirh.modules.onboarding.dto.OnboardingInitializeRequest;
+import com.example.sirh.modules.onboarding.dto.OnboardingInvitationUpdateRequest;
 import com.example.sirh.modules.onboarding.dto.OnboardingRejectRequest;
 import com.example.sirh.modules.onboarding.service.AgentInitializationService;
 import com.example.sirh.modules.onboarding.service.OnboardingInvitationService;
@@ -108,5 +109,18 @@ public class AdminOnboardingController {
     @GetMapping("/{id}/invitation-status")
     public InvitationStatusDto invitationStatus(@PathVariable Long id) {
         return invitationService.getInvitationStatus(id);
+    }
+
+    @PutMapping("/{id}/invitation")
+    public InvitationStatusDto updateInvitation(@PathVariable Long id,
+                                                @Valid @RequestBody OnboardingInvitationUpdateRequest request,
+                                                @AuthenticationPrincipal User currentUser) {
+        return invitationService.updateInvitationEmail(id, request.email(), currentUser);
+    }
+
+    @DeleteMapping("/{id}/invitation")
+    public InvitationStatusDto cancelInvitation(@PathVariable Long id,
+                                                @AuthenticationPrincipal User currentUser) {
+        return invitationService.cancelInvitation(id, currentUser);
     }
 }
