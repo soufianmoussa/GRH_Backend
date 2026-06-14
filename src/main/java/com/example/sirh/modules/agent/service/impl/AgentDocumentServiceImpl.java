@@ -65,6 +65,19 @@ public class AgentDocumentServiceImpl implements AgentDocumentService {
         return toDtoWithFile(entity);
     }
 
+    /**
+     * Types métiers dont un agent ne possède qu'UN exemplaire. Pour ceux-ci, {@link #create}
+     * est idempotent : si un document du même type existe déjà, on le réutilise au lieu d'insérer
+     * une nouvelle ligne. Cela évite la duplication des documents (et des objets MinIO) lorsque la
+     * couche appelante redéclenche une création (ex. carte d'état du composant d'upload périmé).
+     */
+    private static final Set<com.example.sirh.modules.agent.enums.AgentDocumentType> UNIQUE_PER_AGENT_TYPES = Set.of(
+            com.example.sirh.modules.agent.enums.AgentDocumentType.CARTE_NATIONALE,
+            com.example.sirh.modules.agent.enums.AgentDocumentType.PHOTO_PROFIL,
+            com.example.sirh.modules.agent.enums.AgentDocumentType.ATTESTATION_RIB,
+            com.example.sirh.modules.agent.enums.AgentDocumentType.ACTE_MARIAGE
+    );
+
     @Override
     @Transactional
     public AgentDocumentDto create(AgentDocumentCreateUpdateRequest request) {
@@ -73,10 +86,50 @@ public class AgentDocumentServiceImpl implements AgentDocumentService {
 
         validateDates(request);
 
+        // Idempotence anti-doublon : on réutilise un document existant plutôt que d'en créer un nouveau.
+        // Le fichier éventuel sera remplacé proprement via uploadFile (qui purge l'ancien objet MinIO).
+        //  - Types uniques par agent (CIN, photo, RIB, acte de mariage) : identité = (agent, type).
+        //  - Acte de naissance (un par enfant) : identité = (agent, type, description) où la description
+        //    porte la clé de l'enfant (CIN ou "prénom nom"). Description vide => pas de dédup (cas générique).
+        AgentDocumentEntity existing = findReusableDocument(agent.getId(), request);
+        if (existing != null) {
+            mapper.updateEntityFromRequest(request, existing);
+            return toDtoWithFile(repository.save(existing));
+        }
+
         AgentDocumentEntity entity = mapper.toEntity(request);
         entity.setAgent(agent);
         AgentDocumentEntity saved = repository.save(entity);
         return toDtoWithFile(saved);
+    }
+
+    /**
+     * Finds an existing document of the agent that the incoming create request should reuse
+     * (anti-duplication), or {@code null} when a brand-new row is legitimate.
+     */
+    private AgentDocumentEntity findReusableDocument(Long agentId, AgentDocumentCreateUpdateRequest request) {
+        var type = request.getDocumentType();
+        if (type == null) {
+            return null;
+        }
+        var candidates = repository.findByAgent_IdOrderByCreatedAtDesc(agentId).stream()
+                .filter(d -> d.getDocumentType() == type);
+
+        if (UNIQUE_PER_AGENT_TYPES.contains(type)) {
+            return candidates.findFirst().orElse(null);
+        }
+        // Acte de naissance : dédup par enfant via la description (clé CIN ou "prénom nom").
+        if (type == com.example.sirh.modules.agent.enums.AgentDocumentType.ACTE_NAISSANCE) {
+            String key = request.getDescription() == null ? "" : request.getDescription().trim();
+            if (key.isEmpty()) {
+                return null; // pas de clé fiable -> on laisse créer (comportement générique)
+            }
+            return candidates
+                    .filter(d -> key.equalsIgnoreCase(d.getDescription() == null ? "" : d.getDescription().trim()))
+                    .findFirst()
+                    .orElse(null);
+        }
+        return null;
     }
 
     @Override

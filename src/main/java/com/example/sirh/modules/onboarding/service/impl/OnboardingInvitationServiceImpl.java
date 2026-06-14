@@ -114,6 +114,51 @@ public class OnboardingInvitationServiceImpl implements OnboardingInvitationServ
 
     @Override
     @Transactional
+    public InvitationStatusDto cancelInvitation(Long onboardingId, User currentUser) {
+        OnboardingProcess process = findProcess(onboardingId);
+        OnboardingInvitation latest = invitationRepository.findFirstByProcess_IdOrderByCreatedAtDesc(onboardingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Invitation introuvable pour ce dossier"));
+        if (latest.getStatus() == OnboardingInvitationStatus.USED) {
+            throw new BadRequestException("Cette invitation a deja ete activee et ne peut pas etre annulee");
+        }
+        // Révoque toutes les invitations encore en attente du dossier (trace dans l'audit log).
+        revokePendingInvitations(process, currentUser, "INVITATION_CANCELLED");
+        return toStatus(invitationRepository.findFirstByProcess_IdOrderByCreatedAtDesc(onboardingId).orElse(latest));
+    }
+
+    @Override
+    @Transactional
+    public InvitationStatusDto updateInvitationEmail(Long onboardingId, String email, User currentUser) {
+        OnboardingProcess process = findProcess(onboardingId);
+        OnboardingInvitation latest = invitationRepository.findFirstByProcess_IdOrderByCreatedAtDesc(onboardingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Invitation introuvable pour ce dossier"));
+        if (latest.getStatus() == OnboardingInvitationStatus.USED) {
+            throw new BadRequestException("Cette invitation a deja ete activee : l'email ne peut plus etre modifie");
+        }
+
+        User agentUser = userRepository.findByAgentId(process.getAgent().getId()).stream()
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Compte agent introuvable pour ce dossier"));
+
+        String newEmail = email == null ? "" : email.trim();
+        String previousEmail = agentUser.getUsername();
+        if (!newEmail.equalsIgnoreCase(previousEmail) && userRepository.existsByUsername(newEmail)) {
+            throw new BadRequestException("Cet email est deja utilise par un autre compte");
+        }
+
+        // L'email est aussi l'identifiant de connexion (username) du compte agent.
+        agentUser.setUsername(newEmail);
+        userRepository.save(agentUser);
+        auditService.log(process, currentUser, "INVITATION_UPDATED",
+                "{\"from\":\"" + maskEmail(previousEmail) + "\",\"to\":\"" + maskEmail(newEmail) + "\"}");
+
+        // Réémet une invitation vers l'email corrigé (révoque l'ancienne, envoie un nouveau lien).
+        OnboardingInvitationDispatch dispatch = createInvitation(process, agentUser, newEmail, currentUser);
+        return toStatus(dispatch.invitation());
+    }
+
+    @Override
+    @Transactional
     public InvitationStatusDto getInvitationStatus(Long onboardingId) {
         OnboardingInvitation invitation = invitationRepository.findFirstByProcess_IdOrderByCreatedAtDesc(onboardingId)
                 .orElseThrow(() -> new ResourceNotFoundException("Invitation introuvable pour ce dossier"));
