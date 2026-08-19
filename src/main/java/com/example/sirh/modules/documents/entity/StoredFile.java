@@ -83,4 +83,25 @@ public class StoredFile {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "administrative_act_id")
     private AdministrativeAct administrativeAct;
+
+    // --- Vérification OCR (Azure Document Intelligence) -----------------------
+    // Attachée au fichier, donc utilisable par tout module qui fait relire une pièce.
+    // L'onboarding fait exception : son verdict vit sur sa ligne de revue
+    // (`onboarding_documents`), qui portait déjà ces colonnes avant l'intégration OCR.
+
+    @Column(name = "verification_status", length = 40)
+    private String verificationStatus;
+
+    /** Détail ligne à ligne de la confrontation, sérialisé en JSON ({@code DocumentFieldCheck[]}). */
+    @Column(name = "verification_details_json", columnDefinition = "TEXT")
+    private String verificationDetailsJson;
+
+    @Column(name = "verification_message", length = 500)
+    private String verificationMessage;
+
+    @Column(name = "verification_confidence", precision = 5, scale = 4)
+    private java.math.BigDecimal verificationConfidence;
+
+    @Column(name = "verified_at")
+    private LocalDateTime verifiedAt;
 }
