@@ -9,12 +9,20 @@ import com.example.sirh.modules.auth.entity.User;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.modules.documents.service.MinioStorageService;
 import com.example.sirh.modules.diplomas.repository.DiplomeRepository;
+import com.example.sirh.modules.agent.enums.AgentDocumentType;
+import com.example.sirh.modules.onboarding.dto.OnboardingAssistantContextDto;
 import com.example.sirh.modules.onboarding.dto.OnboardingDetailDto;
+import com.example.sirh.modules.onboarding.entity.OnboardingDocument;
 import com.example.sirh.modules.onboarding.entity.OnboardingProcess;
+import com.example.sirh.modules.onboarding.entity.OnboardingStep;
 import com.example.sirh.modules.onboarding.enums.OnboardingCompletionMode;
+import com.example.sirh.modules.onboarding.enums.OnboardingDocumentStatus;
 import com.example.sirh.modules.onboarding.enums.OnboardingStatus;
+import com.example.sirh.modules.onboarding.enums.OnboardingStepStatus;
+import com.example.sirh.modules.onboarding.enums.OnboardingStepType;
 import com.example.sirh.modules.onboarding.repository.OnboardingDocumentRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingProcessRepository;
+import com.example.sirh.modules.onboarding.repository.OnboardingStepRepository;
 import com.example.sirh.modules.onboarding.service.impl.OnboardingDtoAssembler;
 import com.example.sirh.modules.onboarding.service.impl.OnboardingServiceImpl;
 import com.example.sirh.shared.exception.BadRequestException;
@@ -25,6 +33,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,6 +45,7 @@ class OnboardingServiceImplTest {
 
     @Mock private OnboardingProcessRepository processRepository;
     @Mock private OnboardingDocumentRepository documentRepository;
+    @Mock private OnboardingStepRepository stepRepository;
     @Mock private StoredFileRepository storedFileRepository;
     @Mock private AgentRepository agentRepository;
     @Mock private AgentCreationService agentCreationService;
@@ -46,6 +56,9 @@ class OnboardingServiceImplTest {
     @Mock private OnboardingStepService stepService;
     @Mock private OnboardingInvitationService invitationService;
     @Mock private com.example.sirh.modules.onboarding.service.impl.OnboardingSubmissionValidator submissionValidator;
+    @Mock private OnboardingDocumentOcrService ocrService;
+    @Mock private com.example.sirh.modules.agent.repository.AgentDocumentRepository agentDocumentRepository;
+    @Mock private com.example.sirh.modules.agent.service.AgentDocumentService agentDocumentService;
     @Mock private com.example.sirh.modules.onboarding.service.impl.OnboardingConfirmationEmailSender confirmationEmailSender;
     @Mock private com.example.sirh.modules.onboarding.repository.OnboardingInvitationRepository invitationRepository;
     @Mock private com.example.sirh.modules.organization.service.AffectationAgentPosteService affectationService;
@@ -136,6 +149,45 @@ class OnboardingServiceImplTest {
         assertEquals(OnboardingStatus.VALIDATED, process.getStatus());
         assertEquals(admin, process.getValidatedBy());
         verify(agentRepository).save(agent);
+    }
+
+    @Test
+    void describeForAssistantBuildsScopedSnapshotForOwnAgent() {
+        process.setStatus(OnboardingStatus.IN_PROGRESS);
+        process.setCurrentStep(OnboardingStepType.DOCUMENTS);
+        User agentUser = User.builder().id(7L).username("agent").agent(agent).build();
+
+        when(processRepository.findByAgent_Id(100L)).thenReturn(Optional.of(process));
+        OnboardingStep profileStep = OnboardingStep.builder()
+                .stepType(OnboardingStepType.PROFILE).status(OnboardingStepStatus.COMPLETED).build();
+        OnboardingStep documentsStep = OnboardingStep.builder()
+                .stepType(OnboardingStepType.DOCUMENTS).status(OnboardingStepStatus.IN_PROGRESS).build();
+        when(stepRepository.findByProcess_IdOrderByIdAsc(200L)).thenReturn(List.of(profileStep, documentsStep));
+        when(submissionValidator.collectMissing(process)).thenReturn(List.of("Photo de profil"));
+
+        OnboardingDocument rejected = OnboardingDocument.builder()
+                .documentType(AgentDocumentType.ACTE_MARIAGE).title("Acte de mariage")
+                .status(OnboardingDocumentStatus.REJECTED).rejectionReason("Document illisible").build();
+        OnboardingDocument ok = OnboardingDocument.builder()
+                .documentType(AgentDocumentType.PHOTO_PROFIL).title("Photo de profil")
+                .status(OnboardingDocumentStatus.PENDING_REVIEW).build();
+        when(documentRepository.findByProcess_IdOrderByIdAsc(200L)).thenReturn(List.of(rejected, ok));
+        when(documentRepository.existsByProcess_IdAndRequiredTrueAndStatus(200L, OnboardingDocumentStatus.REJECTED))
+                .thenReturn(true);
+        when(stepService.computeProgressPercent(200L)).thenReturn(50);
+
+        OnboardingAssistantContextDto snapshot = service.describeForAssistant(agentUser);
+
+        assertEquals("IN_PROGRESS", snapshot.status());
+        assertEquals("DOCUMENTS", snapshot.currentStep());
+        assertEquals(50, snapshot.progressPercent());
+        assertEquals(List.of("PROFILE"), snapshot.completedSteps());
+        assertEquals(List.of("Photo de profil"), snapshot.missingItems());
+        assertEquals(1, snapshot.rejectedDocuments().size());
+        assertEquals("Acte de mariage", snapshot.rejectedDocuments().get(0).title());
+        assertEquals("Document illisible", snapshot.rejectedDocuments().get(0).reason());
+        // Missing items + a rejected required document => submission must be blocked.
+        assertFalse(snapshot.canSubmit());
     }
 
     @Test

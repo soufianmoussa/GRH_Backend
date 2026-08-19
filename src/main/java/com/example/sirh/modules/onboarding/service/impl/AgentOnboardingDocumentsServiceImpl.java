@@ -14,18 +14,13 @@ import com.example.sirh.modules.diplomas.dto.DiplomeDto;
 import com.example.sirh.modules.diplomas.entity.DiplomeEntity;
 import com.example.sirh.modules.diplomas.repository.DiplomeRepository;
 import com.example.sirh.modules.diplomas.service.DiplomeService;
-import com.example.sirh.modules.documents.entity.StoredFile;
-import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.modules.onboarding.dto.OnboardingCinRequest;
 import com.example.sirh.modules.onboarding.dto.OnboardingDiplomeRequest;
 import com.example.sirh.modules.onboarding.dto.OnboardingDocumentsBundleDto;
 import com.example.sirh.modules.onboarding.dto.OnboardingFormationRequest;
-import com.example.sirh.modules.onboarding.entity.OnboardingDocument;
 import com.example.sirh.modules.onboarding.entity.OnboardingProcess;
-import com.example.sirh.modules.onboarding.enums.OnboardingDocumentStatus;
 import com.example.sirh.modules.onboarding.enums.OnboardingStatus;
 import com.example.sirh.modules.onboarding.enums.OnboardingStepType;
-import com.example.sirh.modules.onboarding.repository.OnboardingDocumentRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingProcessRepository;
 import com.example.sirh.modules.onboarding.service.AgentOnboardingDocumentsService;
 import com.example.sirh.modules.onboarding.service.OnboardingAuditService;
@@ -43,8 +38,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -52,7 +45,6 @@ import java.util.List;
 public class AgentOnboardingDocumentsServiceImpl implements AgentOnboardingDocumentsService {
 
     private final OnboardingProcessRepository processRepository;
-    private final OnboardingDocumentRepository onboardingDocumentRepository;
     private final AgentRepository agentRepository;
     private final AgentDocumentRepository agentDocumentRepository;
     private final AgentDocumentService agentDocumentService;
@@ -60,9 +52,9 @@ public class AgentOnboardingDocumentsServiceImpl implements AgentOnboardingDocum
     private final DiplomeService diplomeService;
     private final FormationRepository formationRepository;
     private final FormationService formationService;
-    private final StoredFileRepository storedFileRepository;
     private final OnboardingStepService stepService;
     private final OnboardingAuditService auditService;
+    private final OnboardingSubmissionValidator submissionValidator;
 
     @Override
     @Transactional(readOnly = true)
@@ -119,7 +111,10 @@ public class AgentOnboardingDocumentsServiceImpl implements AgentOnboardingDocum
         }
         AgentDocumentDto dto = agentDocumentService.uploadFile(cin.getId(), file);
 
-        linkSeededOnboardingCinDocument(process, currentUser);
+        // Rattache la ligne de revue CIN au fichier qui vient d'être stocké. L'ancienne implémentation
+        // reprenait « le dernier StoredFile AGENT_DOCUMENT de l'agent » et pouvait donc pointer sur le
+        // RIB ou la photo ; le pont travaille désormais document par document.
+        submissionValidator.syncOnboardingDocuments(process, currentUser);
 
         stepService.markInProgress(process, OnboardingStepType.DOCUMENTS);
         bumpStatus(process);
@@ -218,32 +213,6 @@ public class AgentOnboardingDocumentsServiceImpl implements AgentOnboardingDocum
         formationService.delete(formationId);
         auditService.log(process, currentUser, "SELF_FORMATION_DELETE",
                 "{\"formationId\":" + formationId + "}");
-    }
-
-    /** Re-points the seeded CARTE_NATIONALE OnboardingDocument to the same StoredFile so legacy validation passes. */
-    private void linkSeededOnboardingCinDocument(OnboardingProcess process, User currentUser) {
-        List<OnboardingDocument> docs = onboardingDocumentRepository.findByProcess_IdOrderByIdAsc(process.getId());
-        OnboardingDocument cinDoc = docs.stream()
-                .filter(d -> d.getDocumentType() == AgentDocumentType.CARTE_NATIONALE)
-                .findFirst()
-                .orElse(null);
-        if (cinDoc == null) {
-            return;
-        }
-        StoredFile latest = storedFileRepository.findAll().stream()
-                .filter(f -> f.getAgent() != null
-                        && f.getAgent().getId().equals(process.getAgent().getId())
-                        && f.getFileCategory() != null
-                        && "AGENT_DOCUMENT".equals(f.getFileCategory().name()))
-                .max(Comparator.comparing(StoredFile::getUploadedAt))
-                .orElse(null);
-        if (latest != null) {
-            cinDoc.setStoredFile(latest);
-            cinDoc.setUploadedBy(currentUser);
-            cinDoc.setUploadedAt(LocalDateTime.now());
-            cinDoc.setStatus(OnboardingDocumentStatus.PENDING_REVIEW);
-            cinDoc.setRejectionReason(null);
-        }
     }
 
     private DiplomeCreateUpdateRequest toDiplomePayload(OnboardingDiplomeRequest req, Long agentId) {

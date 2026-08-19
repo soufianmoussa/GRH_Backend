@@ -87,6 +87,21 @@ public class AdminOnboardingController {
         return onboardingService.rejectDocument(id, documentId, request.reason(), currentUser);
     }
 
+    /** Vérification OCR d'une pièce : extraction Azure puis confrontation à la fiche de l'agent. */
+    @PostMapping("/{id}/documents/{documentId}/analyze")
+    public OnboardingDetailDto analyzeDocument(@PathVariable Long id,
+                                               @PathVariable Long documentId,
+                                               @AuthenticationPrincipal User currentUser) {
+        return onboardingService.analyzeDocument(id, documentId, currentUser);
+    }
+
+    /** Vérification OCR de toutes les pièces du dossier en une passe. */
+    @PostMapping("/{id}/documents/analyze")
+    public OnboardingDetailDto analyzeAllDocuments(@PathVariable Long id,
+                                                   @AuthenticationPrincipal User currentUser) {
+        return onboardingService.analyzeAllDocuments(id, currentUser);
+    }
+
     @PostMapping("/{id}/validate")
     public OnboardingDetailDto validateOnboarding(@PathVariable Long id,
                                                   @AuthenticationPrincipal User currentUser) {
