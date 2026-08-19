@@ -109,6 +109,47 @@ public class GlobalExceptionHandler {
             Map.entry("niveauScolaire", "Niveau scolaire")
     );
 
+    /**
+     * Corps de requête illisible ou incompatible (JSON malformé, valeur inconnue pour une
+     * énumération, date au mauvais format).
+     *
+     * <p>Sans ce gestionnaire, l'exception tombait dans le filet générique et remontait en
+     * <b>500 accompagné d'une trace complète</b>, alors qu'il s'agit d'une erreur du client.
+     * On renvoie désormais un 400 portant un message exploitable — pour une énumération, la
+     * liste des valeurs acceptées.</p>
+     */
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> handleUnreadableBody(
+            org.springframework.http.converter.HttpMessageNotReadableException ex,
+            HttpServletRequest request) {
+
+        log.warn("Corps de requête invalide sur {} : {}", request.getRequestURI(), ex.getMessage());
+
+        ApiError apiError = ApiError.of(
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                describeUnreadableBody(ex),
+                request.getRequestURI(),
+                List.of()
+        );
+        return ResponseEntity.badRequest().body(apiError);
+    }
+
+    /** Message lisible : on nomme le champ fautif et, pour une énumération, les valeurs admises. */
+    private String describeUnreadableBody(org.springframework.http.converter.HttpMessageNotReadableException ex) {
+        Throwable cause = ex.getMostSpecificCause();
+        String text = cause == null ? "" : String.valueOf(cause.getMessage());
+
+        Matcher enumMatch = Pattern
+                .compile("from String \"([^\"]*)\".*?accepted for Enum class: \\[([^]]*)]", Pattern.DOTALL)
+                .matcher(text);
+        if (enumMatch.find()) {
+            return "La valeur « " + enumMatch.group(1) + " » n'est pas reconnue. "
+                    + "Valeurs acceptées : " + enumMatch.group(2) + ".";
+        }
+        return "Le format des données envoyées est invalide. Vérifiez les champs du formulaire.";
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidationErrors(MethodArgumentNotValidException ex, HttpServletRequest request) {
         List<String> details = ex.getBindingResult()
