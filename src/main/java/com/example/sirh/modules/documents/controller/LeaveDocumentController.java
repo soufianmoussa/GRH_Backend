@@ -31,6 +31,12 @@ public class LeaveDocumentController {
         return ResponseEntity.ok(leaveDocumentService.getByDemande(demandeId));
     }
 
+    /** Relance la vérification OCR d'un justificatif (identité de l'agent + dates du congé). */
+    @PostMapping("/documents/{fileId}/verify")
+    public ResponseEntity<StoredFileDto> verify(@PathVariable Long fileId) {
+        return ResponseEntity.ok(leaveDocumentService.verify(fileId));
+    }
+
     @DeleteMapping("/documents/{fileId}")
     public ResponseEntity<Void> delete(@PathVariable Long fileId) {
         leaveDocumentService.delete(fileId);

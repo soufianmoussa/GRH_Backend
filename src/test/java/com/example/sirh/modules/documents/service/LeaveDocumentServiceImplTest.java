@@ -40,6 +40,8 @@ class LeaveDocumentServiceImplTest {
     private MinioStorageService minioStorageService;
     @Mock
     private StoredFileMapper storedFileMapper;
+    @Mock
+    private com.example.sirh.modules.documents.ocr.StoredFileVerifier verifier;
 
     @InjectMocks
     private LeaveDocumentServiceImpl leaveDocumentService;
@@ -47,6 +49,10 @@ class LeaveDocumentServiceImplTest {
     @BeforeEach
     void setUp() {
         ReflectionTestUtils.setField(leaveDocumentService, "bucketName", "test-bucket");
+        // La verification OCR est un enrichissement : elle renvoie le fichier tel quel.
+        lenient().when(verifier.verifyAndStore(any(), any(), any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        lenient().when(verifier.readChecks(any())).thenReturn(List.of());
     }
 
     @Test
