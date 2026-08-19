@@ -20,6 +20,9 @@ import java.util.List;
  * @param currentScreen    the human label of the current screen.
  * @param locale           UI language code (e.g. {@code fr}, {@code en}, {@code ar}).
  * @param accessibleScreens the screens reachable by the current role.
+ * @param onboardingMode   {@code true} when the user is inside the pre-validation onboarding
+ *                         flow. A hint only: the backend still enriches the prompt with the
+ *                         agent's onboarding state solely from the JWT-resolved agent.
  */
 public record AssistantContextDto(
         @Size(max = 40) String activeRole,
@@ -30,10 +33,17 @@ public record AssistantContextDto(
 
         @Valid
         @Size(max = 120, message = "Trop d'écrans transmis dans le contexte.")
-        List<NavScreenDto> accessibleScreens
+        List<NavScreenDto> accessibleScreens,
+
+        Boolean onboardingMode
 ) {
     public List<String> safeRoles() {
         return roles == null ? List.of() : roles;
+    }
+
+    /** Null-safe view of the onboarding-mode hint. */
+    public boolean isOnboardingMode() {
+        return Boolean.TRUE.equals(onboardingMode);
     }
 
     public List<NavScreenDto> safeAccessibleScreens() {
