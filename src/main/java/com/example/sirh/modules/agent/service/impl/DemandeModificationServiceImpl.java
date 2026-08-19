@@ -7,6 +7,9 @@ import com.example.sirh.modules.agent.dto.DemandeModificationDto;
 import com.example.sirh.modules.agent.entity.*;
 import com.example.sirh.modules.agent.entity.DemandeModification;
 import com.example.sirh.modules.documents.entity.StoredFile;
+import com.example.sirh.modules.documents.ocr.ExpectedField;
+import com.example.sirh.modules.documents.ocr.OcrModel;
+import com.example.sirh.modules.documents.ocr.StoredFileVerifier;
 import com.example.sirh.modules.agent.enums.*;
 import com.example.sirh.modules.documents.enums.FileCategory;
 import com.example.sirh.shared.exception.BadRequestException;
@@ -47,6 +50,7 @@ public class DemandeModificationServiceImpl implements DemandeModificationServic
     private final MinioStorageService minioStorageService;
     private final ISecurityScopeService scopeService;
     private final ObjectMapper objectMapper;
+    private final StoredFileVerifier verifier;
 
     @Value("${minio.bucket}")
     private String bucketName;
@@ -107,9 +111,70 @@ public class DemandeModificationServiceImpl implements DemandeModificationServic
                 .agent(agent)
                 .demandeModification(demande)
                 .build();
-        storedFileRepository.save(storedFile);
+        storedFile = storedFileRepository.save(storedFile);
+
+        // Vérification OCR immédiate : l'administrateur trouve la demande déjà annotée.
+        // Best-effort par construction (voir StoredFileVerifier) — une panne d'Azure ne doit
+        // jamais empêcher l'agent de déposer sa demande.
+        verifier.verifyAndStore(storedFile, OcrModel.READ, expectationsFor(demande, agent));
 
         return toDto(demande);
+    }
+
+    /**
+     * Vérification OCR relancée manuellement par l'administrateur, quand la première analyse a
+     * échoué ou que le document a été jugé illisible.
+     */
+    @Override
+    @Transactional
+    public DemandeModificationDto verifyDocument(Long demandeId) {
+        DemandeModification demande = demandeModificationRepository.findById(demandeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Demande introuvable id=" + demandeId));
+        List<StoredFile> files = storedFileRepository.findByDemandeModificationId(demandeId);
+        if (files.isEmpty()) {
+            throw new BadRequestException("Cette demande ne comporte aucun document à analyser");
+        }
+        if (!verifier.isEnabled()) {
+            throw new com.example.sirh.shared.exception.ServiceUnavailableException(
+                    "La vérification OCR n'est pas configurée (endpoint ou clé Azure manquants). "
+                            + "Contactez l'administrateur.");
+        }
+        List<ExpectedField> expectations = expectationsFor(demande, demande.getAgent());
+        files.forEach(f -> verifier.verifyAndStore(f, OcrModel.READ, expectations));
+        return toDto(demande);
+    }
+
+    /**
+     * Ce que le document justificatif doit confirmer.
+     *
+     * <p>Point clé : on confronte le document à ce que l'agent <b>demande</b> (le payload), pas à
+     * ce qui est déjà enregistré. C'est tout l'intérêt du contrôle — vérifier que l'attestation
+     * porte bien le NOUVEAU RIB, et que l'acte de naissance correspond bien à l'enfant déclaré.</p>
+     */
+    private List<ExpectedField> expectationsFor(DemandeModification demande, Agent agent) {
+        List<ExpectedField> expectations = new java.util.ArrayList<>();
+        try {
+            if (demande.getType() == TypeModification.BANCAIRE) {
+                CoordonneesBancairesDto dto =
+                        objectMapper.readValue(demande.getPayload(), CoordonneesBancairesDto.class);
+                expectations.add(ExpectedField.text("rib", "RIB demandé", dto.getRib()));
+                expectations.add(ExpectedField.text("iban", "IBAN demandé", dto.getIban()));
+                expectations.add(ExpectedField.text("banque", "Banque", dto.getBanque()));
+                expectations.add(ExpectedField.text("nom", "Nom du titulaire", agent.getNom()));
+                expectations.add(ExpectedField.text("prenom", "Prénom du titulaire", agent.getPrenom()));
+            } else if (demande.getType() == TypeModification.ENFANT) {
+                EnfantDto dto = objectMapper.readValue(demande.getPayload(), EnfantDto.class);
+                expectations.add(ExpectedField.text("enfantNom", "Nom de l'enfant", dto.getNom()));
+                expectations.add(ExpectedField.text("enfantPrenom", "Prénom de l'enfant", dto.getPrenom()));
+                expectations.add(ExpectedField.date("enfantDateNaissance", "Date de naissance",
+                        dto.getDateNaissance()));
+                expectations.add(ExpectedField.text("parentNom", "Nom du parent", agent.getNom()));
+            }
+        } catch (JsonProcessingException e) {
+            // Le payload a déjà été validé à la soumission ; on n'échoue pas la vérification pour autant.
+            log.warn("Payload illisible pour la demande id={} : rien à confronter", demande.getId());
+        }
+        return expectations;
     }
 
     // =========================================================================
@@ -214,6 +279,18 @@ public class DemandeModificationServiceImpl implements DemandeModificationServic
         }
     }
 
+    /** La colonne est un VARCHAR : une valeur inconnue ne doit pas casser la lecture de la demande. */
+    private com.example.sirh.modules.documents.ocr.DocumentVerificationStatus parseVerificationStatus(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return com.example.sirh.modules.documents.ocr.DocumentVerificationStatus.valueOf(raw);
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
     private void validateFile(MultipartFile file, FileCategory category) {
         if (file == null || file.isEmpty()) {
             String docName = category == FileCategory.ATTESTATION_RIB ? "attestation de RIB" : "certificat de naissance";
@@ -261,6 +338,11 @@ public class DemandeModificationServiceImpl implements DemandeModificationServic
                     .size(f.getSize())
                     .url(url)
                     .fileCategory(f.getFileCategory())
+                    .verificationStatus(parseVerificationStatus(f.getVerificationStatus()))
+                    .verificationChecks(verifier.readChecks(f))
+                    .verificationMessage(f.getVerificationMessage())
+                    .verificationConfidence(f.getVerificationConfidence())
+                    .verifiedAt(f.getVerifiedAt())
                     .build();
         }).collect(Collectors.toList());
 

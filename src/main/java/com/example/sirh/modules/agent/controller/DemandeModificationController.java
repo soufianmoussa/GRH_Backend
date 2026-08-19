@@ -52,6 +52,12 @@ public class DemandeModificationController {
         return ResponseEntity.ok(service.findById(id));
     }
 
+    // ── Admin: relancer la vérification OCR du justificatif ─────────────────
+    @PostMapping("/{id}/verify")
+    public ResponseEntity<DemandeModificationDto> verify(@PathVariable Long id) {
+        return ResponseEntity.ok(service.verifyDocument(id));
+    }
+
     // ── Admin: approve ──────────────────────────────────────────────────────
     @PutMapping("/{id}/approve")
     public ResponseEntity<DemandeModificationDto> approve(

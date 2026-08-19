@@ -21,4 +21,11 @@ public interface DemandeModificationService {
     List<DemandeModificationDto> findAll();
 
     DemandeModificationDto findById(Long id);
+
+    /**
+     * Relance la vérification OCR du justificatif : confronte le document aux valeurs
+     * demandées (nouveau RIB, identité de l'enfant). Verdict consultatif — l'approbation
+     * et le rejet restent manuels.
+     */
+    DemandeModificationDto verifyDocument(Long demandeId);
 }
