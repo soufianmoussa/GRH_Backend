@@ -2,7 +2,6 @@ package com.example.sirh.modules.leave.repository;
 
 import com.example.sirh.modules.leave.entity.DemandeCongeEntity;
 import com.example.sirh.modules.leave.enums.LeaveStatus;
-import com.example.sirh.modules.leave.enums.LeaveType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -19,7 +18,10 @@ public interface DemandeCongeRepository extends JpaRepository<DemandeCongeEntity
 
     List<DemandeCongeEntity> findByAgentId(Long agentId);
 
-    List<DemandeCongeEntity> findByAgentIdAndType(Long agentId, LeaveType type);
+    List<DemandeCongeEntity> findByAgentIdAndType(Long agentId, String type);
+
+    /** Un type de conge reference par au moins une demande ne peut plus etre supprime. */
+    boolean existsByType(String type);
 
     List<DemandeCongeEntity> findByAgentIdAndStatut(Long agentId, LeaveStatus statut);
 
@@ -41,7 +43,7 @@ public interface DemandeCongeRepository extends JpaRepository<DemandeCongeEntity
             """)
     Integer sumApprovedDaysByAgentAndTypeAndYear(
             @Param("agentId") Long agentId,
-            @Param("type") LeaveType type,
+            @Param("type") String type,
             @Param("annee") int annee
     );
 
@@ -59,7 +61,7 @@ public interface DemandeCongeRepository extends JpaRepository<DemandeCongeEntity
             """)
     Integer sumPendingDaysByAgentAndTypeAndYear(
             @Param("agentId") Long agentId,
-            @Param("type") LeaveType type,
+            @Param("type") String type,
             @Param("annee") int annee
     );
 
@@ -78,7 +80,7 @@ public interface DemandeCongeRepository extends JpaRepository<DemandeCongeEntity
             """)
     Integer sumPendingDaysByAgentAndTypeAndYearExcluding(
             @Param("agentId") Long agentId,
-            @Param("type") LeaveType type,
+            @Param("type") String type,
             @Param("annee") int annee,
             @Param("excludeId") Long excludeId
     );

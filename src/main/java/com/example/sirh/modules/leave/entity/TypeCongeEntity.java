@@ -13,7 +13,7 @@ public class TypeCongeEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Matches the LeaveType enum value (e.g. ANNUEL, MALADIE). */
+    /** Matches the String enum value (e.g. ANNUEL, MALADIE). */
     @Column(nullable = false, unique = true, length = 30)
     private String code;
 

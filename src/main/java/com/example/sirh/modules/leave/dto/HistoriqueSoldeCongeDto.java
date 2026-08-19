@@ -1,6 +1,5 @@
 package com.example.sirh.modules.leave.dto;
 
-import com.example.sirh.modules.leave.enums.LeaveType;
 import com.example.sirh.modules.leave.enums.TypeOperationSoldeConge;
 import lombok.*;
 
@@ -21,7 +20,7 @@ public class HistoriqueSoldeCongeDto {
     private String agentMatricule;
 
     private Integer annee;
-    private LeaveType typeConge;
+    private String typeConge;
     private TypeOperationSoldeConge typeOperation;
 
     private Integer ancienneValeur;

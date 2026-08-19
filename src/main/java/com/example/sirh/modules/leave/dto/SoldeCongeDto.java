@@ -1,6 +1,5 @@
 package com.example.sirh.modules.leave.dto;
 
-import com.example.sirh.modules.leave.enums.LeaveType;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -20,7 +19,7 @@ public class SoldeCongeDto {
     private String agentMatricule;
 
     private Integer annee;
-    private LeaveType typeConge;
+    private String typeConge;
 
     private Integer joursBase;
     private Integer joursReportes;

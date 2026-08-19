@@ -1,7 +1,6 @@
 package com.example.sirh.modules.leave.entity;
 
 import com.example.sirh.modules.agent.entity.Agent;
-import com.example.sirh.modules.leave.enums.LeaveType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -32,9 +31,9 @@ public class SoldeCongeEntity {
     @Column(nullable = false)
     private Integer annee;
 
-    @Enumerated(EnumType.STRING)
+    /** Code du type de conge, reference dans {@code types_conge}. */
     @Column(name = "type_conge", nullable = false, length = 30)
-    private LeaveType typeConge;
+    private String typeConge;
 
     @Column(nullable = false)
     private Integer joursBase;

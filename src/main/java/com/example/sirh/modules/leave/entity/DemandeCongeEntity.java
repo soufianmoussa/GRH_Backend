@@ -3,7 +3,6 @@ package com.example.sirh.modules.leave.entity;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.modules.leave.enums.LeaveStatus;
-import com.example.sirh.modules.leave.enums.LeaveType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -28,9 +27,13 @@ public class DemandeCongeEntity {
     @JoinColumn(name = "agent_id", nullable = false)
     private Agent agent;
 
-    @Enumerated(EnumType.STRING)
+    /**
+     * Code du type de conge, reference dans {@code types_conge}. Volontairement un code libre
+     * et non une enumeration : les types sont administrables depuis le parametrage.
+     * La valeur est validee a la creation de la demande (le type doit exister et etre actif).
+     */
     @Column(nullable = false, length = 30)
-    private LeaveType type;
+    private String type;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

@@ -4,12 +4,13 @@ import com.example.sirh.modules.leave.dto.SoldeInitializationResult;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.leave.entity.HistoriqueSoldeCongeEntity;
 import com.example.sirh.modules.leave.entity.SoldeCongeEntity;
-import com.example.sirh.modules.leave.enums.LeaveType;
+import com.example.sirh.modules.leave.entity.TypeCongeEntity;
 import com.example.sirh.modules.leave.enums.TypeOperationSoldeConge;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.leave.repository.HistoriqueSoldeCongeRepository;
 import com.example.sirh.modules.leave.repository.SoldeCongeRepository;
+import com.example.sirh.modules.leave.repository.TypeCongeRepository;
 import com.example.sirh.modules.leave.service.SoldeCongeInitializationService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +40,7 @@ public class SoldeCongeInitializationServiceImpl implements SoldeCongeInitializa
     private final AgentRepository agentRepository;
     private final SoldeCongeRepository soldeCongeRepository;
     private final HistoriqueSoldeCongeRepository historiqueRepository;
+    private final TypeCongeRepository typeCongeRepository;
 
     /**
      * Auto-injection du proxy Spring pour bénéficier de
@@ -51,10 +53,12 @@ public class SoldeCongeInitializationServiceImpl implements SoldeCongeInitializa
             AgentRepository agentRepository,
             SoldeCongeRepository soldeCongeRepository,
             HistoriqueSoldeCongeRepository historiqueRepository,
+            TypeCongeRepository typeCongeRepository,
             @Lazy SoldeCongeInitializationService self) {
         this.agentRepository = agentRepository;
         this.soldeCongeRepository = soldeCongeRepository;
         this.historiqueRepository = historiqueRepository;
+        this.typeCongeRepository = typeCongeRepository;
         this.self = self;
     }
 
@@ -144,9 +148,13 @@ public class SoldeCongeInitializationServiceImpl implements SoldeCongeInitializa
 
         result.setAgentsProcessed(result.getAgentsProcessed() + 1);
 
-        for (LeaveType type : LeaveType.values()) {
+        // Les types de congé sont administrables : on initialise un solde pour chaque type ACTIF
+        // du référentiel, et non plus pour une liste figée dans le code. Un type ajouté par
+        // l'administration est donc pris en compte au prochain lancement de l'initialisation.
+        for (TypeCongeEntity typeConge : typeCongeRepository.findByActiveTrue()) {
 
-            int baseDays = type.getDefaultBaseDays();
+            String type = typeConge.getCode();
+            int baseDays = typeConge.getDefaultBaseDays() == null ? 0 : typeConge.getDefaultBaseDays();
 
             Optional<SoldeCongeEntity> existing =
                     soldeCongeRepository.findByAgentIdAndAnneeAndTypeConge(agent.getId(), year, type);

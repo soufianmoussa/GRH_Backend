@@ -1,6 +1,5 @@
 package com.example.sirh.modules.leave.dto;
 
-import com.example.sirh.modules.leave.enums.LeaveType;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -25,10 +24,10 @@ public class AgentSoldeSummaryDto {
     private Integer annee;
 
     /** Total solde (joursBase + joursReportes + joursAjustement) par type de congé. */
-    private Map<LeaveType, Integer> soldesParType;
+    private Map<String, Integer> soldesParType;
 
     /** Detail entries by type (id, joursBase, joursReportes, joursAjustement, ouvertLe). */
-    private Map<LeaveType, SoldeCongeDto> detailsParType;
+    private Map<String, SoldeCongeDto> detailsParType;
 
     private LocalDateTime dateDerniereMiseAJour;
 }

@@ -3,7 +3,6 @@ package com.example.sirh.modules.leave.seeder;
 import com.example.sirh.modules.leave.entity.DemandeCongeEntity;
 import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.leave.enums.LeaveStatus;
-import com.example.sirh.modules.leave.enums.LeaveType;
 import com.example.sirh.modules.leave.repository.DemandeCongeRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.shared.seeder.DataSeeder;
@@ -38,7 +37,7 @@ public class DemandeCongeSeeder implements DataSeeder {
                 // Agent 1
                 DemandeCongeEntity.builder()
                         .agent(agents.get(0))
-                        .type(LeaveType.ANNUEL)
+                        .type("ANNUEL")
                         .statut(LeaveStatus.APPROUVEE)
                         .dateDebut(LocalDate.of(2023, 7, 10))
                         .dateFin(LocalDate.of(2023, 7, 24))
@@ -48,7 +47,7 @@ public class DemandeCongeSeeder implements DataSeeder {
                         .build(),
                 DemandeCongeEntity.builder()
                         .agent(agents.get(0))
-                        .type(LeaveType.MALADIE)
+                        .type("MALADIE")
                         .statut(LeaveStatus.APPROUVEE)
                         .dateDebut(LocalDate.of(2023, 10, 5))
                         .dateFin(LocalDate.of(2023, 10, 7))
@@ -58,7 +57,7 @@ public class DemandeCongeSeeder implements DataSeeder {
                         .build(),
                 DemandeCongeEntity.builder()
                         .agent(agents.get(0))
-                        .type(LeaveType.ANNUEL)
+                        .type("ANNUEL")
                         .statut(LeaveStatus.EN_ATTENTE)
                         .dateDebut(LocalDate.of(2024, 1, 2))
                         .dateFin(LocalDate.of(2024, 1, 9))
@@ -70,7 +69,7 @@ public class DemandeCongeSeeder implements DataSeeder {
                 // Agent 2
                 DemandeCongeEntity.builder()
                         .agent(agents.get(1))
-                        .type(LeaveType.MATERNITE)
+                        .type("MATERNITE")
                         .statut(LeaveStatus.APPROUVEE)
                         .dateDebut(LocalDate.of(2023, 3, 1))
                         .dateFin(LocalDate.of(2023, 6, 6))
@@ -80,7 +79,7 @@ public class DemandeCongeSeeder implements DataSeeder {
                         .build(),
                 DemandeCongeEntity.builder()
                         .agent(agents.get(1))
-                        .type(LeaveType.ANNUEL)
+                        .type("ANNUEL")
                         .statut(LeaveStatus.REJETEE)
                         .dateDebut(LocalDate.of(2023, 8, 1))
                         .dateFin(LocalDate.of(2023, 8, 15))
@@ -90,7 +89,7 @@ public class DemandeCongeSeeder implements DataSeeder {
                         .build(),
                 DemandeCongeEntity.builder()
                         .agent(agents.get(1))
-                        .type(LeaveType.EXCEPTIONNEL)
+                        .type("EXCEPTIONNEL")
                         .statut(LeaveStatus.APPROUVEE)
                         .dateDebut(LocalDate.of(2023, 11, 2))
                         .dateFin(LocalDate.of(2023, 11, 3))
@@ -102,7 +101,7 @@ public class DemandeCongeSeeder implements DataSeeder {
                 // Agent 3
                 DemandeCongeEntity.builder()
                         .agent(agents.get(2))
-                        .type(LeaveType.ANNUEL)
+                        .type("ANNUEL")
                         .statut(LeaveStatus.APPROUVEE)
                         .dateDebut(LocalDate.of(2023, 5, 10))
                         .dateFin(LocalDate.of(2023, 5, 20))
@@ -112,7 +111,7 @@ public class DemandeCongeSeeder implements DataSeeder {
                         .build(),
                 DemandeCongeEntity.builder()
                         .agent(agents.get(2))
-                        .type(LeaveType.SANS_SOLDE)
+                        .type("SANS_SOLDE")
                         .statut(LeaveStatus.APPROUVEE)
                         .dateDebut(LocalDate.of(2023, 9, 1))
                         .dateFin(LocalDate.of(2023, 9, 30))
@@ -122,7 +121,7 @@ public class DemandeCongeSeeder implements DataSeeder {
                         .build(),
                 DemandeCongeEntity.builder()
                         .agent(agents.get(2))
-                        .type(LeaveType.ANNUEL)
+                        .type("ANNUEL")
                         .statut(LeaveStatus.EN_ATTENTE)
                         .dateDebut(LocalDate.of(2024, 2, 1))
                         .dateFin(LocalDate.of(2024, 2, 7))
