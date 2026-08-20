@@ -9,7 +9,7 @@ import com.example.sirh.modules.agent.entity.Agent;
  * Règles :
  * <ul>
  *   <li>Chaque agent possède un solde par type de congé et par année.</li>
- *   <li>Les jours de base sont déterminés par {@code LeaveType.getDefaultBaseDays()}.</li>
+ *   <li>Les jours de base proviennent du référentiel {@code types_conge} ({@code defaultBaseDays}), pour chaque type actif.</li>
  *   <li>Si un solde existe déjà pour (agent, année, type) :
  *       <ul>
  *         <li>mode {@code force=false} → on ignore (jamais d'écrasement des ajustements).</li>

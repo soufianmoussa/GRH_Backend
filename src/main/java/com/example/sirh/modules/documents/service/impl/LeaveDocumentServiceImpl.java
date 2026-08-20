@@ -4,8 +4,13 @@ import com.example.sirh.modules.documents.dto.StoredFileDto;
 import com.example.sirh.modules.leave.entity.DemandeCongeEntity;
 import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.modules.documents.enums.FileCategory;
+import com.example.sirh.modules.documents.ocr.DocumentVerificationStatus;
+import com.example.sirh.modules.documents.ocr.ExpectedField;
+import com.example.sirh.modules.documents.ocr.OcrModel;
+import com.example.sirh.modules.documents.ocr.StoredFileVerifier;
 import com.example.sirh.shared.exception.BadRequestException;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
+import com.example.sirh.shared.exception.ServiceUnavailableException;
 import com.example.sirh.modules.documents.mapper.StoredFileMapper;
 import com.example.sirh.modules.leave.repository.DemandeCongeRepository;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
@@ -52,6 +57,7 @@ public class LeaveDocumentServiceImpl implements LeaveDocumentService {
     private final DemandeCongeRepository demandeCongeRepository;
     private final MinioStorageService minioStorageService;
     private final StoredFileMapper storedFileMapper;
+    private final StoredFileVerifier verifier;
 
     @Value("${minio.bucket}")
     private String bucketName;
@@ -94,21 +100,80 @@ public class LeaveDocumentServiceImpl implements LeaveDocumentService {
 
         StoredFile saved = storedFileRepository.save(storedFile);
 
-        StoredFileDto dto = storedFileMapper.toDto(saved);
-        dto.setUrl(minioStorageService.getPresignedUrl(bucketName, objectName));
-        return dto;
+        // Vérification OCR immédiate : le valideur trouve le justificatif déjà annoté.
+        // Best-effort par construction (voir StoredFileVerifier) : une indisponibilité d'Azure
+        // ne doit jamais empêcher l'agent de joindre sa pièce.
+        saved = verifier.verifyAndStore(saved, OcrModel.READ, expectationsFor(demande));
+
+        return toDtoWithUrl(saved);
+    }
+
+    /**
+     * Relance la vérification OCR d'un justificatif, quand la première analyse a échoué
+     * ou que le document a été jugé illisible.
+     */
+    @Override
+    @Transactional
+    public StoredFileDto verify(Long fileId) {
+        StoredFile file = storedFileRepository.findById(fileId)
+                .orElseThrow(() -> new ResourceNotFoundException("Document not found with id=" + fileId));
+        if (file.getDemandeConge() == null) {
+            throw new BadRequestException("Ce document n'est pas rattaché à une demande de congé");
+        }
+        if (!verifier.isEnabled()) {
+            throw new ServiceUnavailableException(
+                    "La vérification OCR n'est pas configurée (endpoint ou clé Azure manquants). "
+                            + "Contactez l'administrateur.");
+        }
+        return toDtoWithUrl(
+                verifier.verifyAndStore(file, OcrModel.READ, expectationsFor(file.getDemandeConge())));
+    }
+
+    /**
+     * Ce qu'un justificatif de congé doit confirmer : qu'il concerne bien l'agent demandeur,
+     * et qu'il couvre la période demandée.
+     *
+     * <p>Les deux bornes sont vérifiées séparément : un certificat qui ne mentionne que la date
+     * de début reste utile, et l'administrateur voit précisément ce qui manque. Les dates lues
+     * sont comparées en {@code LocalDate}, donc indifféremment au format du document.</p>
+     */
+    private List<ExpectedField> expectationsFor(DemandeCongeEntity demande) {
+        var agent = demande.getAgent();
+        return List.of(
+                ExpectedField.text("nom", "Nom de l'agent", agent == null ? null : agent.getNom()),
+                ExpectedField.text("prenom", "Prénom de l'agent", agent == null ? null : agent.getPrenom()),
+                ExpectedField.date("dateDebut", "Date de début du congé", demande.getDateDebut()),
+                ExpectedField.date("dateFin", "Date de fin du congé", demande.getDateFin())
+        );
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<StoredFileDto> getByDemande(Long demandeId) {
         return storedFileRepository.findByDemandeCongeId(demandeId).stream()
-                .map(file -> {
-                    StoredFileDto dto = storedFileMapper.toDto(file);
-                    dto.setUrl(minioStorageService.getPresignedUrl(file.getBucketName(), file.getObjectName()));
-                    return dto;
-                })
+                .map(this::toDtoWithUrl)
                 .toList();
+    }
+
+    /** DTO enrichi de l'URL signée et du verdict de vérification. */
+    private StoredFileDto toDtoWithUrl(StoredFile file) {
+        StoredFileDto dto = storedFileMapper.toDto(file);
+        dto.setUrl(minioStorageService.getPresignedUrl(file.getBucketName(), file.getObjectName()));
+        dto.setVerificationStatus(parseVerificationStatus(file.getVerificationStatus()));
+        dto.setVerificationChecks(verifier.readChecks(file));
+        return dto;
+    }
+
+    /** La colonne est un VARCHAR : une valeur inconnue ne doit pas casser la lecture du document. */
+    private DocumentVerificationStatus parseVerificationStatus(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return DocumentVerificationStatus.valueOf(raw);
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
 
     @Override

@@ -1,6 +1,5 @@
 package com.example.sirh.modules.leave.dto;
 
-import com.example.sirh.modules.leave.enums.LeaveType;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
@@ -20,7 +19,7 @@ public class SoldeCongeCreateUpdateRequest {
     private Integer annee;
 
     @NotNull(message = "Le type de congé est obligatoire")
-    private LeaveType typeConge;
+    private String typeConge;
 
     @NotNull(message = "Les jours de base sont obligatoires")
     private Integer joursBase;

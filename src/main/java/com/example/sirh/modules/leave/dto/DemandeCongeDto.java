@@ -1,7 +1,6 @@
 package com.example.sirh.modules.leave.dto;
 
 import com.example.sirh.modules.leave.enums.LeaveStatus;
-import com.example.sirh.modules.leave.enums.LeaveType;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -21,7 +20,7 @@ public class DemandeCongeDto {
     private String agentPrenom;
     private String agentMatricule;
 
-    private LeaveType type;
+    private String type;
     private LeaveStatus statut;
 
     private LocalDate dateDebut;

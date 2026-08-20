@@ -12,5 +12,11 @@ public interface LeaveDocumentService {
 
     List<StoredFileDto> getByDemande(Long demandeId);
 
+    /**
+     * Relance la vérification OCR d'un justificatif : confronte le document à l'identité de
+     * l'agent et aux dates du congé. Verdict consultatif — la décision reste manuelle.
+     */
+    StoredFileDto verify(Long fileId);
+
     void delete(Long fileId);
 }

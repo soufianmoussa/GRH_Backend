@@ -2,24 +2,33 @@ package com.example.sirh.modules.onboarding.service.impl;
 
 import com.example.sirh.modules.agent.dto.AgentCreateRequest;
 import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.agent.entity.AgentDocumentEntity;
+import com.example.sirh.modules.agent.enums.AgentDocumentStatus;
 import com.example.sirh.modules.agent.enums.AgentStatus;
+import com.example.sirh.modules.agent.repository.AgentDocumentRepository;
 import com.example.sirh.modules.agent.repository.AgentRepository;
 import com.example.sirh.modules.agent.service.AgentCreationService;
+import com.example.sirh.modules.agent.service.AgentDocumentService;
 import com.example.sirh.modules.auth.entity.User;
 import com.example.sirh.modules.documents.entity.StoredFile;
 import com.example.sirh.modules.documents.enums.FileCategory;
 import com.example.sirh.modules.documents.repository.StoredFileRepository;
 import com.example.sirh.modules.documents.service.MinioStorageService;
+import com.example.sirh.modules.onboarding.dto.OnboardingAssistantContextDto;
 import com.example.sirh.modules.onboarding.dto.OnboardingDetailDto;
 import com.example.sirh.modules.onboarding.entity.OnboardingDocument;
 import com.example.sirh.modules.onboarding.entity.OnboardingProcess;
+import com.example.sirh.modules.documents.ocr.DocumentVerificationStatus;
 import com.example.sirh.modules.onboarding.enums.OnboardingCompletionMode;
 import com.example.sirh.modules.onboarding.enums.OnboardingDocumentStatus;
 import com.example.sirh.modules.onboarding.enums.OnboardingStatus;
+import com.example.sirh.modules.onboarding.enums.OnboardingStepStatus;
 import com.example.sirh.modules.onboarding.enums.OnboardingStepType;
 import com.example.sirh.modules.onboarding.repository.OnboardingDocumentRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingProcessRepository;
+import com.example.sirh.modules.onboarding.repository.OnboardingStepRepository;
 import com.example.sirh.modules.onboarding.service.OnboardingAuditService;
+import com.example.sirh.modules.onboarding.service.OnboardingDocumentOcrService;
 import com.example.sirh.modules.onboarding.service.OnboardingInvitationService;
 import com.example.sirh.modules.onboarding.service.OnboardingNotificationService;
 import com.example.sirh.modules.onboarding.service.OnboardingService;
@@ -37,6 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -55,6 +65,7 @@ public class OnboardingServiceImpl implements OnboardingService {
 
     private final OnboardingProcessRepository processRepository;
     private final OnboardingDocumentRepository documentRepository;
+    private final OnboardingStepRepository stepRepository;
     private final StoredFileRepository storedFileRepository;
     private final AgentRepository agentRepository;
     private final AgentCreationService agentCreationService;
@@ -64,6 +75,9 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final OnboardingStepService stepService;
     private final OnboardingInvitationService invitationService;
     private final OnboardingSubmissionValidator submissionValidator;
+    private final OnboardingDocumentOcrService ocrService;
+    private final AgentDocumentRepository agentDocumentRepository;
+    private final AgentDocumentService agentDocumentService;
     private final OnboardingConfirmationEmailSender confirmationEmailSender;
     private final com.example.sirh.modules.onboarding.repository.OnboardingInvitationRepository invitationRepository;
     private final com.example.sirh.modules.organization.service.AffectationAgentPosteService affectationService;
@@ -78,19 +92,78 @@ public class OnboardingServiceImpl implements OnboardingService {
         return processRepository.findAll(pageable).map(assembler::toDetail);
     }
 
+    /**
+     * Détail admin d'un dossier. La projection des pièces est rafraîchie à la lecture
+     * ({@link OnboardingSubmissionValidator#syncOnboardingDocuments}) : l'administrateur voit ainsi
+     * une liste unique, à jour et sans doublon à toutes les étapes du parcours — y compris avant la
+     * soumission, où seule la ligne CIN existait auparavant. L'opération est idempotente et ne touche
+     * pas aux dossiers figés (validés / actifs).
+     */
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public OnboardingDetailDto findById(Long id) {
-        return assembler.toDetail(findProcess(id));
+        OnboardingProcess process = findProcess(id);
+        if (process.getStatus() != OnboardingStatus.VALIDATED && process.getStatus() != OnboardingStatus.ACTIVE) {
+            submissionValidator.syncOnboardingDocuments(process, null);
+        }
+        return assembler.toDetail(process);
     }
 
+    /**
+     * Dossier de l'agent connecté. Même rafraîchissement de la projection que {@link #findById} :
+     * l'agent téléverse ses pièces via {@code /api/agent-documents}, sans quoi son tableau de bord
+     * afficherait « 0 document déposé » alors que le dossier est complet.
+     */
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public OnboardingDetailDto findMine(User currentUser) {
         Long agentId = currentAgentId(currentUser);
         OnboardingProcess process = processRepository.findByAgent_Id(agentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Onboarding introuvable pour cet agent"));
+        if (process.getStatus() != OnboardingStatus.VALIDATED && process.getStatus() != OnboardingStatus.ACTIVE) {
+            submissionValidator.syncOnboardingDocuments(process, currentUser);
+        }
         return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OnboardingAssistantContextDto describeForAssistant(User currentUser) {
+        OnboardingProcess process = findMyProcess(currentUser);
+        Long processId = process.getId();
+
+        List<String> completedSteps = stepRepository.findByProcess_IdOrderByIdAsc(processId).stream()
+                .filter(s -> s.getStatus() == OnboardingStepStatus.COMPLETED)
+                .map(s -> s.getStepType().name())
+                .toList();
+
+        // Reuse the single source of truth for completeness (no throw): same checks as submission.
+        List<String> missingItems = submissionValidator.collectMissing(process);
+
+        List<OnboardingAssistantContextDto.RejectedDocument> rejectedDocuments =
+                documentRepository.findByProcess_IdOrderByIdAsc(processId).stream()
+                        .filter(d -> d.getStatus() == OnboardingDocumentStatus.REJECTED)
+                        .map(d -> new OnboardingAssistantContextDto.RejectedDocument(
+                                d.getTitle(), d.getRejectionReason()))
+                        .toList();
+
+        boolean editable = process.getStatus() == OnboardingStatus.PROFILE_INCOMPLETE
+                || process.getStatus() == OnboardingStatus.IN_PROGRESS
+                || process.getStatus() == OnboardingStatus.REJECTED;
+        boolean hasRejectedRequired = documentRepository
+                .existsByProcess_IdAndRequiredTrueAndStatus(processId, OnboardingDocumentStatus.REJECTED);
+        boolean canSubmit = editable && missingItems.isEmpty() && !hasRejectedRequired;
+
+        return new OnboardingAssistantContextDto(
+                process.getStatus().name(),
+                process.getCurrentStep() == null ? null : process.getCurrentStep().name(),
+                stepService.computeProgressPercent(processId),
+                completedSteps,
+                missingItems,
+                rejectedDocuments,
+                process.getRejectionReason(),
+                canSubmit
+        );
     }
 
     @Override
@@ -162,6 +235,13 @@ public class OnboardingServiceImpl implements OnboardingService {
         document.setReviewedBy(currentUser);
         document.setReviewedAt(LocalDateTime.now());
         document.setRejectionReason(null);
+        // Valider malgré un verdict OCR défavorable est une décision assumée : on la trace.
+        document.setManualOverride(contradictsVerification(document, true));
+        if (document.isManualOverride()) {
+            document.setOverriddenBy(currentUser);
+            document.setOverriddenAt(LocalDateTime.now());
+        }
+        mirrorReviewOnAgentDocument(document, AgentDocumentStatus.VALIDATED, null, currentUser);
         auditService.log(process, currentUser, "DOCUMENT_VALIDATE", "{\"documentId\":" + documentId + "}");
         return assembler.toDetail(process);
     }
@@ -176,8 +256,66 @@ public class OnboardingServiceImpl implements OnboardingService {
         document.setReviewedBy(currentUser);
         document.setReviewedAt(LocalDateTime.now());
         document.setRejectionReason(reason);
+        document.setManualOverride(contradictsVerification(document, false));
+        if (document.isManualOverride()) {
+            document.setOverriddenBy(currentUser);
+            document.setOverriddenAt(LocalDateTime.now());
+        }
+        mirrorReviewOnAgentDocument(document, AgentDocumentStatus.REJECTED, reason, currentUser);
         auditService.log(process, currentUser, "DOCUMENT_REJECT", "{\"documentId\":" + documentId + "}");
         return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto analyzeDocument(Long onboardingId, Long documentId, User currentUser) {
+        OnboardingProcess process = findProcess(onboardingId);
+        OnboardingDocument document = findDocument(process, documentId);
+        ocrService.analyze(document);
+        auditService.log(process, currentUser, "DOCUMENT_OCR_ANALYZE", "{\"documentId\":" + documentId + "}");
+        return assembler.toDetail(process);
+    }
+
+    @Override
+    @Transactional
+    public OnboardingDetailDto analyzeAllDocuments(Long onboardingId, User currentUser) {
+        OnboardingProcess process = findProcess(onboardingId);
+        submissionValidator.syncOnboardingDocuments(process, currentUser);
+        int analyzed = ocrService.analyzeAll(process.getId());
+        auditService.log(process, currentUser, "DOCUMENT_OCR_ANALYZE_ALL", "{\"analyzed\":" + analyzed + "}");
+        return assembler.toDetail(process);
+    }
+
+    /**
+     * Décision humaine contraire au verdict automatique : valider un document en écart, ou rejeter
+     * un document déclaré conforme. Trace utile en audit, sans jamais empêcher l'action.
+     */
+    private boolean contradictsVerification(OnboardingDocument document, boolean validating) {
+        String verdict = document.getVerificationStatus();
+        if (verdict == null) {
+            return false;
+        }
+        boolean conform = DocumentVerificationStatus.MATCH.name().equals(verdict);
+        boolean discrepancy = DocumentVerificationStatus.MISMATCH.name().equals(verdict)
+                || DocumentVerificationStatus.MISSING.name().equals(verdict);
+        return validating ? discrepancy : conform;
+    }
+
+    /**
+     * Reporte la décision de revue sur la pièce source. Sans cela les deux statuts divergeaient et
+     * l'agent continuait de voir « en attente » un document déjà rejeté par l'administration.
+     */
+    private void mirrorReviewOnAgentDocument(OnboardingDocument document, AgentDocumentStatus status,
+                                             String reason, User reviewer) {
+        AgentDocumentEntity source = document.getAgentDocument();
+        if (source == null) {
+            return;
+        }
+        source.setStatus(status);
+        source.setReviewedBy(reviewer != null ? reviewer.getUsername() : null);
+        source.setReviewedAt(LocalDateTime.now());
+        source.setRejectionReason(reason);
+        agentDocumentRepository.save(source);
     }
 
     @Override
@@ -320,6 +458,12 @@ public class OnboardingServiceImpl implements OnboardingService {
         stepService.markCompleted(process, OnboardingStepType.REVIEW, currentUser);
         stepService.markInProgress(process, OnboardingStepType.VALIDATION);
         auditService.log(process, currentUser, action, null);
+        // Pré-vérification OCR optionnelle : l'administrateur trouve alors le dossier déjà annoté.
+        // Désactivée par défaut car chaque analyse Azure coûte quelques secondes et allongerait
+        // d'autant la soumission côté agent ; l'admin peut toujours la lancer depuis l'écran de revue.
+        if (ocrService.isAnalyzeOnSubmitEnabled() && ocrService.isEnabled()) {
+            ocrService.analyzeAll(process.getId());
+        }
         // In assisted mode the admin filled the form on the agent's behalf; the initial invitation
         // may have expired by the time submission happens. Issue a fresh one so the agent can set
         // their password and reach the account.
@@ -356,6 +500,17 @@ public class OnboardingServiceImpl implements OnboardingService {
 
     private void uploadFile(OnboardingDocument document, MultipartFile file, User currentUser) {
         validateFile(file);
+
+        // Ligne pontée : le fichier appartient à la pièce agent et lui reste attaché. Écrire ici
+        // supprimerait l'objet MinIO partagé et laisserait l'AgentDocument sans fichier — on délègue
+        // donc au service propriétaire, puis on re-synchronise la projection de revue.
+        AgentDocumentEntity source = document.getAgentDocument();
+        if (source != null) {
+            agentDocumentService.uploadFile(source.getId(), file);
+            submissionValidator.syncOnboardingDocuments(document.getProcess(), currentUser);
+            return;
+        }
+
         minioStorageService.createBucketIfNotExists(bucketName);
         String objectName = "onboarding-documents/" + document.getAgent().getId()
                 + "/" + document.getId() + "/" + UUID.randomUUID() + "_" + file.getOriginalFilename();

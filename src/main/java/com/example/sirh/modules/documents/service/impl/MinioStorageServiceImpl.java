@@ -77,6 +77,16 @@ public class MinioStorageServiceImpl implements MinioStorageService {
     }
 
     @Override
+    public byte[] downloadFile(String bucketName, String objectName) {
+        try (InputStream stream = minioClient.getObject(
+                GetObjectArgs.builder().bucket(bucketName).object(objectName).build())) {
+            return stream.readAllBytes();
+        } catch (Exception e) {
+            throw new RuntimeException("Error downloading file: " + objectName, e);
+        }
+    }
+
+    @Override
     public String getPresignedUrl(String bucketName, String objectName) {
         try {
             // Signed against the PUBLIC endpoint so the signature matches the

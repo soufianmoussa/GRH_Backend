@@ -12,7 +12,6 @@ import com.example.sirh.modules.leave.entity.HistoriqueSoldeCongeEntity;
 import com.example.sirh.modules.leave.entity.SoldeCongeEntity;
 import com.example.sirh.modules.organization.entity.AffectationAgentPosteEntity;
 import com.example.sirh.modules.organization.entity.PosteEntity;
-import com.example.sirh.modules.leave.enums.LeaveType;
 import com.example.sirh.modules.organization.enums.StatutAffectation;
 import com.example.sirh.modules.leave.enums.TypeOperationSoldeConge;
 import com.example.sirh.shared.exception.BadRequestException;
@@ -32,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -65,7 +64,7 @@ public class SoldeCongeServiceImpl implements SoldeCongeService {
             throw new ConflictException(
                     "Un solde de congé existe déjà pour l'agent id=" + request.getAgentId()
                             + ", année=" + request.getAnnee()
-                            + ", type=" + request.getTypeConge().name());
+                            + ", type=" + request.getTypeConge());
         }
 
         SoldeCongeEntity entity = mapper.toEntity(request);
@@ -103,7 +102,7 @@ public class SoldeCongeServiceImpl implements SoldeCongeService {
                 throw new ConflictException(
                         "Un solde de congé existe déjà pour l'agent id=" + request.getAgentId()
                                 + ", année=" + request.getAnnee()
-                                + ", type=" + request.getTypeConge().name());
+                                + ", type=" + request.getTypeConge());
             }
         }
 
@@ -133,7 +132,7 @@ public class SoldeCongeServiceImpl implements SoldeCongeService {
 
     @Override
     @Transactional(readOnly = true)
-    public SoldeCongeDto findByAgentAndYearAndType(Long agentId, Integer annee, LeaveType typeConge) {
+    public SoldeCongeDto findByAgentAndYearAndType(Long agentId, Integer annee, String typeConge) {
         // Ownership: un agent ne peut lire que son propre solde; admin peut tout lire
         if (!securityScope.isAdmin()) {
             securityScope.requireOwnershipByAgentId(agentId);
@@ -239,8 +238,8 @@ public class SoldeCongeServiceImpl implements SoldeCongeService {
             // Fetch soldes for year
             List<SoldeCongeEntity> soldes = soldeCongeRepository.findByAgentIdAndAnnee(agent.getId(), year);
 
-            Map<LeaveType, Integer> soldesParType = new EnumMap<>(LeaveType.class);
-            Map<LeaveType, SoldeCongeDto> detailsParType = new EnumMap<>(LeaveType.class);
+            Map<String, Integer> soldesParType = new LinkedHashMap<>();
+            Map<String, SoldeCongeDto> detailsParType = new LinkedHashMap<>();
 
             for (SoldeCongeEntity s : soldes) {
                 soldesParType.put(s.getTypeConge(), totalSolde(s));

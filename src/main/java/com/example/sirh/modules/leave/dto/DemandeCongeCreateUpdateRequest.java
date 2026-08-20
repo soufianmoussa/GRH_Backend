@@ -1,6 +1,5 @@
 package com.example.sirh.modules.leave.dto;
 
-import com.example.sirh.modules.leave.enums.LeaveType;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
@@ -17,7 +16,7 @@ public class DemandeCongeCreateUpdateRequest {
     private Long agentId;
 
     @NotNull(message = "Le type de congé est obligatoire")
-    private LeaveType type;
+    private String type;
 
     @NotNull(message = "La date de début est obligatoire")
     private LocalDate dateDebut;

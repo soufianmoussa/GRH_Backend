@@ -10,5 +10,12 @@ public interface MinioStorageService {
 
     void deleteFile(String bucketName, String objectName);
 
+    /**
+     * Lit intégralement un objet en mémoire. Réservé aux traitements serveur qui ont besoin du
+     * contenu binaire (analyse OCR) : le navigateur, lui, passe toujours par
+     * {@link #getPresignedUrl(String, String)}.
+     */
+    byte[] downloadFile(String bucketName, String objectName);
+
     String getPresignedUrl(String bucketName, String objectName);
 }

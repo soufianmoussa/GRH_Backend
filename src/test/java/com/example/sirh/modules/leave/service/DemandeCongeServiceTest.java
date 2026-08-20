@@ -7,7 +7,6 @@ import com.example.sirh.modules.agent.entity.Agent;
 import com.example.sirh.modules.leave.entity.DemandeCongeEntity;
 import com.example.sirh.modules.leave.entity.TypeCongeEntity;
 import com.example.sirh.modules.leave.enums.LeaveStatus;
-import com.example.sirh.modules.leave.enums.LeaveType;
 import com.example.sirh.shared.exception.ResourceNotFoundException;
 import com.example.sirh.modules.leave.mapper.DemandeCongeMapper;
 import com.example.sirh.modules.agent.repository.AgentRepository;
@@ -63,7 +62,7 @@ public class DemandeCongeServiceTest {
         entity = new DemandeCongeEntity();
         entity.setId(1L);
         entity.setAgent(agent);
-        entity.setType(LeaveType.ANNUEL);
+        entity.setType("ANNUEL");
         entity.setStatut(LeaveStatus.EN_ATTENTE);
         entity.setDateDebut(LocalDate.now().plusDays(5));
         entity.setDateFin(LocalDate.now().plusDays(10));
@@ -71,11 +70,11 @@ public class DemandeCongeServiceTest {
 
         dto = new DemandeCongeDto();
         dto.setId(1L);
-        dto.setType(LeaveType.ANNUEL);
+        dto.setType("ANNUEL");
 
         request = new DemandeCongeCreateUpdateRequest();
         request.setAgentId(1L);
-        request.setType(LeaveType.ANNUEL);
+        request.setType("ANNUEL");
         request.setDateDebut(LocalDate.now().plusDays(5));
         request.setDateFin(LocalDate.now().plusDays(10));
 
@@ -93,7 +92,7 @@ public class DemandeCongeServiceTest {
         DemandeCongeDto result = service.findById(1L);
 
         assertNotNull(result);
-        assertEquals(LeaveType.ANNUEL, result.getType());
+        assertEquals("ANNUEL", result.getType());
         verify(demandeCongeRepository, times(1)).findById(1L);
     }
 
@@ -123,7 +122,7 @@ public class DemandeCongeServiceTest {
         DemandeCongeDto result = service.create(request);
 
         assertNotNull(result);
-        assertEquals(LeaveType.ANNUEL, result.getType());
+        assertEquals("ANNUEL", result.getType());
         verify(demandeCongeRepository, times(1)).save(any(DemandeCongeEntity.class));
     }
 }

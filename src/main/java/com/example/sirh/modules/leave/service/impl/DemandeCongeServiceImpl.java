@@ -10,7 +10,6 @@ import com.example.sirh.modules.leave.entity.HistoriqueSoldeCongeEntity;
 import com.example.sirh.modules.leave.entity.SoldeCongeEntity;
 import com.example.sirh.modules.leave.entity.TypeCongeEntity;
 import com.example.sirh.modules.leave.enums.LeaveStatus;
-import com.example.sirh.modules.leave.enums.LeaveType;
 import com.example.sirh.modules.leave.enums.TypeOperationSoldeConge;
 import com.example.sirh.shared.exception.BadRequestException;
 import com.example.sirh.shared.exception.ConflictException;
@@ -114,8 +113,8 @@ public class DemandeCongeServiceImpl implements DemandeCongeService {
         // 2. Scope check: can only create leave for agents in your scope
         scopeService.requireOwnershipByAgentId(agent.getId());
 
-        // 3. Load type configuration from DB
-        TypeCongeEntity typeConfig = resolveTypeConfig(request.getType());
+        // 3. Load type configuration from DB (le type doit exister ET etre propose)
+        TypeCongeEntity typeConfig = resolveActiveTypeConfig(request.getType());
 
         // 4. Validate dates
         validateDates(request.getDateDebut(), request.getDateFin());
@@ -174,7 +173,7 @@ public class DemandeCongeServiceImpl implements DemandeCongeService {
         // Snapshot the original demande BEFORE any mutation so a later balance
         // restoration always credits the correct (previous) agent / type / year.
         Agent previousAgent = entity.getAgent();
-        LeaveType previousType = entity.getType();
+        String previousType = entity.getType();
         LocalDate previousDateDebut = entity.getDateDebut();
         LocalDate previousDateFin = entity.getDateFin();
         int previousDuree = nz(entity.getDuree());
@@ -188,8 +187,8 @@ public class DemandeCongeServiceImpl implements DemandeCongeService {
             entity.setAgent(agent);
         }
 
-        // Load type configuration from DB
-        TypeCongeEntity typeConfig = resolveTypeConfig(request.getType());
+        // Load type configuration from DB (le type doit exister ET etre propose)
+        TypeCongeEntity typeConfig = resolveActiveTypeConfig(request.getType());
 
         // Validate dates
         validateDates(request.getDateDebut(), request.getDateFin());
@@ -367,12 +366,33 @@ public class DemandeCongeServiceImpl implements DemandeCongeService {
     // ═══════════════════════════════════════════════════════════
 
     /**
-     * Resolves the DB-driven type configuration for a given LeaveType enum value.
+     * Résout la configuration d'un type de congé à partir de son code.
+     *
+     * <p>Les types étant administrables, le code porté par une demande n'est plus garanti par une
+     * énumération : c'est ici qu'il est validé. Un code inconnu est une erreur de saisie du client
+     * (400), pas une anomalie serveur.</p>
      */
-    private TypeCongeEntity resolveTypeConfig(LeaveType type) {
-        return typeCongeRepository.findByCode(type.name())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Configuration du type de congé introuvable pour le code : " + type.name()));
+    private TypeCongeEntity resolveTypeConfig(String type) {
+        if (type == null || type.isBlank()) {
+            throw new BadRequestException("Le type de congé est obligatoire.");
+        }
+        return typeCongeRepository.findByCode(type.trim().toUpperCase())
+                .orElseThrow(() -> new BadRequestException(
+                        "Le type de congé « " + type + " » n'existe pas."));
+    }
+
+    /**
+     * Un type désactivé n'est plus proposé pour de NOUVELLES demandes, mais les demandes déjà
+     * déposées restent traitables (approbation, refus, annulation) : désactiver un type ne doit
+     * pas bloquer l'historique en cours.
+     */
+    private TypeCongeEntity resolveActiveTypeConfig(String type) {
+        TypeCongeEntity config = resolveTypeConfig(type);
+        if (!Boolean.TRUE.equals(config.getActive())) {
+            throw new BadRequestException(
+                    "Le type de congé « " + config.getLabel() + " » n'est plus proposé.");
+        }
+        return config;
     }
 
     /**
@@ -447,7 +467,7 @@ public class DemandeCongeServiceImpl implements DemandeCongeService {
      * Uses pessimistic locking on the solde row to prevent concurrent overbooking.
      * Pending (EN_ATTENTE) requests are included in the reserved total.
      */
-    private void checkLeaveBalance(Long agentId, LeaveType type, int annee, int requestedDuree) {
+    private void checkLeaveBalance(Long agentId, String type, int annee, int requestedDuree) {
         checkLeaveBalance(agentId, type, annee, requestedDuree, null);
     }
 
@@ -456,7 +476,7 @@ public class DemandeCongeServiceImpl implements DemandeCongeService {
      * (used when updating an existing request so its own duration is not
      * double-counted).
      */
-    private void checkLeaveBalance(Long agentId, LeaveType type, int annee, int requestedDuree, Long excludeRequestId) {
+    private void checkLeaveBalance(Long agentId, String type, int annee, int requestedDuree, Long excludeRequestId) {
 
         // Pessimistic lock: prevents concurrent create/approve from reading stale
         // balance
@@ -518,7 +538,7 @@ public class DemandeCongeServiceImpl implements DemandeCongeService {
      * last-resort guard against a concurrent insert.
      */
     private void applySoldeVariation(Agent agent,
-                                     LeaveType type,
+                                     String type,
                                      int annee,
                                      int variation,
                                      TypeOperationSoldeConge operation,
@@ -535,7 +555,7 @@ public class DemandeCongeServiceImpl implements DemandeCongeService {
         writeSoldeHistory(saved, operation, before, variation, after, commentaire);
     }
 
-    private SoldeCongeEntity createEmptySolde(Agent agent, int annee, LeaveType type) {
+    private SoldeCongeEntity createEmptySolde(Agent agent, int annee, String type) {
         SoldeCongeEntity s = new SoldeCongeEntity();
         s.setAgent(agent);
         s.setAnnee(annee);

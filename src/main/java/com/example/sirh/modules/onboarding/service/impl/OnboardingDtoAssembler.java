@@ -5,10 +5,14 @@ import com.example.sirh.modules.agent.service.AgentCreationService;
 import com.example.sirh.modules.documents.service.MinioStorageService;
 import com.example.sirh.modules.onboarding.dto.*;
 import com.example.sirh.modules.onboarding.entity.*;
+import com.example.sirh.modules.documents.ocr.DocumentVerificationStatus;
 import com.example.sirh.modules.onboarding.repository.OnboardingActionLogRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingDocumentRepository;
 import com.example.sirh.modules.onboarding.repository.OnboardingStepRepository;
+import com.example.sirh.modules.onboarding.service.OnboardingDocumentOcrService;
 import com.example.sirh.modules.onboarding.service.OnboardingStepService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -23,6 +27,8 @@ public class OnboardingDtoAssembler {
     private final OnboardingActionLogRepository actionLogRepository;
     private final MinioStorageService minioStorageService;
     private final OnboardingStepService onboardingStepService;
+    private final OnboardingDocumentOcrService ocrService;
+    private final ObjectMapper objectMapper;
 
     public OnboardingDetailDto toDetail(OnboardingProcess process) {
         return OnboardingDetailDto.builder()
@@ -61,6 +67,7 @@ public class OnboardingDtoAssembler {
     private OnboardingDocumentDto toDocumentDto(OnboardingDocument document) {
         var builder = OnboardingDocumentDto.builder()
                 .id(document.getId())
+                .agentDocumentId(document.getAgentDocument() != null ? document.getAgentDocument().getId() : null)
                 .documentType(document.getDocumentType())
                 .title(document.getTitle())
                 .required(document.isRequired())
@@ -70,8 +77,12 @@ public class OnboardingDtoAssembler {
                 .reviewedById(document.getReviewedBy() != null ? document.getReviewedBy().getId() : null)
                 .reviewedAt(document.getReviewedAt())
                 .rejectionReason(document.getRejectionReason())
-                .verificationStatus(document.getVerificationStatus())
+                .verificationStatus(parseVerificationStatus(document.getVerificationStatus()))
                 .confidenceScore(document.getConfidenceScore())
+                .analyzedAt(document.getAnalyzedAt())
+                .verificationChecks(ocrService.readChecks(document))
+                .verificationMessage(readVerificationMessage(document))
+                .verifiable(ocrService.isVerifiable(document))
                 .manualOverride(document.isManualOverride());
 
         if (document.getStoredFile() != null) {
@@ -83,6 +94,32 @@ public class OnboardingDtoAssembler {
                     .fileUrl(minioStorageService.getPresignedUrl(file.getBucketName(), file.getObjectName()));
         }
         return builder.build();
+    }
+
+    /** La colonne est un VARCHAR historique : une valeur inconnue ne doit pas casser la lecture. */
+    private DocumentVerificationStatus parseVerificationStatus(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return DocumentVerificationStatus.valueOf(raw);
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
+    /** Synthèse lisible enregistrée avec les données extraites lors de la dernière analyse. */
+    private String readVerificationMessage(OnboardingDocument document) {
+        String json = document.getExtractedDataJson();
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        try {
+            var node = objectMapper.readTree(json).get("message");
+            return node == null || node.isNull() ? null : node.asText();
+        } catch (JsonProcessingException ex) {
+            return null;
+        }
     }
 
     private OnboardingActionLogDto toActionLogDto(OnboardingActionLog log) {

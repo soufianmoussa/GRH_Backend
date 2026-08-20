@@ -7,7 +7,6 @@ import com.example.sirh.modules.leave.dto.InitializeSoldeRequest;
 import com.example.sirh.modules.leave.dto.SoldeCongeCreateUpdateRequest;
 import com.example.sirh.modules.leave.dto.SoldeCongeDto;
 import com.example.sirh.modules.leave.dto.SoldeInitializationResult;
-import com.example.sirh.modules.leave.enums.LeaveType;
 import com.example.sirh.modules.leave.service.SoldeCongeInitializationService;
 import com.example.sirh.modules.leave.service.SoldeCongeService;
 import jakarta.validation.Valid;
@@ -43,7 +42,7 @@ public class SoldeCongeController {
     @GetMapping("/agent/{agentId}/year/{annee}/type/{typeConge}")
     public SoldeCongeDto getByAgentAndYearAndType(@PathVariable Long agentId,
                                                    @PathVariable Integer annee,
-                                                   @PathVariable LeaveType typeConge) {
+                                                   @PathVariable String typeConge) {
         return service.findByAgentAndYearAndType(agentId, annee, typeConge);
     }
 

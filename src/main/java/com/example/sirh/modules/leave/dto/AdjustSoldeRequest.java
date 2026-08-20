@@ -1,6 +1,5 @@
 package com.example.sirh.modules.leave.dto;
 
-import com.example.sirh.modules.leave.enums.LeaveType;
 import com.example.sirh.modules.leave.enums.TypeOperationSoldeConge;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -20,7 +19,7 @@ public class AdjustSoldeRequest {
     private Integer annee;
 
     @NotNull(message = "Le type de congé est obligatoire")
-    private LeaveType typeConge;
+    private String typeConge;
 
     @NotNull(message = "Le type d'opération est obligatoire")
     private TypeOperationSoldeConge typeOperation;

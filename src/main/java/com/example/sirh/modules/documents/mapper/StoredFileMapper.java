@@ -16,5 +16,8 @@ public interface StoredFileMapper {
     @Mapping(source = "agentDocument.id", target = "agentDocumentId")
     @Mapping(source = "administrativeAct.id", target = "administrativeActId")
     @Mapping(target = "url", ignore = true)
+    // Le détail de vérification est du JSON en base : il est désérialisé par le service appelant
+    // (StoredFileVerifier), pas par MapStruct.
+    @Mapping(target = "verificationChecks", ignore = true)
     StoredFileDto toDto(StoredFile entity);
 }

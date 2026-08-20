@@ -1,6 +1,7 @@
 package com.example.sirh.modules.onboarding.entity;
 
 import com.example.sirh.modules.agent.entity.Agent;
+import com.example.sirh.modules.agent.entity.AgentDocumentEntity;
 import com.example.sirh.modules.agent.enums.AgentDocumentType;
 import com.example.sirh.modules.auth.entity.User;
 import com.example.sirh.modules.documents.entity.StoredFile;
@@ -37,6 +38,17 @@ public class OnboardingDocument {
     @Enumerated(EnumType.STRING)
     @Column(name = "document_type", nullable = false, length = 40)
     private AgentDocumentType documentType;
+
+    /**
+     * Pièce agent dont cette ligne est la projection de revue. Clé d'idempotence du pont
+     * ({@code OnboardingSubmissionValidator#syncOnboardingDocuments}) : une pièce agent ne
+     * peut alimenter qu'une seule ligne par dossier, ce qui empêche les doublons côté admin.
+     * {@code null} uniquement pour la ligne CIN semée à l'initialisation, tant qu'aucun
+     * scan n'a été téléversé.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "agent_document_id")
+    private AgentDocumentEntity agentDocument;
 
     @Column(nullable = false, length = 150)
     private String title;
@@ -82,6 +94,10 @@ public class OnboardingDocument {
 
     @Column(name = "verification_errors_json", columnDefinition = "TEXT")
     private String verificationErrorsJson;
+
+    /** Horodatage de la dernière analyse OCR réussie (null = jamais analysé). */
+    @Column(name = "analyzed_at")
+    private LocalDateTime analyzedAt;
 
     @Column(name = "manual_override", nullable = false)
     @Builder.Default

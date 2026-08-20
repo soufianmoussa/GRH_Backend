@@ -1,7 +1,6 @@
 package com.example.sirh.modules.leave.repository;
 
 import com.example.sirh.modules.leave.entity.SoldeCongeEntity;
-import com.example.sirh.modules.leave.enums.LeaveType;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -15,7 +14,7 @@ import java.util.Optional;
 @Repository
 public interface SoldeCongeRepository extends JpaRepository<SoldeCongeEntity, Long> {
 
-    Optional<SoldeCongeEntity> findByAgentIdAndAnneeAndTypeConge(Long agentId, Integer annee, LeaveType typeConge);
+    Optional<SoldeCongeEntity> findByAgentIdAndAnneeAndTypeConge(Long agentId, Integer annee, String typeConge);
 
     /**
      * Same lookup but acquires a PESSIMISTIC_WRITE lock on the row,
@@ -26,9 +25,12 @@ public interface SoldeCongeRepository extends JpaRepository<SoldeCongeEntity, Lo
     Optional<SoldeCongeEntity> findByAgentIdAndAnneeAndTypeCongeForUpdate(
             @Param("agentId") Long agentId,
             @Param("annee") Integer annee,
-            @Param("typeConge") LeaveType typeConge);
+            @Param("typeConge") String typeConge);
 
-    boolean existsByAgentIdAndAnneeAndTypeConge(Long agentId, Integer annee, LeaveType typeConge);
+    boolean existsByAgentIdAndAnneeAndTypeConge(Long agentId, Integer annee, String typeConge);
+
+    /** Un type de conge dote de soldes ne peut plus etre supprime. */
+    boolean existsByTypeConge(String typeConge);
 
     List<SoldeCongeEntity> findByAgentId(Long agentId);
 
